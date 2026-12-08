@@ -103,7 +103,7 @@
     }
 
     .btn:disabled {
-      opacity: 0.45;
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
@@ -169,6 +169,25 @@
       color: var(--text-muted);
     }
 
+    .loading-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 212, 59, 0.16);
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+      font-size: 12px;
+      font-weight: 800;
+      animation: pulseGlow 1.1s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+
     .player-hud {
       display: flex;
       flex-wrap: wrap;
@@ -199,6 +218,7 @@
     .topbar-actions {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
     }
 
@@ -704,7 +724,7 @@
         </svg>
         <div>
           <h1 class="brand-title">像素冒險複習學院</h1>
-          <div id="modeBadge" class="brand-sub">雲端連線模式・v2.6</div>
+          <div id="modeBadge" class="brand-sub">雲端連線模式・v2.7</div>
         </div>
       </div>
 
@@ -716,6 +736,7 @@
       </div>
 
       <div class="topbar-actions">
+        <span id="globalBusyBadge" class="loading-pill hidden">⏳ 雲端處理中...</span>
         <button id="btnOpenSettings" class="btn btn-sm btn-ghost" type="button">⚙️ 連線設定</button>
         <button id="btnOpenParentAdmin" class="btn btn-sm btn-purple hidden" type="button">🔑 家長後台</button>
         <button id="btnSyncData" class="btn btn-sm btn-cyan hidden" type="button">🔄 同步</button>
@@ -1079,7 +1100,8 @@
         battle: null,
         parentPin: '',
         parentDashboard: null,
-        redeemFilter: 'all'
+        redeemFilter: 'all',
+        pendingRequests: 0
       };
 
       const demoDb = {
@@ -1321,6 +1343,45 @@
         showToast._timer = setTimeout(() => el.classList.add('hidden'), 3600);
       }
 
+      // 按鈕與頂部「處理中狀態提示」輔助函式
+      function setGlobalBusy(isBusy, labelText) {
+        state.pendingRequests = Math.max(0, state.pendingRequests + (isBusy ? 1 : -1));
+        const badge = $('globalBusyBadge');
+        if (!badge) return;
+        if (state.pendingRequests > 0) {
+          badge.textContent = labelText || '⏳ 雲端處理中...';
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      async function withButtonLoading(btnEl, loadingLabel, asyncTask) {
+        if (!btnEl) {
+          setGlobalBusy(true, loadingLabel);
+          try {
+            return await asyncTask();
+          } finally {
+            setGlobalBusy(false);
+          }
+        }
+        if (btnEl.dataset.busy === '1') return;
+        const origHtml = btnEl.innerHTML;
+        const origDisabled = btnEl.disabled;
+        btnEl.dataset.busy = '1';
+        btnEl.disabled = true;
+        btnEl.innerHTML = escapeHtml(loadingLabel || '⏳ 處理中...');
+        setGlobalBusy(true, loadingLabel);
+        try {
+          return await asyncTask();
+        } finally {
+          btnEl.dataset.busy = '';
+          btnEl.disabled = origDisabled;
+          btnEl.innerHTML = origHtml;
+          setGlobalBusy(false);
+        }
+      }
+
       function escapeHtml(s) {
         return String(s || '')
           .replace(/&/g, '&amp;')
@@ -1350,8 +1411,8 @@
 
       function updateModeBadge() {
         $('modeBadge').textContent = state.offlineMode
-          ? '離線試玩模式・v2.6'
-          : '雲端連線模式・v2.6';
+          ? '離線試玩模式・v2.7'
+          : '雲端連線模式・v2.7';
       }
 
       async function callApi(action, extraPayload = {}) {
@@ -1390,7 +1451,7 @@
 
       function handleOfflineApi(action, payload) {
         if (action === 'ping' || action === 'test') {
-          return { ok: true, version: '2.6-offline-demo', message: '離線試玩引擎正常' };
+          return { ok: true, version: '2.7-offline-demo', message: '離線試玩引擎正常' };
         }
         if (action === 'login') {
           const acc = String(payload.account || '').trim().toLowerCase();
@@ -1538,7 +1599,7 @@
           demoDb.redemptions.unshift({
             id: Date.now(),
             row_index: Date.now(),
-            timestamp: '2026/12/08 21:30',
+            timestamp: '2026/12/08 22:20',
             family_id: famId,
             user_id: u.user_id,
             player_name: u.name,
@@ -2094,29 +2155,32 @@
       async function finishBattleStage() {
         const b = state.battle;
         if (!b) return;
-        try {
-          const res = await callApi('submit_stage', {
-            mode: b.mode,
-            results: b.results
-          });
-          if (res.player) state.player = res.player;
-          if (res.familyPlayers) state.players = res.familyPlayers;
-          if (res.boss !== undefined) state.boss = res.boss;
-          if (res.revengeIds) state.revengeIds = res.revengeIds;
+        const btn = $('btnNextQuestion');
+        await withButtonLoading(btn, '⏳ 結算成績寫入中...', async () => {
+          try {
+            const res = await callApi('submit_stage', {
+              mode: b.mode,
+              results: b.results
+            });
+            if (res.player) state.player = res.player;
+            if (res.familyPlayers) state.players = res.familyPlayers;
+            if (res.boss !== undefined) state.boss = res.boss;
+            if (res.revengeIds) state.revengeIds = res.revengeIds;
 
-          const s = res.summary || {};
-          const bonusPart = s.isPerfect && Number(s.perfectBonus || 0) > 0
-            ? `（含🌟全對加碼 +${s.perfectBonus}！）`
-            : '';
-          showToast(
-            `結算完成！答對 ${s.correctCount || 0}/${s.totalCount || b.results.length} 題，獲得 🪙 ${s.earnedCoins || 0} 金幣${bonusPart}、${s.earnedXp || 0} XP${s.leveledUp ? ' 🎉 升級了！' : ''}`
-          );
-        } catch (err) {
-          showToast('結算同步失敗：' + err.message);
-        } finally {
-          state.battle = null;
-          switchMainTab('map');
-        }
+            const s = res.summary || {};
+            const bonusPart = s.isPerfect && Number(s.perfectBonus || 0) > 0
+              ? `（含🌟全對加碼 +${s.perfectBonus}！）`
+              : '';
+            showToast(
+              `結算完成！答對 ${s.correctCount || 0}/${s.totalCount || b.results.length} 題，獲得 🪙 ${s.earnedCoins || 0} 金幣${bonusPart}、${s.earnedXp || 0} XP${s.leveledUp ? ' 🎉 升級了！' : ''}`
+            );
+          } catch (err) {
+            showToast('結算同步失敗：' + err.message);
+          } finally {
+            state.battle = null;
+            switchMainTab('map');
+          }
+        });
       }
 
       function openShopModal() {
@@ -2146,16 +2210,18 @@
               const itemId = btn.getAttribute('data-redeem-id');
               const pin = prompt('請家長輸入「家長核銷密碼」確認兌換：');
               if (pin === null) return;
-              try {
-                const res = await callApi('redeem_item', { item_id: itemId, pin });
-                if (res.player) state.player = res.player;
-                if (res.weeklyRedemptions) state.weeklyRedemptions = res.weeklyRedemptions;
-                showToast(res.message || '兌換成功！');
-                $('shopModal').classList.add('hidden');
-                renderAll();
-              } catch (err) {
-                showToast(err.message);
-              }
+              await withButtonLoading(btn, '⏳ 兌換中...', async () => {
+                try {
+                  const res = await callApi('redeem_item', { item_id: itemId, pin });
+                  if (res.player) state.player = res.player;
+                  if (res.weeklyRedemptions) state.weeklyRedemptions = res.weeklyRedemptions;
+                  showToast(res.message || '兌換成功！');
+                  $('shopModal').classList.add('hidden');
+                  renderAll();
+                } catch (err) {
+                  showToast(err.message);
+                }
+              });
             });
           });
         }
@@ -2184,17 +2250,21 @@
           showToast('請輸入家長核銷密碼');
           return;
         }
-        try {
-          const res = await callApi('parent_get_dashboard', { pin });
-          state.parentPin = pin;
-          state.parentDashboard = res;
-          $('parentAuthBox').classList.add('hidden');
-          $('parentDashboardBody').classList.remove('hidden');
-          renderParentDashboard();
-          showToast('已進入家長自助管理後台');
-        } catch (err) {
-          showToast(err.message);
-        }
+        const btn = $('btnVerifyParentPin');
+        await withButtonLoading(btn, '⏳ 驗證密碼並載入後台...', async () => {
+          try {
+            const res = await callApi('parent_get_dashboard', { pin });
+            state.parentPin = pin;
+            state.parentDashboard = res;
+            if (res.settings) state.settings = Object.assign({}, state.settings, res.settings);
+            $('parentAuthBox').classList.add('hidden');
+            $('parentDashboardBody').classList.remove('hidden');
+            renderParentDashboard();
+            showToast('已進入家長自助管理後台');
+          } catch (err) {
+            showToast(err.message);
+          }
+        });
       }
 
       function renderParentDashboard() {
@@ -2242,24 +2312,26 @@
             const id = btn.getAttribute('data-toggle-shop');
             const found = shopArr.find((x) => String(x.item_id) === String(id));
             if (!found) return;
-            try {
-              const res = await callApi('parent_save_shop_item', {
-                pin: state.parentPin,
-                item: {
-                  item_id: found.item_id,
-                  name: found.name,
-                  cost: found.cost,
-                  weekly_limit: found.weekly_limit,
-                  active: btn.getAttribute('data-next-active') === 'true'
-                }
-              });
-              state.parentDashboard = res;
-              if (res.shop) state.shop = res.shop;
-              renderParentDashboard();
-              showToast(res.message || '狀態已更新');
-            } catch (err) {
-              showToast(err.message);
-            }
+            await withButtonLoading(btn, '⏳ 更新中...', async () => {
+              try {
+                const res = await callApi('parent_save_shop_item', {
+                  pin: state.parentPin,
+                  item: {
+                    item_id: found.item_id,
+                    name: found.name,
+                    cost: found.cost,
+                    weekly_limit: found.weekly_limit,
+                    active: btn.getAttribute('data-next-active') === 'true'
+                  }
+                });
+                state.parentDashboard = Object.assign({}, state.parentDashboard, res);
+                if (res.shop) state.shop = res.shop;
+                renderParentDashboard();
+                showToast(res.message || '狀態已更新');
+              } catch (err) {
+                showToast(err.message);
+              }
+            });
           });
         });
 
@@ -2290,17 +2362,19 @@
         $('adminRedemptionsList').querySelectorAll('[data-toggle-redeem]').forEach((btn) => {
           btn.addEventListener('click', async () => {
             const rowIdx = btn.getAttribute('data-toggle-redeem');
-            try {
-              const res = await callApi('parent_toggle_redemption', {
-                pin: state.parentPin,
-                row_index: rowIdx
-              });
-              state.parentDashboard = res;
-              renderParentDashboard();
-              showToast(res.message || '核銷狀態已更新');
-            } catch (err) {
-              showToast(err.message);
-            }
+            await withButtonLoading(btn, '⏳ 核銷更新中...', async () => {
+              try {
+                const res = await callApi('parent_toggle_redemption', {
+                  pin: state.parentPin,
+                  row_index: rowIdx
+                });
+                state.parentDashboard = Object.assign({}, state.parentDashboard, res);
+                renderParentDashboard();
+                showToast(res.message || '核銷狀態已更新');
+              } catch (err) {
+                showToast(err.message);
+              }
+            });
           });
         });
 
@@ -2327,24 +2401,27 @@
         e.preventDefault();
         const account = $('loginAccount').value.trim();
         const password = $('loginPassword').value.trim();
-        try {
-          const res = await callApi('login', { account, password });
-          state.credentials = { account, password };
-          state.player = res.player;
-          state.players = res.familyPlayers || res.players || [res.player];
-          state.questions = res.questions || [];
-          state.notes = res.notes || [];
-          state.revengeIds = res.revengeIds || [];
-          state.boss = res.boss || null;
-          state.shop = res.shop || [];
-          state.weeklyRedemptions = res.weeklyRedemptions || {};
-          if (res.settings) state.settings = Object.assign({}, state.settings, res.settings);
-          state.activeTab = 'map';
-          renderAll();
-          showToast(`歡迎回來，${state.player.name}！`);
-        } catch (err) {
-          showToast(err.message);
-        }
+        const btn = $('btnLoginSubmit');
+        await withButtonLoading(btn, '⏳ 正在登入並載入題庫...', async () => {
+          try {
+            const res = await callApi('login', { account, password });
+            state.credentials = { account, password };
+            state.player = res.player;
+            state.players = res.familyPlayers || res.players || [res.player];
+            state.questions = res.questions || [];
+            state.notes = res.notes || [];
+            state.revengeIds = res.revengeIds || [];
+            state.boss = res.boss || null;
+            state.shop = res.shop || [];
+            state.weeklyRedemptions = res.weeklyRedemptions || {};
+            if (res.settings) state.settings = Object.assign({}, state.settings, res.settings);
+            state.activeTab = 'map';
+            renderAll();
+            showToast(`歡迎回來，${state.player.name}！`);
+          } catch (err) {
+            showToast(err.message);
+          }
+        });
       });
 
       document.querySelectorAll('.demo-chip').forEach((chip) => {
@@ -2370,24 +2447,27 @@
 
       $('btnSyncData').addEventListener('click', async () => {
         if (!state.credentials.account) return;
-        try {
-          const res = await callApi('login', {
-            account: state.credentials.account,
-            password: state.credentials.password
-          });
-          state.player = res.player;
-          state.players = res.familyPlayers || res.players || [res.player];
-          state.questions = res.questions || [];
-          state.notes = res.notes || [];
-          state.revengeIds = res.revengeIds || [];
-          state.boss = res.boss || null;
-          state.shop = res.shop || [];
-          if (res.settings) state.settings = Object.assign({}, state.settings, res.settings);
-          renderAll();
-          showToast('資料已與雲端同步！');
-        } catch (err) {
-          showToast('同步失敗：' + err.message);
-        }
+        const btn = $('btnSyncData');
+        await withButtonLoading(btn, '⏳ 同步中...', async () => {
+          try {
+            const res = await callApi('login', {
+              account: state.credentials.account,
+              password: state.credentials.password
+            });
+            state.player = res.player;
+            state.players = res.familyPlayers || res.players || [res.player];
+            state.questions = res.questions || [];
+            state.notes = res.notes || [];
+            state.revengeIds = res.revengeIds || [];
+            state.boss = res.boss || null;
+            state.shop = res.shop || [];
+            if (res.settings) state.settings = Object.assign({}, state.settings, res.settings);
+            renderAll();
+            showToast('資料已與雲端同步！');
+          } catch (err) {
+            showToast('同步失敗：' + err.message);
+          }
+        });
       });
 
       $('tabMapBtn').addEventListener('click', () => switchMainTab('map'));
@@ -2425,21 +2505,24 @@
       });
 
       $('btnPingApi').addEventListener('click', async () => {
+        const btn = $('btnPingApi');
         const prevUrl = state.apiUrl;
         const prevOff = state.offlineMode;
         state.apiUrl = $('cfgApiUrl').value.trim();
         state.offlineMode = $('cfgOfflineMode').value === 'true';
-        try {
-          const res = await callApi('ping');
-          $('pingResultBox').textContent = `✅ 連線成功！版本：${res.version || 'online'} — ${res.message || ''}`;
-          $('pingResultBox').classList.remove('hidden');
-        } catch (err) {
-          $('pingResultBox').textContent = `❌ 連線失敗：${err.message}`;
-          $('pingResultBox').classList.remove('hidden');
-        } finally {
-          state.apiUrl = prevUrl;
-          state.offlineMode = prevOff;
-        }
+        await withButtonLoading(btn, '⏳ 測試連線中...', async () => {
+          try {
+            const res = await callApi('ping');
+            $('pingResultBox').textContent = `✅ 連線成功！版本：${res.version || 'online'} — ${res.message || ''}`;
+            $('pingResultBox').classList.remove('hidden');
+          } catch (err) {
+            $('pingResultBox').textContent = `❌ 連線失敗：${err.message}`;
+            $('pingResultBox').classList.remove('hidden');
+          } finally {
+            state.apiUrl = prevUrl;
+            state.offlineMode = prevOff;
+          }
+        });
       });
 
       $('btnSaveSettings').addEventListener('click', () => {
@@ -2490,25 +2573,28 @@
           showToast('請填寫獎勵名稱');
           return;
         }
-        try {
-          const res = await callApi('parent_save_shop_item', {
-            pin: state.parentPin,
-            item: {
-              item_id: $('adminShopItemId').value.trim(),
-              name,
-              cost: Number($('adminShopCost').value || 0),
-              weekly_limit: Number($('adminShopLimit').value || 1),
-              active: $('adminShopActive').value === '是'
-            }
-          });
-          state.parentDashboard = res;
-          if (res.shop) state.shop = res.shop;
-          $('btnClearShopForm').click();
-          renderParentDashboard();
-          showToast(res.message || '獎勵已儲存');
-        } catch (err) {
-          showToast(err.message);
-        }
+        const btn = $('btnSaveShopItem');
+        await withButtonLoading(btn, '⏳ 儲存獎勵中...', async () => {
+          try {
+            const res = await callApi('parent_save_shop_item', {
+              pin: state.parentPin,
+              item: {
+                item_id: $('adminShopItemId').value.trim(),
+                name,
+                cost: Number($('adminShopCost').value || 0),
+                weekly_limit: Number($('adminShopLimit').value || 1),
+                active: $('adminShopActive').value === '是'
+              }
+            });
+            state.parentDashboard = Object.assign({}, state.parentDashboard, res);
+            if (res.shop) state.shop = res.shop;
+            $('btnClearShopForm').click();
+            renderParentDashboard();
+            showToast(res.message || '獎勵已儲存');
+          } catch (err) {
+            showToast(err.message);
+          }
+        });
       });
 
       document.querySelectorAll('[data-redeem-filter]').forEach((btn) => {
@@ -2518,60 +2604,67 @@
         });
       });
 
-      async function saveBossAction(mode) {
+      async function saveBossAction(mode, btnEl) {
         const name = $('adminBossName').value.trim();
         if (!name) {
           showToast('請填寫魔王名稱');
           return;
         }
-        try {
-          const res = await callApi('parent_save_boss', {
-            pin: state.parentPin,
-            boss: {
-              mode,
-              boss_id: mode === 'new' ? '' : $('adminBossId').value.trim(),
-              name,
-              max_hp: Number($('adminBossHp').value || 200),
-              reward_text: $('adminBossReward').value.trim()
-            }
-          });
-          state.parentDashboard = res;
-          if (res.boss !== undefined) state.boss = res.boss;
-          renderBoss();
-          renderParentDashboard();
-          showToast(res.message || '魔王已更新');
-        } catch (err) {
-          showToast(err.message);
-        }
+        await withButtonLoading(btnEl, mode === 'new' ? '⏳ 召喚魔王中...' : '⏳ 更新魔王中...', async () => {
+          try {
+            const res = await callApi('parent_save_boss', {
+              pin: state.parentPin,
+              boss: {
+                mode,
+                boss_id: mode === 'new' ? '' : $('adminBossId').value.trim(),
+                name,
+                max_hp: Number($('adminBossHp').value || 200),
+                reward_text: $('adminBossReward').value.trim()
+              }
+            });
+            state.parentDashboard = Object.assign({}, state.parentDashboard, res);
+            if (res.boss !== undefined) state.boss = res.boss;
+            renderBoss();
+            renderParentDashboard();
+            showToast(res.message || '魔王已更新');
+          } catch (err) {
+            showToast(err.message);
+          }
+        });
       }
 
-      $('btnUpdateBoss').addEventListener('click', () => saveBossAction('edit'));
-      $('btnSummonNewBoss').addEventListener('click', () => saveBossAction('new'));
+      $('btnUpdateBoss').addEventListener('click', () => saveBossAction('edit', $('btnUpdateBoss')));
+      $('btnSummonNewBoss').addEventListener('click', () => saveBossAction('new', $('btnSummonNewBoss')));
 
       $('btnSaveParentRules').addEventListener('click', async () => {
         const newPin = $('ruleNewPin').value.trim();
-        try {
-          const res = await callApi('parent_save_settings', {
-            pin: state.parentPin,
-            new_pin: newPin,
-            settings: {
-              單關題數: Number($('ruleQuestionsPerStage').value || 6),
-              答對金幣: Number($('ruleCoinPerCorrect').value || 10),
-              復仇答對金幣: Number($('ruleRevengeCoin').value || 20),
-              全對加碼金幣: Math.max(0, Number($('rulePerfectBonus').value || 0)),
-              答對經驗值: Number($('ruleXpPerCorrect').value || 15),
-              升級所需經驗值: Number($('ruleXpPerLevel').value || 100),
-              答對扣魔王血量: Number($('ruleBossDmg').value || 10)
-            }
-          });
-          if (newPin) state.parentPin = newPin;
-          state.parentDashboard = res;
-          if (res.settings) state.settings = Object.assign({}, state.settings, res.settings);
-          renderParentDashboard();
-          showToast(res.message || '規則已儲存');
-        } catch (err) {
-          showToast(err.message);
-        }
+        const btn = $('btnSaveParentRules');
+        const nextSettings = {
+          單關題數: Number($('ruleQuestionsPerStage').value || 6),
+          答對金幣: Number($('ruleCoinPerCorrect').value || 10),
+          復仇答對金幣: Number($('ruleRevengeCoin').value || 20),
+          全對加碼金幣: Math.max(0, Number($('rulePerfectBonus').value || 0)),
+          答對經驗值: Number($('ruleXpPerCorrect').value || 15),
+          升級所需經驗值: Number($('ruleXpPerLevel').value || 100),
+          答對扣魔王血量: Number($('ruleBossDmg').value || 10)
+        };
+        await withButtonLoading(btn, '⏳ 儲存規則與密碼中...', async () => {
+          try {
+            const res = await callApi('parent_save_settings', {
+              pin: state.parentPin,
+              new_pin: newPin,
+              settings: nextSettings
+            });
+            if (newPin) state.parentPin = newPin;
+            const mergedSettings = Object.assign({}, state.settings, nextSettings, res.settings || {});
+            state.settings = mergedSettings;
+            state.parentDashboard = Object.assign({}, state.parentDashboard, res, { settings: mergedSettings });
+            renderParentDashboard();
+            showToast(res.message || '規則已儲存');
+          } catch (err) {
+            showToast(err.message);
+          }
+        });
       });
 
       updateModeBadge();
