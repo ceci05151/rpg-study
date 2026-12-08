@@ -424,25 +424,53 @@
       align-items: center;
     }
 
-    .notes-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 14px;
-    }
-
-    .note-card {
-      padding: 16px;
+    /* 單元群組區塊（做法 A） */
+    .unit-groups {
       display: flex;
       flex-direction: column;
+      gap: 18px;
+    }
+
+    .unit-group-box {
+      padding: 16px;
+      border-radius: 10px;
+      background: rgba(9, 12, 24, 0.48);
+      border: 2px solid rgba(145, 167, 255, 0.28);
+    }
+
+    .unit-group-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .unit-group-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .unit-group-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--accent-gold);
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 12px;
     }
 
-    .note-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 8px;
+    .note-card {
+      padding: 14px;
     }
 
     .tag {
@@ -468,7 +496,7 @@
 
     .note-title {
       margin: 0 0 6px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       color: #fff;
     }
@@ -671,7 +699,7 @@
         </svg>
         <div>
           <h1 class="brand-title">像素冒險複習學院</h1>
-          <div id="modeBadge" class="brand-sub">雲端連線模式・v2.4</div>
+          <div id="modeBadge" class="brand-sub">雲端連線模式・v2.5</div>
         </div>
       </div>
 
@@ -767,11 +795,11 @@
         </aside>
       </section>
 
-      <!-- 分頁 2：重點複習 -->
+      <!-- 分頁 2：重點複習（依單元分組） -->
       <section id="notesView" class="pixel-box panel-section hidden">
         <div class="section-title">
           <span>📜 考前重點複習卡</span>
-          <span class="brand-sub">看完重點直接點「⚔️ 挑戰此單元」開打</span>
+          <span class="brand-sub">同單元重點已整併，按右側「⚔️ 挑戰此單元」即可開打</span>
         </div>
 
         <div class="filter-bar">
@@ -784,7 +812,7 @@
           <button id="btnResetNoteFilter" class="btn btn-sm btn-ghost" type="button">重設篩選</button>
         </div>
 
-        <div id="notesGrid" class="notes-grid"></div>
+        <div id="notesGroupsContainer" class="unit-groups"></div>
       </section>
 
       <!-- 戰鬥關卡畫面 -->
@@ -1197,8 +1225,24 @@
             grade: 4,
             subject: '社會',
             unit: '信仰與生活',
-            title: '廟宇 vs. 教堂',
-            content: '傳統漢人祈求平安與豐收多興建「廟宇」祭拜神明；「教堂」則是基督宗教聚會與禮拜的場所。'
+            title: '原住民族傳統信仰與祭典',
+            content: '信仰對象為祖靈與自然界的神靈；在播種、收割、狩獵、征戰、出生或死亡時舉辦祭典表達敬畏與祈求保佑。'
+          },
+          {
+            note_id: 'N004',
+            grade: 4,
+            subject: '社會',
+            unit: '信仰與生活',
+            title: '漢人傳統信仰與廟宇功能',
+            content: '常見神明如土地公（福德正神，守護農田）、媽祖（天上聖母，保佑航海平安）。廟宇也是信仰中心、聚會場所與聯絡感情的地方。'
+          },
+          {
+            note_id: 'N005',
+            grade: 4,
+            subject: '社會',
+            unit: '信仰與生活',
+            title: '信仰與現代生活、尊重包容',
+            content: '現代信仰活動隨觀念轉變（如部分廟宇減少燒香響應環保），對個人可修身養性、對社會能促進祥和，不同信仰要互相尊重包容。'
           }
         ],
         logs: [
@@ -1293,7 +1337,6 @@
         return t === '多選' || t === '複選' || t === '多選題' || t === '複選題';
       }
 
-      // 正規化多選答案（支援 "AC"、"A,C"、"C、A"、"A C" 等，回傳去重排序後的陣列如 ['A', 'C']）
       function normalizeMultiKeys(raw) {
         const s = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
         if (!s) return [];
@@ -1302,8 +1345,8 @@
 
       function updateModeBadge() {
         $('modeBadge').textContent = state.offlineMode
-          ? '離線試玩模式・v2.4'
-          : '雲端連線模式・v2.4';
+          ? '離線試玩模式・v2.5'
+          : '雲端連線模式・v2.5';
       }
 
       async function callApi(action, extraPayload = {}) {
@@ -1342,7 +1385,7 @@
 
       function handleOfflineApi(action, payload) {
         if (action === 'ping' || action === 'test') {
-          return { ok: true, version: '2.4-offline-demo', message: '離線試玩引擎正常' };
+          return { ok: true, version: '2.5-offline-demo', message: '離線試玩引擎正常' };
         }
         if (action === 'login') {
           const acc = String(payload.account || '').trim().toLowerCase();
@@ -1726,6 +1769,7 @@
         }
       }
 
+      // 依「科目 + 單元名稱」將重點卡片分組，每組僅顯示一顆「⚔️ 挑戰此單元」按鈕
       function renderNotesFiltersAndCards() {
         const subjSel = $('noteSubjectFilter');
         const unitSel = $('noteUnitFilter');
@@ -1753,35 +1797,55 @@
           return true;
         });
 
-        const grid = $('notesGrid');
+        const container = $('notesGroupsContainer');
         if (finalNotes.length === 0) {
-          grid.innerHTML = `<div class="brand-sub">目前沒有符合條件的重點筆記。</div>`;
+          container.innerHTML = `<div class="brand-sub">目前沒有符合條件的重點筆記。</div>`;
           return;
         }
 
-        grid.innerHTML = '';
+        const groupsMap = new Map();
         finalNotes.forEach((note) => {
-          const card = document.createElement('article');
-          card.className = 'pixel-card note-card';
-          card.innerHTML = `
-            <div>
-              <div class="note-tags">
-                <span class="tag">${escapeHtml(note.subject || '綜合')}</span>
-                ${note.unit ? `<span class="tag tag-unit">${escapeHtml(note.unit)}</span>` : ''}
+          const subj = note.subject || '綜合';
+          const unit = note.unit || '一般重點';
+          const key = `${subj}__${unit}`;
+          if (!groupsMap.has(key)) {
+            groupsMap.set(key, { subject: subj, unit, items: [] });
+          }
+          groupsMap.get(key).items.push(note);
+        });
+
+        container.innerHTML = '';
+        groupsMap.forEach((group) => {
+          const groupEl = document.createElement('section');
+          groupEl.className = 'unit-group-box';
+          groupEl.innerHTML = `
+            <div class="unit-group-head">
+              <div class="unit-group-title-wrap">
+                <span class="tag">${escapeHtml(group.subject)}</span>
+                <h3 class="unit-group-title">${escapeHtml(group.unit)}</h3>
+                <span class="brand-sub">（${group.items.length} 則重點）</span>
               </div>
-              <h3 class="note-title">${escapeHtml(note.title)}</h3>
-              <p class="note-content">${escapeHtml(note.content)}</p>
-            </div>
-            <div>
-              <button class="btn btn-sm btn-gold btn-challenge-unit" style="width: 100%;" type="button">
-                ⚔️ 挑戰此單元
+              <button class="btn btn-sm btn-gold btn-challenge-group" type="button">
+                ⚔️ 挑戰「${escapeHtml(group.unit)}」單元
               </button>
             </div>
+            <div class="notes-grid">
+              ${group.items
+                .map(
+                  (note) => `
+                <article class="pixel-card note-card">
+                  <h4 class="note-title">${escapeHtml(note.title)}</h4>
+                  <p class="note-content">${escapeHtml(note.content)}</p>
+                </article>
+              `
+                )
+                .join('')}
+            </div>
           `;
-          card.querySelector('.btn-challenge-unit').addEventListener('click', () => {
-            startStageBattle({ subject: note.subject, preferredUnit: note.unit });
+          groupEl.querySelector('.btn-challenge-group').addEventListener('click', () => {
+            startStageBattle({ subject: group.subject, preferredUnit: group.unit });
           });
-          grid.appendChild(card);
+          container.appendChild(groupEl);
         });
       }
 
@@ -1908,7 +1972,6 @@
         });
       }
 
-      // 多選題：切換選取狀態
       function toggleMultiOption(btn, key) {
         const b = state.battle;
         if (!b || b.answered) return;
@@ -1925,7 +1988,6 @@
         $('btnSubmitMulti').disabled = b.selectedKeys.size === 0;
       }
 
-      // 多選題：送出比對
       function submitMultiAnswer() {
         const b = state.battle;
         if (!b || b.answered || b.selectedKeys.size === 0) return;
@@ -1972,7 +2034,6 @@
         $('btnNextQuestion').classList.remove('hidden');
       }
 
-      // 單選／是非題：點選即判定
       function handleSingleAnswerOption(clickedBtn, chosenKey, q) {
         const b = state.battle;
         if (!b || b.answered) return;
