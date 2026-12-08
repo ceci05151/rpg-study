@@ -1,0 +1,2640 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>⚔️ 兄弟勇者大冒險｜像素 RPG 複習闖關</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: 繁體中文清晰字體 + 復古像素英數與點陣字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep: #111226;
+      --bg-panel: #1b1f42;
+      --bg-panel-dark: #131630;
+      --border-gold: #f6d57a;
+      --border-light: #fff4cc;
+      --border-shadow: #6e4e1e;
+      --accent-cyan: #38e4ff;
+      --accent-green: #4ade80;
+      --accent-red: #ff5768;
+      --accent-purple: #c084fc;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-deep);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      /* 16-bit 星空地牢像素網格背景 */
+      background-image:
+        radial-gradient(2px 2px at 15% 20%, rgba(255, 244, 204, 0.55) 50%, transparent 100%),
+        radial-gradient(2px 2px at 78% 14%, rgba(56, 228, 255, 0.5) 50%, transparent 100%),
+        radial-gradient(2px 2px at 42% 38%, rgba(255, 255, 255, 0.35) 50%, transparent 100%),
+        radial-gradient(2px 2px at 88% 58%, rgba(192, 132, 252, 0.45) 50%, transparent 100%),
+        radial-gradient(2px 2px at 22% 76%, rgba(246, 213, 122, 0.45) 50%, transparent 100%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', 'DotGothic16', monospace;
+    }
+
+    .font-dot {
+      font-family: 'DotGothic16', 'Noto Sans TC', sans-serif;
+    }
+
+    /* 經典 16-bit JRPG 雙層像素對話框 */
+    .rpg-box {
+      background: linear-gradient(180deg, #212652 0%, #161a38 100%);
+      border: 3px solid var(--border-gold);
+      border-radius: 6px;
+      box-shadow:
+        0 0 0 3px #090a16,
+        inset 0 0 0 2px #464e8c,
+        0 8px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .rpg-box-dark {
+      background: linear-gradient(180deg, #171a36 0%, #0f1126 100%);
+      border: 3px solid #6b72a8;
+      border-radius: 6px;
+      box-shadow:
+        0 0 0 3px #090a16,
+        inset 0 0 0 2px #2b3161,
+        0 6px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    .rpg-box-revenge {
+      background: linear-gradient(135deg, #3b112c 0%, #240c29 60%, #190920 100%);
+      border: 3px solid #ff5e7e;
+      border-radius: 6px;
+      box-shadow:
+        0 0 0 3px #090a16,
+        inset 0 0 0 2px #7c1f48,
+        0 0 20px rgba(255, 87, 104, 0.25),
+        0 8px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .rpg-box-boss {
+      background: linear-gradient(135deg, #2b1647 0%, #1c1238 60%, #130e29 100%);
+      border: 3px solid #c084fc;
+      border-radius: 6px;
+      box-shadow:
+        0 0 0 3px #090a16,
+        inset 0 0 0 2px #58318c,
+        0 8px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    /* 復古像素立體按鈕 */
+    .pixel-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      font-weight: 800;
+      border: 3px solid #090a16;
+      border-radius: 6px;
+      transition: transform 0.08s ease, filter 0.12s ease;
+      cursor: pointer;
+      user-select: none;
+      box-shadow:
+        inset 0 3px 0 rgba(255, 255, 255, 0.32),
+        inset 0 -4px 0 rgba(0, 0, 0, 0.35),
+        0 4px 0 #090a16;
+    }
+
+    .pixel-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .pixel-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.2),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+        0 1px 0 #090a16;
+    }
+
+    .pixel-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      filter: grayscale(0.45);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      color: #1a1003;
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      color: #06281c;
+    }
+
+    .btn-red {
+      background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+      color: #ffffff;
+    }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%);
+      color: #ffffff;
+    }
+
+    .btn-slate {
+      background: linear-gradient(180deg, #475569 0%, #334155 100%);
+      color: #f8fafc;
+    }
+
+    /* RPG 指令選項按鈕 */
+    .cmd-btn {
+      background: linear-gradient(180deg, #272d63 0%, #1c204a 100%);
+      border: 3px solid #7f89cf;
+      border-radius: 6px;
+      color: #f8fafc;
+      text-align: left;
+      transition: all 0.1s ease;
+      box-shadow: 0 4px 0 #090a16;
+      cursor: pointer;
+    }
+
+    .cmd-btn:hover:not(:disabled) {
+      border-color: var(--border-gold);
+      background: linear-gradient(180deg, #333b7d 0%, #242a61 100%);
+      transform: translateY(-1px);
+    }
+
+    .cmd-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #090a16;
+    }
+
+    .cmd-btn .cursor-arrow {
+      opacity: 0;
+      transition: opacity 0.1s ease;
+    }
+
+    .cmd-btn:hover:not(:disabled) .cursor-arrow {
+      opacity: 1;
+    }
+
+    .cmd-btn.is-correct {
+      border-color: #4ade80 !important;
+      background: linear-gradient(180deg, #166534 0%, #14532d 100%) !important;
+      box-shadow: 0 0 14px rgba(74, 222, 128, 0.45), 0 4px 0 #090a16 !important;
+    }
+
+    .cmd-btn.is-wrong {
+      border-color: #fb7185 !important;
+      background: linear-gradient(180deg, #881337 0%, #4c0519 100%) !important;
+    }
+
+    /* 像素血條與經驗條 */
+    .pixel-bar-track {
+      background: #0b0d1f;
+      border: 2px solid #000;
+      box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.6), 0 0 0 2px #47508a;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .pixel-bar-fill {
+      height: 100%;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    .pixel-bar-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0 0 55% 0;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* 戰鬥舞台背景 */
+    .battle-arena {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(99, 102, 241, 0.28), transparent 62%),
+        linear-gradient(180deg, #131638 0%, #1f1b47 64%, #2c244d 65%, #1c1936 100%);
+      border: 3px solid var(--border-gold);
+      border-radius: 8px;
+      box-shadow: 0 0 0 3px #090a16, inset 0 0 0 2px #3b427d;
+      overflow: hidden;
+    }
+
+    .battle-arena::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 64%;
+      height: 4px;
+      background: repeating-linear-gradient(90deg, #4b3d7a 0 12px, #352b59 12px 24px);
+    }
+
+    /* 角色與怪物動畫 */
+    @keyframes floatIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes bossFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.03); }
+    }
+
+    @keyframes heroLunge {
+      0% { transform: translateX(0) scale(1); }
+      35% { transform: translateX(70px) scale(1.12); }
+      55% { transform: translateX(60px) scale(1.08); }
+      100% { transform: translateX(0) scale(1); }
+    }
+
+    @keyframes monsterHit {
+      0%, 100% { transform: translateX(0); filter: brightness(1); }
+      15% { transform: translateX(12px) rotate(4deg); filter: brightness(4) saturate(0); }
+      35% { transform: translateX(-10px) rotate(-4deg); filter: brightness(1.8); }
+      55% { transform: translateX(8px); filter: brightness(3) saturate(0); }
+      75% { transform: translateX(-6px); filter: brightness(1); }
+    }
+
+    @keyframes heroHit {
+      0%, 100% { transform: translateX(0); filter: brightness(1); }
+      20% { transform: translateX(-12px); filter: brightness(1.8) hue-rotate(-35deg); }
+      45% { transform: translateX(8px); filter: brightness(1.5) hue-rotate(-35deg); }
+      70% { transform: translateX(-6px); }
+    }
+
+    @keyframes slashFlash {
+      0% { opacity: 0; transform: scale(0.5) rotate(-18deg); }
+      30% { opacity: 1; transform: scale(1.25) rotate(0deg); }
+      100% { opacity: 0; transform: scale(1.5) rotate(12deg); }
+    }
+
+    @keyframes damageFloat {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.7); }
+      20% { opacity: 1; transform: translate(-50%, -14px) scale(1.18); }
+      75% { opacity: 1; transform: translate(-50%, -36px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -52px) scale(0.95); }
+    }
+
+    @keyframes popBanner {
+      0% { opacity: 0; transform: scale(0.8); }
+      60% { opacity: 1; transform: scale(1.04); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .anim-idle { animation: floatIdle 2.2s ease-in-out infinite; }
+    .anim-boss { animation: bossFloat 2.4s ease-in-out infinite; }
+    .anim-hero-attack { animation: heroLunge 0.45s cubic-bezier(0.2, 0.9, 0.3, 1); }
+    .anim-monster-hit { animation: monsterHit 0.48s ease-in-out; }
+    .anim-hero-hit { animation: heroHit 0.42s ease-in-out; }
+    .anim-slash { animation: slashFlash 0.36s ease-out forwards; }
+    .anim-damage { animation: damageFloat 0.95s ease-out forwards; }
+    .anim-pop { animation: popBanner 0.4s ease-out forwards; }
+
+    /* Pixel crisp SVG */
+    .pixel-svg {
+      image-rendering: pixelated;
+      shape-rendering: crispEdges;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f1126; }
+    ::-webkit-scrollbar-thumb { background: #47508a; border-radius: 4px; }
+  </style>
+</head>
+<body class="pb-10">
+
+  <!-- 頂部功能導覽列 -->
+  <header class="sticky top-0 z-30 bg-[#0d0f21]/95 backdrop-blur border-b-2 border-[#39417a]">
+    <div class="max-w-4xl mx-auto px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <button onclick="App.goHomeOrLobby()" class="flex items-center gap-2 text-left group">
+        <span class="text-xl">⚔️</span>
+        <div>
+          <div class="font-black text-sm sm:text-base tracking-wide text-[#f6d57a] group-hover:text-white transition">
+            兄弟勇者大冒險
+          </div>
+          <div class="text-[10px] text-indigo-300 font-pixel leading-none mt-0.5">16-BIT REVIEW RPG</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <!-- 連線狀態徽章 -->
+        <span id="conn-badge" class="px-2.5 py-1 rounded text-xs font-bold border-2 border-black shadow-sm flex items-center gap-1 bg-amber-500/20 text-amber-200">
+          🎮 試玩模式
+        </span>
+
+        <!-- 靜音開關 -->
+        <button id="btn-sound" onclick="App.toggleMute()" title="切換 8-bit 音效"
+          class="pixel-btn btn-slate px-2.5 py-1.5 text-sm">
+          🔊
+        </button>
+
+        <!-- 家長連線設定 -->
+        <button onclick="App.openSettingsModal()"
+          class="pixel-btn btn-purple px-3 py-1.5 text-xs sm:text-sm">
+          ⚙️ 連線設定
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="max-w-4xl mx-auto px-3 sm:px-4 pt-5">
+
+    <!-- ==========================================
+         畫面 1：勇者大廳（選角頁）
+         ========================================== -->
+    <section id="screen-lobby" class="space-y-6">
+      <!-- 歡迎橫幅 -->
+      <div class="rpg-box p-5 text-center relative overflow-hidden">
+        <div class="text-xs font-pixel text-cyan-300 tracking-widest mb-2">SELECT YOUR HERO</div>
+        <h1 class="text-2xl sm:text-3xl font-black text-[#f6d57a] drop-shadow mb-2">
+          ⚔️ 歡迎來到兄弟勇者公會！
+        </h1>
+        <p class="text-sm sm:text-base text-indigo-100">
+          挑一位勇者出發打怪複習，答題賺金幣換獎勵，還能聯手擊倒本週大魔王！
+        </p>
+      </div>
+
+      <!-- 本週合作魔王預覽條 -->
+      <div id="lobby-boss-card" class="rpg-box-boss p-4 sm:p-5">
+        <!-- 由 JS 動態渲染 -->
+      </div>
+
+      <!-- 兩位主角卡片 -->
+      <div>
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h2 class="text-base sm:text-lg font-black text-amber-200 flex items-center gap-2">
+            <span>🛡️</span> 請選擇今天的出戰勇者
+          </h2>
+          <button onclick="App.refreshLobby()" class="text-xs text-cyan-300 hover:text-white underline">
+            🔄 重新整理資料
+          </button>
+        </div>
+        <div id="lobby-players-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- 由 JS 動態渲染 P1 / P2 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         畫面 2：冒險地圖（主頁）
+         ========================================== -->
+    <section id="screen-map" class="hidden space-y-5">
+      <!-- 頂部勇者狀態列 -->
+      <div id="map-hero-bar" class="rpg-box p-4">
+        <!-- 由 JS 動態渲染 -->
+      </div>
+
+      <!-- 本週合作魔王區 -->
+      <div id="map-boss-card" class="rpg-box-boss p-4 sm:p-5">
+        <!-- 由 JS 動態渲染 -->
+      </div>
+
+      <!-- 🔥 錯題復仇關（雙倍金幣） -->
+      <div id="map-revenge-card" class="rpg-box-revenge p-4 sm:p-5">
+        <!-- 由 JS 動態渲染 -->
+      </div>
+
+      <!-- 自選科目關卡區 -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <h2 class="text-lg font-black text-[#f6d57a] flex items-center gap-2">
+            <span>🗺️</span> 選擇今天的冒險關卡
+          </h2>
+          <span id="map-stage-rule" class="text-xs text-indigo-200 bg-indigo-950/80 px-2.5 py-1 rounded border border-indigo-700">
+            每關 6 題
+          </span>
+        </div>
+        <div id="map-subjects-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- 由 JS 動態渲染各科目關卡 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         畫面 3：像素戰鬥畫面（答題闖關）
+         ========================================== -->
+    <section id="screen-battle" class="hidden space-y-4">
+      <!-- 戰鬥頂部資訊 -->
+      <div class="rpg-box-dark px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="battle-stage-badge" class="px-2.5 py-1 rounded bg-indigo-800 text-amber-200 text-xs font-bold border border-indigo-500">
+            關卡名稱
+          </span>
+          <span id="battle-progress-text" class="font-pixel text-xs text-cyan-300">1/6</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="battle-combo-badge" class="hidden px-2.5 py-1 rounded bg-amber-500/20 border border-amber-400 text-amber-300 font-pixel text-[11px]">
+            COMBO x0
+          </span>
+          <button onclick="App.requestRetreat()" class="pixel-btn btn-slate px-3 py-1 text-xs">
+            🏃 撤退
+          </button>
+        </div>
+      </div>
+
+      <!-- 進度條 -->
+      <div class="pixel-bar-track h-3">
+        <div id="battle-progress-bar" class="pixel-bar-fill bg-gradient-to-r from-cyan-400 to-blue-500" style="width: 0%;"></div>
+      </div>
+
+      <!-- 像素戰鬥舞台 -->
+      <div class="battle-arena px-4 py-5 sm:px-8 sm:py-6 min-h-[195px] sm:min-h-[225px] flex items-end justify-between relative">
+        <!-- 左方勇者 -->
+        <div class="flex flex-col items-center z-10 w-2/5">
+          <div id="battle-hero-sprite" class="w-24 h-24 sm:w-28 sm:h-28 anim-idle flex items-center justify-center">
+            <!-- SVG -->
+          </div>
+          <div class="mt-1 bg-black/70 border border-indigo-400/60 px-2.5 py-0.5 rounded text-xs font-bold text-cyan-200">
+            <span id="battle-hero-name">勇者</span>
+            <span id="battle-hero-lv" class="font-pixel text-[10px] text-amber-300 ml-1">LV.1</span>
+          </div>
+        </div>
+
+        <!-- 中央 VS / 浮動效果 -->
+        <div id="battle-fx-layer" class="pointer-events-none absolute inset-0 z-20 overflow-hidden"></div>
+
+        <!-- 右方怪物 -->
+        <div class="flex flex-col items-center z-10 w-2/5 relative">
+          <!-- 怪物血條 -->
+          <div class="w-full max-w-[155px] mb-1.5">
+            <div class="flex justify-between text-[11px] font-bold mb-0.5">
+              <span id="battle-monster-name" class="text-rose-200 truncate">史萊姆</span>
+              <span id="battle-monster-hp-text" class="font-pixel text-[9px] text-rose-300">HP 6/6</span>
+            </div>
+            <div class="pixel-bar-track h-2.5">
+              <div id="battle-monster-hp-bar" class="pixel-bar-fill bg-gradient-to-r from-rose-500 to-orange-400" style="width: 100%;"></div>
+            </div>
+          </div>
+
+          <div id="battle-monster-sprite" class="w-24 h-24 sm:w-28 sm:h-28 anim-idle relative flex items-center justify-center">
+            <!-- SVG -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 經典 JRPG 題目對話盒 -->
+      <div class="rpg-box p-4 sm:p-5 space-y-4">
+        <!-- 題目標籤列 -->
+        <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+          <span id="q-subject-tag" class="px-2 py-0.5 rounded bg-blue-600/80 text-white border border-blue-300/50">數學</span>
+          <span id="q-unit-tag" class="px-2 py-0.5 rounded bg-indigo-900 text-indigo-200 border border-indigo-500/60">單元</span>
+          <span id="q-type-tag" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/60">選擇題</span>
+          <span id="q-revenge-tag" class="hidden px-2 py-0.5 rounded bg-rose-600/80 text-white border border-rose-300 animate-pulse">🔥 復仇目標</span>
+        </div>
+
+        <!-- 題目文字 -->
+        <div id="q-text" class="text-lg sm:text-xl font-bold leading-relaxed text-white min-h-[3.2rem]">
+          題目載入中...
+        </div>
+
+        <!-- 作答區（動態切換 選擇 / 是非 / 填空） -->
+        <div id="q-answer-area" class="pt-1">
+          <!-- 由 JS 渲染 -->
+        </div>
+
+        <!-- 作答後回饋與詳解區 -->
+        <div id="q-feedback-box" class="hidden rounded-md p-3.5 sm:p-4 border-2 space-y-2.5">
+          <div id="q-feedback-title" class="font-black text-base sm:text-lg flex items-center gap-2"></div>
+          <div id="q-feedback-explain" class="text-sm sm:text-base text-slate-100 leading-relaxed"></div>
+          <div id="q-feedback-note" class="hidden text-xs font-bold text-rose-200 bg-rose-950/70 px-2.5 py-1.5 rounded border border-rose-500/50"></div>
+          <div class="pt-1 flex justify-end">
+            <button id="btn-next-question" onclick="App.nextQuestion()" class="pixel-btn btn-gold px-5 py-2.5 text-sm sm:text-base w-full sm:w-auto">
+              下一題 ▶
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         畫面 4：破關結算畫面
+         ========================================== -->
+    <section id="screen-summary" class="hidden space-y-5">
+      <div id="summary-content" class="rpg-box p-5 sm:p-7 text-center space-y-5">
+        <!-- 由 JS 渲染同步中 / 戰果統計 -->
+      </div>
+    </section>
+
+    <!-- ==========================================
+         畫面 5：獎勵商店
+         ========================================== -->
+    <section id="screen-shop" class="hidden space-y-5">
+      <div class="rpg-box p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="text-3xl">🏪</span>
+          <div>
+            <h2 class="text-xl font-black text-[#f6d57a]">勇者獎勵商店</h2>
+            <p class="text-xs sm:text-sm text-indigo-200">用努力賺來的金幣換取真實福利，請找爸媽輸入密碼核銷！</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-[#0e1026] border-2 border-amber-400 rounded px-3.5 py-1.5 flex items-center gap-2">
+            <span class="text-lg">🪙</span>
+            <span id="shop-hero-coins" class="font-pixel text-sm sm:text-base text-amber-300">0</span>
+          </div>
+          <button onclick="App.showScreen('map')" class="pixel-btn btn-slate px-4 py-2 text-sm">
+            ◀ 返回地圖
+          </button>
+        </div>
+      </div>
+
+      <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- 由 JS 渲染上架商品 -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================
+       彈窗 1：⚙️ 連線設定（GAS Web App API / 試玩重置）
+       ========================================== -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="rpg-box w-full max-w-lg p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-indigo-700 pb-3">
+        <h3 class="text-lg font-black text-[#f6d57a] flex items-center gap-2">
+          <span>⚙️</span> 雲端試算表連線設定
+        </h3>
+        <button onclick="App.closeModal('modal-settings')" class="text-indigo-300 hover:text-white text-xl font-bold px-2">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-sm font-bold text-indigo-100">
+          Google Apps Script 網頁應用程式網址（Web App URL）
+        </label>
+        <input id="input-gas-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+          class="w-full px-3 py-2.5 rounded bg-[#0c0e21] border-2 border-indigo-500 focus:border-amber-400 outline-none text-sm text-white font-mono" />
+        <p class="text-xs text-indigo-300 leading-relaxed">
+          • 留空時自動使用「🎮 離線試玩模式」（資料存於本機瀏覽器，預設家長核銷密碼：<code class="text-amber-300 font-bold">1234</code>）。<br/>
+          • 貼上已部署的 GAS 網址並儲存，即可即時同步 Google 試算表題庫、金幣與合作魔王血量。
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-2.5 pt-1">
+        <button onclick="App.saveGasUrl()" class="pixel-btn btn-gold px-4 py-2 text-sm flex-1">
+          💾 儲存並連線
+        </button>
+        <button onclick="App.clearGasUrl()" class="pixel-btn btn-slate px-4 py-2 text-sm">
+          切換回試玩模式
+        </button>
+      </div>
+
+      <div id="demo-reset-area" class="border-t border-indigo-800 pt-3 flex items-center justify-between gap-2">
+        <span class="text-xs text-indigo-300">想重新體驗試玩進度與魔王血量？</span>
+        <button onclick="App.confirmResetDemo()" class="pixel-btn btn-red px-3 py-1.5 text-xs">
+          🗑️ 重置試玩存檔
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       彈窗 2：🔐 家長核銷密碼輸入框
+       ========================================== -->
+  <div id="modal-pin" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="rpg-box w-full max-w-sm p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-indigo-700 pb-2.5">
+        <h3 class="text-lg font-black text-[#f6d57a]">🔐 家長核銷確認</h3>
+        <button onclick="App.closeModal('modal-pin')" class="text-indigo-300 hover:text-white text-xl font-bold px-2">✕</button>
+      </div>
+
+      <div id="pin-item-info" class="bg-[#10132b] border border-indigo-600 rounded p-3 text-sm space-y-1">
+        <!-- 商品名稱與花費 -->
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-sm font-bold text-indigo-100">請爸爸或媽媽輸入 4 位數核銷密碼：</label>
+        <input id="input-parent-pin" type="password" inputmode="numeric" maxlength="10" placeholder="••••"
+          class="w-full px-4 py-3 rounded bg-[#0c0e21] border-2 border-amber-400/70 focus:border-amber-300 outline-none text-center text-2xl tracking-[0.5em] text-amber-200 font-pixel" />
+        <p id="pin-demo-hint" class="text-xs text-cyan-300 text-center hidden">
+          （目前為試玩模式，預設密碼：1234）
+        </p>
+        <div id="pin-error-msg" class="hidden text-xs font-bold text-rose-300 bg-rose-950/80 border border-rose-500/60 rounded px-3 py-2 text-center"></div>
+      </div>
+
+      <div class="flex gap-2.5 pt-1">
+        <button onclick="App.closeModal('modal-pin')" class="pixel-btn btn-slate px-4 py-2.5 text-sm flex-1">
+          取消
+        </button>
+        <button id="btn-confirm-redeem" onclick="App.submitRedeem()" class="pixel-btn btn-green px-4 py-2.5 text-sm flex-1">
+          ✅ 確認兌換
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       彈窗 3：通用 RPG 確認視窗（取代 confirm()）
+       ========================================== -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="rpg-box w-full max-w-sm p-5 space-y-4 text-center">
+      <h3 id="confirm-title" class="text-lg font-black text-[#f6d57a]">確認操作</h3>
+      <p id="confirm-desc" class="text-sm text-indigo-100 leading-relaxed"></p>
+      <div class="flex gap-2.5 pt-1">
+        <button onclick="App.closeModal('modal-confirm')" class="pixel-btn btn-slate px-4 py-2.5 text-sm flex-1">
+          再想想
+        </button>
+        <button id="btn-confirm-ok" class="pixel-btn btn-red px-4 py-2.5 text-sm flex-1">
+          確定
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全域讀取遮罩 -->
+  <div id="loading-overlay" class="hidden fixed inset-0 z-40 bg-[#0b0c1c]/80 backdrop-blur-xs flex flex-col items-center justify-center gap-3 p-4">
+    <div class="text-4xl animate-bounce">⚔️</div>
+    <div id="loading-text" class="font-bold text-amber-200 text-base tracking-wide">正在連線勇者公會...</div>
+  </div>
+
+  <!-- 浮動通知 Toast -->
+  <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 家長快速設定區：部署好 Google Apps Script 後，直接將 Web App 網址貼在這裡
+    // 留空 '' 時會自動啟動「離線試玩模式」，也可在網頁右上角「⚙️ 連線設定」修改
+    // =========================================================================
+    const DEFAULT_GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzZQUom2nB7xzEgs24qvzbPqW-omL1rBdaha4xoeA3mNoG3JMoIcuwJSKf3m23S39Ff/exec';
+
+    const STORAGE_KEYS = {
+      API_URL: 'brothers_rpg_gas_url_v1',
+      DEMO_DB: 'brothers_rpg_demo_db_v1',
+      MUTED: 'brothers_rpg_muted_v1'
+    };
+
+    // =========================================================================
+    // 1. 8-bit 復古 Web Audio API 音效合成器（免外部音檔、即時合成）
+    // =========================================================================
+    const SFX = {
+      ctx: null,
+      muted: localStorage.getItem(STORAGE_KEYS.MUTED) === '1',
+
+      ensureCtx() {
+        if (this.muted) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      },
+
+      tone(freq, duration, type = 'square', volume = 0.08, delay = 0, slideTo = null) {
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        const start = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), start + duration);
+        }
+        gain.gain.setValueAtTime(volume, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + duration + 0.01);
+      },
+
+      click() {
+        this.tone(660, 0.055, 'square', 0.05, 0, 880);
+      },
+
+      attack() {
+        // 俐落斬擊滑音
+        this.tone(720, 0.08, 'sawtooth', 0.08, 0, 180);
+        this.tone(420, 0.09, 'square', 0.06, 0.04, 120);
+      },
+
+      correct() {
+        // 金幣雙音 + 亮音
+        this.tone(987.77, 0.08, 'square', 0.07, 0);     // B5
+        this.tone(1318.51, 0.18, 'square', 0.08, 0.08); // E6
+      },
+
+      wrong() {
+        // 復古低音提示
+        this.tone(240, 0.12, 'sawtooth', 0.07, 0, 180);
+        this.tone(175, 0.22, 'sawtooth', 0.07, 0.12, 130);
+      },
+
+      victory() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => this.tone(n, i === 3 ? 0.35 : 0.1, 'square', 0.07, i * 0.1));
+      },
+
+      levelup() {
+        const notes = [523.25, 659.25, 783.99, 659.25, 783.99, 1046.5, 1318.51];
+        const times = [0, 0.09, 0.18, 0.27, 0.36, 0.46, 0.6];
+        notes.forEach((n, i) => this.tone(n, i >= 5 ? 0.28 : 0.09, 'square', 0.08, times[i]));
+      },
+
+      bossDefeat() {
+        const notes = [392, 523.25, 659.25, 783.99, 659.25, 783.99, 1046.5, 1174.66, 1318.51];
+        notes.forEach((n, i) => this.tone(n, i === 8 ? 0.45 : 0.1, 'square', 0.085, i * 0.095));
+      }
+    };
+
+    // =========================================================================
+    // 2. 16-bit 內嵌像素畫 SVG 工廠 (shape-rendering="crispEdges")
+    // =========================================================================
+    const SPRITES = {
+      // P1 宥鈞（小六・藍色勇者劍士）
+      heroBlue() {
+        return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" shape-rendering="crispEdges">
+          <!-- 銀色長劍 -->
+          <rect x="13" y="1" width="1" height="6" fill="#e2e8f0"/>
+          <rect x="14" y="2" width="1" height="5" fill="#94a3b8"/>
+          <rect x="12" y="7" width="4" height="1" fill="#fbbf24"/>
+          <rect x="13" y="8" width="1" height="2" fill="#92400e"/>
+          <!-- 藍色披風 -->
+          <rect x="2" y="8" width="3" height="5" fill="#1d4ed8"/>
+          <rect x="1" y="10" width="2" height="4" fill="#1e3a8a"/>
+          <!-- 頭髮與勇者頭帶 -->
+          <rect x="4" y="1" width="7" height="2" fill="#1e293b"/>
+          <rect x="3" y="2" width="9" height="2" fill="#334155"/>
+          <rect x="4" y="3" width="7" height="1" fill="#38bdf8"/>
+          <rect x="7" y="2" width="2" height="2" fill="#fbbf24"/>
+          <!-- 臉部 -->
+          <rect x="4" y="4" width="7" height="4" fill="#fed7aa"/>
+          <rect x="5" y="5" width="1" height="2" fill="#0f172a"/>
+          <rect x="9" y="5" width="1" height="2" fill="#0f172a"/>
+          <rect x="6" y="7" width="3" height="1" fill="#ea580c"/>
+          <!-- 藍金鎧甲 -->
+          <rect x="4" y="8" width="7" height="4" fill="#2563eb"/>
+          <rect x="5" y="8" width="5" height="2" fill="#60a5fa"/>
+          <rect x="4" y="11" width="7" height="1" fill="#fbbf24"/>
+          <rect x="7" y="11" width="1" height="1" fill="#fef08a"/>
+          <!-- 手臂 -->
+          <rect x="11" y="8" width="2" height="2" fill="#fed7aa"/>
+          <rect x="3" y="8" width="1" height="3" fill="#60a5fa"/>
+          <!-- 靴子 -->
+          <rect x="4" y="12" width="3" height="3" fill="#1e3a8a"/>
+          <rect x="8" y="12" width="3" height="3" fill="#1e3a8a"/>
+          <rect x="4" y="14" width="3" height="1" fill="#0f172a"/>
+          <rect x="8" y="14" width="3" height="1" fill="#0f172a"/>
+        </svg>`;
+      },
+
+      // P2 宥閔（小四・翡翠魔法騎士）
+      heroEmerald() {
+        return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" shape-rendering="crispEdges">
+          <!-- 翡翠魔導劍/法杖 -->
+          <rect x="13" y="1" width="2" height="2" fill="#34d399"/>
+          <rect x="12" y="2" width="4" height="1" fill="#6ee7b7"/>
+          <rect x="13" y="3" width="2" height="1" fill="#fbbf24"/>
+          <rect x="13" y="4" width="1" height="7" fill="#a16207"/>
+          <!-- 翡翠披風 -->
+          <rect x="2" y="8" width="3" height="5" fill="#059669"/>
+          <rect x="1" y="10" width="2" height="4" fill="#065f46"/>
+          <!-- 騎士帽與俏皮短髮 -->
+          <rect x="4" y="1" width="7" height="2" fill="#10b981"/>
+          <rect x="3" y="2" width="9" height="1" fill="#059669"/>
+          <rect x="6" y="1" width="3" height="1" fill="#fde047"/>
+          <rect x="4" y="3" width="7" height="1" fill="#451a03"/>
+          <!-- 臉部 -->
+          <rect x="4" y="4" width="7" height="4" fill="#fed7aa"/>
+          <rect x="5" y="5" width="1" height="2" fill="#0f172a"/>
+          <rect x="9" y="5" width="1" height="2" fill="#0f172a"/>
+          <rect x="6" y="7" width="3" height="1" fill="#f97316"/>
+          <!-- 翡翠戰甲 -->
+          <rect x="4" y="8" width="7" height="4" fill="#10b981"/>
+          <rect x="5" y="8" width="5" height="2" fill="#6ee7b7"/>
+          <rect x="4" y="11" width="7" height="1" fill="#fbbf24"/>
+          <!-- 手臂 -->
+          <rect x="11" y="8" width="2" height="2" fill="#fed7aa"/>
+          <rect x="3" y="8" width="1" height="3" fill="#34d399"/>
+          <!-- 靴子 -->
+          <rect x="4" y="12" width="3" height="3" fill="#065f46"/>
+          <rect x="8" y="12" width="3" height="3" fill="#065f46"/>
+          <rect x="4" y="14" width="3" height="1" fill="#0f172a"/>
+          <rect x="8" y="14" width="3" height="1" fill="#0f172a"/>
+        </svg>`;
+      },
+
+      // 本週魔王：期末考大史萊姆王
+      bossKingSlime() {
+        return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" shape-rendering="crispEdges">
+          <!-- 黃金王冠 -->
+          <rect x="4" y="1" width="1" height="3" fill="#fbbf24"/>
+          <rect x="7" y="0" width="2" height="4" fill="#fde047"/>
+          <rect x="11" y="1" width="1" height="3" fill="#fbbf24"/>
+          <rect x="4" y="3" width="8" height="2" fill="#f59e0b"/>
+          <rect x="7" y="3" width="2" height="1" fill="#ef4444"/>
+          <!-- 史萊姆王本體 -->
+          <rect x="4" y="5" width="8" height="2" fill="#a855f7"/>
+          <rect x="2" y="7" width="12" height="3" fill="#9333ea"/>
+          <rect x="1" y="10" width="14" height="4" fill="#7e22ce"/>
+          <rect x="2" y="14" width="12" height="1" fill="#581c87"/>
+          <!-- 光澤 -->
+          <rect x="4" y="6" width="2" height="1" fill="#e9d5ff"/>
+          <rect x="3" y="7" width="1" height="2" fill="#e9d5ff"/>
+          <!-- 霸氣又可愛的眼睛與牙齒 -->
+          <rect x="4" y="9" width="2" height="2" fill="#fef08a"/>
+          <rect x="10" y="9" width="2" height="2" fill="#fef08a"/>
+          <rect x="5" y="10" width="1" height="1" fill="#0f172a"/>
+          <rect x="10" y="10" width="1" height="1" fill="#0f172a"/>
+          <rect x="5" y="12" width="6" height="1" fill="#3b0764"/>
+          <rect x="6" y="12" width="1" height="1" fill="#ffffff"/>
+          <rect x="9" y="12" width="1" height="1" fill="#ffffff"/>
+        </svg>`;
+      },
+
+      // 數學齒輪怪
+      monsterMath() {
+        return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" shape-rendering="crispEdges">
+          <!-- 齒輪外齒 -->
+          <rect x="6" y="1" width="4" height="2" fill="#94a3b8"/>
+          <rect x="6" y="13" width="4" height="2" fill="#94a3b8"/>
+          <rect x="1" y="6" width="2" height="4" fill="#94a3b8"/>
+          <rect x="13" y="6" width="2" height="4" fill="#94a3b8"/>
+          <rect x="3" y="3" width="2" height="2" fill="#64748b"/>
+          <rect x="11" y="3" width="2" height="2" fill="#64748b"/>
+          <rect x="3" y="11" width="2" height="2" fill="#64748b"/>
+          <rect x="11" y="11" width="2" height="2" fill="#64748b"/>
+          <!-- 本體 -->
+          <rect x="3" y="4" width="10" height="8" fill="#475569"/>
+          <rect x="4" y="3" width="8" height="10" fill="#64748b"/>
+          <rect x="5" y="5" width="6" height="6" fill="#1e293b"/>
+          <!-- 發光核心獨眼 -->
+          <rect x="6" y="6" width="4" height="4" fill="#38bdf8"/>
+          <rect x="7" y="7" width="2" height="2" fill="#e0f2fe"/>
+          <!-- 裝飾金釘 -->
+          <rect x="4" y="5" width="1" height="1" fill="#fbbf24"/>
+          <rect x="11" y="5" width="1" height="1" fill="#fbbf24"/>
+          <rect x="4" y="10" width="1" height="1" fill="#fbbf24"/>
+          <rect x="11" y="10" width="1" height="1" fill="#fbbf24"/>
+        </svg>`;
+      },
+
+      // 自然嫩芽史萊姆
+      monsterNature() {
+        return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" shape-rendering="crispEdges">
+          <!-- 頭頂小嫩芽 -->
+          <rect x="7" y="3" width="2" height="2" fill="#15803d"/>
+          <rect x="5" y="2" width="2" height="2" fill="#4ade80"/>
+          <rect x="9" y="1" width="2" height="2" fill="#86efac"/>
+          <!-- 史萊姆身軀 -->
+          <rect x="5" y="5" width="6" height="2" fill="#22c55e"/>
+          <rect x="3" y="7" width="10" height="3" fill="#16a34a"/>
+          <rect x="2" y="10" width="12" height="4" fill="#15803d"/>
+          <rect x="3" y="14" width="10" height="1" fill="#14532d"/>
+          <!-- 高光 -->
+          <rect x="5" y="6" width="2" height="1" fill="#bbf7d0"/>
+          <rect x="4" y="7" width="1" height="2" fill="#bbf7d0"/>
+          <!-- 臉 -->
+          <rect x="5" y="9" width="2" height="2" fill="#ffffff"/>
+          <rect x="9" y="9" width="2" height="2" fill="#ffffff"/>
+          <rect x="5" y="10" width="1" height="1" fill="#0f172a"/>
+          <rect x="9" y="10" width="1" height="1" fill="#0f172a"/>
+          <rect x="7" y="12" width="2" height="1" fill="#dcfce7"/>
+        </svg>`;
+      },
+
+      // 國語書本幽靈
+      monsterLanguage() {
+        return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" shape-rendering="crispEdges">
+          <!-- 翅膀書頁 -->
+          <rect x="1" y="4" width="5" height="8" fill="#fef3c7"/>
+          <rect x="2" y="5" width="3" height="6" fill="#fde68a"/>
+          <rect x="10" y="4" width="5" height="8" fill="#fef3c7"/>
+          <rect x="11" y="5" width="3" height="6" fill="#fde68a"/>
+          <!-- 書脊本體 -->
+          <rect x="5" y="3" width="6" height="10" fill="#dc2626"/>
+          <rect x="6" y="4" width="4" height="8" fill="#991b1b"/>
+          <rect x="5" y="2" width="6" height="1" fill="#fbbf24"/>
+          <!-- 幽靈眼睛 -->
+          <rect x="6" y="6" width="1" height="2" fill="#fde047"/>
+          <rect x="9" y="6" width="1" height="2" fill="#fde047"/>
+          <!-- 飄浮墨影 -->
+          <rect x="5" y="13" width="2" height="2" fill="#7f1d1d"/>
+          <rect x="9" y="13" width="2" height="2" fill="#7f1d1d"/>
+          <rect x="7" y="13" width="2" height="1" fill="#450a0a"/>
+        </svg>`;
+      },
+
+      // 社會石頭魔像
+      monsterSocial() {
+        return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" shape-rendering="crispEdges">
+          <!-- 頭部石塊 -->
+          <rect x="5" y="2" width="6" height="4" fill="#a8a29e"/>
+          <rect x="6" y="3" width="1" height="1" fill="#f59e0b"/>
+          <rect x="9" y="3" width="1" height="1" fill="#f59e0b"/>
+          <!-- 壯碩肩膀與軀幹 -->
+          <rect x="2" y="5" width="12" height="6" fill="#78716c"/>
+          <rect x="4" y="6" width="8" height="5" fill="#a8a29e"/>
+          <!-- 青苔裝飾 -->
+          <rect x="2" y="5" width="3" height="2" fill="#22c55e"/>
+          <rect x="11" y="5" width="3" height="1" fill="#16a34a"/>
+          <!-- 符文胸口 -->
+          <rect x="7" y="7" width="2" height="2" fill="#fbbf24"/>
+          <!-- 雙拳與雙腿 -->
+          <rect x="1" y="9" width="3" height="4" fill="#57534e"/>
+          <rect x="12" y="9" width="3" height="4" fill="#57534e"/>
+          <rect x="4" y="11" width="3" height="4" fill="#57534e"/>
+          <rect x="9" y="11" width="3" height="4" fill="#57534e"/>
+        </svg>`;
+      },
+
+      // 英文蝙蝠小法師
+      monsterEnglish() {
+        return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" shape-rendering="crispEdges">
+          <!-- 法師帽 -->
+          <rect x="7" y="1" width="2" height="2" fill="#4f46e5"/>
+          <rect x="6" y="3" width="4" height="2" fill="#6366f1"/>
+          <rect x="4" y="5" width="8" height="1" fill="#fbbf24"/>
+          <!-- 翅膀 -->
+          <rect x="1" y="6" width="4" height="4" fill="#312e81"/>
+          <rect x="2" y="10" width="2" height="1" fill="#312e81"/>
+          <rect x="11" y="6" width="4" height="4" fill="#312e81"/>
+          <rect x="12" y="10" width="2" height="1" fill="#312e81"/>
+          <!-- 身體 -->
+          <rect x="5" y="6" width="6" height="6" fill="#4338ca"/>
+          <rect x="6" y="8" width="1" height="1" fill="#facc15"/>
+          <rect x="9" y="8" width="1" height="1" fill="#facc15"/>
+          <rect x="7" y="10" width="2" height="1" fill="#ffffff"/>
+          <rect x="6" y="12" width="1" height="2" fill="#fbbf24"/>
+          <rect x="9" y="12" width="1" height="2" fill="#fbbf24"/>
+        </svg>`;
+      },
+
+      // 錯題復仇暗影火魔
+      monsterRevenge() {
+        return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" shape-rendering="crispEdges">
+          <!-- 火焰頭冠 -->
+          <rect x="7" y="1" width="2" height="2" fill="#f43f5e"/>
+          <rect x="5" y="2" width="6" height="2" fill="#e11d48"/>
+          <rect x="4" y="4" width="8" height="2" fill="#9f1239"/>
+          <!-- 暗影身體 -->
+          <rect x="3" y="6" width="10" height="6" fill="#3b0764"/>
+          <rect x="4" y="5" width="8" height="7" fill="#581c87"/>
+          <rect x="2" y="12" width="3" height="2" fill="#3b0764"/>
+          <rect x="6" y="12" width="4" height="3" fill="#3b0764"/>
+          <rect x="11" y="12" width="3" height="2" fill="#3b0764"/>
+          <!-- 怒目紅眼 -->
+          <rect x="5" y="7" width="2" height="2" fill="#ff2e63"/>
+          <rect x="9" y="7" width="2" height="2" fill="#ff2e63"/>
+          <rect x="6" y="8" width="1" height="1" fill="#fef08a"/>
+          <rect x="9" y="8" width="1" height="1" fill="#fef08a"/>
+          <!-- 尖牙 -->
+          <rect x="6" y="10" width="4" height="1" fill="#ffffff"/>
+        </svg>`;
+      },
+
+      getHeroForPlayer(player) {
+        if (!player) return this.heroBlue();
+        if (player.user_id === 'P2' || Number(player.grade) <= 4) {
+          return this.heroEmerald();
+        }
+        return this.heroBlue();
+      },
+
+      getMonsterForSubject(subject, mode = 'normal') {
+        if (mode === 'revenge') {
+          return { name: '錯題復仇暗影魔', svg: this.monsterRevenge(), color: 'text-rose-300' };
+        }
+        const s = String(subject || '');
+        if (s.includes('數')) return { name: '數學齒輪魔像', svg: this.monsterMath(), color: 'text-cyan-300' };
+        if (s.includes('自')) return { name: '自然嫩芽史萊姆', svg: this.monsterNature(), color: 'text-emerald-300' };
+        if (s.includes('國')) return { name: '國語書本幽靈', svg: this.monsterLanguage(), color: 'text-amber-300' };
+        if (s.includes('社')) return { name: '社會石頭魔像', svg: this.monsterSocial(), color: 'text-orange-300' };
+        if (s.includes('英')) return { name: '英文蝙蝠小法師', svg: this.monsterEnglish(), color: 'text-indigo-300' };
+        return { name: '迷宮守護史萊姆', svg: this.monsterNature(), color: 'text-teal-300' };
+      }
+    };
+
+    // =========================================================================
+    // 3. 離線試玩資料庫與完整後端模擬器（100% 相容 GAS API 格式）
+    // =========================================================================
+    const DemoBackend = {
+      createInitialData() {
+        return {
+          pin: '1234',
+          settings: {
+            單關題數: 6,
+            答對金幣: 10,
+            復仇答對金幣: 20,
+            答對經驗值: 15,
+            升級所需經驗值: 100,
+            答對扣魔王血量: 10
+          },
+          players: [
+            { user_id: 'P1', name: '宥鈞', grade: 6, level: 1, xp: 30, coins: 50, streak_days: 2, last_play_date: '' },
+            { user_id: 'P2', name: '宥閔', grade: 4, level: 1, xp: 15, coins: 50, streak_days: 1, last_play_date: '' }
+          ],
+          boss: {
+            boss_id: 'B01',
+            name: '期末考大史萊姆',
+            max_hp: 200,
+            current_hp: 200,
+            reward_text: '週末點心任選＋全家用大螢幕看一場電影',
+            status: '進行中'
+          },
+          shop: [
+            { item_id: 'S01', name: '延長 15 分鐘自由放空或遊戲時間', cost: 80, weekly_limit: 3 },
+            { item_id: 'S02', name: '週末自選飲料或點心一份', cost: 150, weekly_limit: 1 },
+            { item_id: 'S03', name: '免做一次小家務券', cost: 200, weekly_limit: 1 },
+            { item_id: 'S04', name: '挑一本想買的漫畫或小文具（150元內）', cost: 400, weekly_limit: 1 }
+          ],
+          // 預設內建 1 題待復仇錯題，方便馬上體驗「錯題復仇關」
+          revengeMap: {
+            P1: ['6M002'],
+            P2: ['4N002']
+          },
+          weeklyRedemptions: {
+            P1: {},
+            P2: {}
+          },
+          questions: [
+            // --- 小六（P1 宥鈞）題庫（涵蓋 選擇 / 是非 / 填空） ---
+            {
+              q_id: '6M001', grade: 6, subject: '數學', unit: '圓面積', type: '選擇',
+              question: '一個圓的半徑是 10 公分，請問它的面積大約是多少平方公分？',
+              options: { A: '31.4', B: '62.8', C: '314', D: '628' },
+              answer: 'C', explanation: '圓面積＝半徑 × 半徑 × 3.14 ＝ 10 × 10 × 3.14 ＝ 314 平方公分。'
+            },
+            {
+              q_id: '6M002', grade: 6, subject: '數學', unit: '比與比值', type: '填空',
+              question: '3：5 的比值化成小數是多少？（　　）',
+              options: { A: '', B: '', C: '', D: '' },
+              answer: '0.6', explanation: '比值＝前項 ÷ 後項＝ 3 ÷ 5 ＝ 0.6。'
+            },
+            {
+              q_id: '6M003', grade: 6, subject: '數學', unit: '圓面積', type: '是非',
+              question: '如果把一個圓的半徑變成原來的 2 倍，它的圓面積也會變成原來的 2 倍。',
+              options: { A: '', B: '', C: '', D: '' },
+              answer: '錯', explanation: '半徑變 2 倍時，面積會變成 2 × 2 ＝ 4 倍喔！'
+            },
+            {
+              q_id: '6M004', grade: 6, subject: '數學', unit: '比與比值', type: '選擇',
+              question: '下面哪一個比和 4：6 是相等的比？',
+              options: { A: '2：4', B: '6：9', C: '8：10', D: '10：12' },
+              answer: 'B', explanation: '4：6 化簡為 2：3，6：9 同時除以 3 也是 2：3。'
+            },
+            {
+              q_id: '6N001', grade: 6, subject: '自然', unit: '電磁鐵', type: '是非',
+              question: '增加電磁鐵的線圈纏繞圈數，可以讓吸起的迴紋針數量變多。',
+              options: { A: '', B: '', C: '', D: '' },
+              answer: '對', explanation: '增加線圈圈數或串聯更多電池，都能增強電磁鐵的磁力。'
+            },
+            {
+              q_id: '6N002', grade: 6, subject: '自然', unit: '電磁鐵', type: '填空',
+              question: '改變電磁鐵電池的正負極連接方向，電磁鐵的（　　）極和 S 極會互換。',
+              options: { A: '', B: '', C: '', D: '' },
+              answer: 'N|n|北', explanation: '電流方向相反時，電磁鐵的磁極（N極與S極）會對調。'
+            },
+            {
+              q_id: '6L001', grade: 6, subject: '國語', unit: '成語修辭', type: '選擇',
+              question: '「他做事情總是＿＿＿，難怪常常還沒做到一半就放棄了。」空格最適合填入哪個成語？',
+              options: { A: '鍥而不捨', B: '半途而廢', C: '一絲不苟', D: '精益求精' },
+              answer: 'B', explanation: '「半途而廢」比喻做事有始無終，做到一半就停下來。'
+            },
+            {
+              q_id: '6L002', grade: 6, subject: '國語', unit: '成語修辭', type: '填空',
+              question: '「微風輕輕撫摸著稻穗的臉龐」這句話運用了（　　）修辭法。',
+              options: { A: '', B: '', C: '', D: '' },
+              answer: '擬人|擬人法|轉化', explanation: '把微風與稻穗當作人一樣描寫「撫摸臉龐」，屬於擬人（轉化）修辭。'
+            },
+
+            // --- 小四（P2 宥閔）題庫（涵蓋 選擇 / 是非 / 填空） ---
+            {
+              q_id: '4M001', grade: 4, subject: '數學', unit: '角度', type: '填空',
+              question: '一個平角剛好是半圓，請問平角是（　　）度？',
+              options: { A: '', B: '', C: '', D: '' },
+              answer: '180|180度', explanation: '一個平角等於 2 個直角，90 × 2 ＝ 180 度。'
+            },
+            {
+              q_id: '4M002', grade: 4, subject: '數學', unit: '角度', type: '是非',
+              question: '直角三角形裡面一定會有一個角剛好是 90 度。',
+              options: { A: '', B: '', C: '', D: '' },
+              answer: '對', explanation: '只要有一個內角是 90 度（直角）的三角形就是直角三角形。'
+            },
+            {
+              q_id: '4M003', grade: 4, subject: '數學', unit: '整數四則', type: '選擇',
+              question: '計算 25 × 4 ＋ 60 的結果是多少？',
+              options: { A: '140', B: '160', C: '1600', D: '125' },
+              answer: 'B', explanation: '先乘除後加減：25 × 4 ＝ 100，再加 60 等於 160。'
+            },
+            {
+              q_id: '4M004', grade: 4, subject: '數學', unit: '整數四則', type: '填空',
+              question: '一盒鉛筆有 12 枝，買 5 盒又多送 3 枝，總共有（　　）枝鉛筆。',
+              options: { A: '', B: '', C: '', D: '' },
+              answer: '63|63枝', explanation: '12 × 5 ＋ 3 ＝ 60 ＋ 3 ＝ 63 枝。'
+            },
+            {
+              q_id: '4N001', grade: 4, subject: '自然', unit: '水的移動', type: '選擇',
+              question: '把衛生紙一端放進裝有紅色顏料的水杯裡，水會自己往上爬，這是什麼現象？',
+              options: { A: '連通管原理', B: '毛細現象', C: '虹吸現象', D: '蒸發作用' },
+              answer: 'B', explanation: '水沿著物體細小縫隙向各方向移動，稱為「毛細現象」。'
+            },
+            {
+              q_id: '4N002', grade: 4, subject: '自然', unit: '水的移動', type: '填空',
+              question: '水沿著細小縫隙往上爬的現象，稱為（　　）現象。',
+              options: { A: '', B: '', C: '', D: '' },
+              answer: '毛細|毛細現象', explanation: '縫隙越細小，水透過毛細現象上升得越高！'
+            },
+            {
+              q_id: '4N003', grade: 4, subject: '自然', unit: '水的移動', type: '是非',
+              question: '使用虹吸現象替水族箱換水時，水管出水口的位置必須比水面高才能流出水。',
+              options: { A: '', B: '', C: '', D: '' },
+              answer: '錯', explanation: '虹吸現象的出水口必須「低於」原本的水面，水才會順利流出來喔！'
+            },
+            {
+              q_id: '4L001', grade: 4, subject: '國語', unit: '詞語應用', type: '選擇',
+              question: '「這道數學題我想了很久，突然＿＿＿，馬上就知道怎麼算了！」空格最適合填什麼？',
+              options: { A: '恍然大悟', B: '垂頭喪氣', C: '手忙腳亂', D: '鴉雀無聲' },
+              answer: 'A', explanation: '「恍然大悟」形容一下子完全想通、明白過來。'
+            }
+          ]
+        };
+      },
+
+      load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.DEMO_DB);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        const init = this.createInitialData();
+        this.save(init);
+        return init;
+      },
+
+      save(db) {
+        localStorage.setItem(STORAGE_KEYS.DEMO_DB, JSON.stringify(db));
+      },
+
+      reset() {
+        const init = this.createInitialData();
+        this.save(init);
+        return init;
+      },
+
+      todayStr() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())}`;
+      },
+
+      async getLobby() {
+        const db = this.load();
+        return {
+          ok: true,
+          players: db.players,
+          boss: db.boss,
+          shop: db.shop,
+          settings: db.settings
+        };
+      },
+
+      async getPlayer(userId) {
+        const db = this.load();
+        const player = db.players.find(p => p.user_id === userId);
+        if (!player) return { ok: false, error: '找不到玩家：' + userId };
+        const questions = db.questions.filter(q => Number(q.grade) === Number(player.grade));
+        const revengeIds = db.revengeMap[userId] || [];
+        return {
+          ok: true,
+          player,
+          players: db.players,
+          questions,
+          revengeIds,
+          boss: db.boss,
+          shop: db.shop,
+          weeklyRedemptions: db.weeklyRedemptions[userId] || {},
+          settings: db.settings
+        };
+      },
+
+      async submitStage(payload) {
+        const db = this.load();
+        const { user_id, mode, results } = payload;
+        const player = db.players.find(p => p.user_id === user_id);
+        if (!player) return { ok: false, error: '找不到玩家' };
+
+        const settings = db.settings;
+        const coinPer = mode === 'revenge' ? Number(settings['復仇答對金幣']) : Number(settings['答對金幣']);
+        const xpPer = Number(settings['答對經驗值']);
+        const xpNeed = Number(settings['升級所需經驗值']);
+        const dmgPer = Number(settings['答對扣魔王血量']);
+
+        const revSet = new Set(db.revengeMap[user_id] || []);
+        let correctCount = 0;
+
+        results.forEach(r => {
+          if (r.is_correct) {
+            correctCount++;
+            revSet.delete(r.q_id);
+          } else {
+            revSet.add(r.q_id);
+          }
+        });
+        db.revengeMap[user_id] = Array.from(revSet);
+
+        const earnedCoins = correctCount * coinPer;
+        const earnedXp = correctCount * xpPer;
+        player.coins = Number(player.coins) + earnedCoins;
+        player.xp = Number(player.xp) + earnedXp;
+
+        let leveledUp = false;
+        while (player.xp >= xpNeed) {
+          player.xp -= xpNeed;
+          player.level = Number(player.level) + 1;
+          leveledUp = true;
+        }
+
+        const today = this.todayStr();
+        if (player.last_play_date !== today) {
+          player.streak_days = Math.max(1, Number(player.streak_days || 0) + (player.last_play_date ? 1 : 0));
+          player.last_play_date = today;
+        }
+
+        const bossDamage = correctCount * dmgPer;
+        let bossDefeatedNow = false;
+        if (db.boss && db.boss.status === '進行中' && bossDamage > 0) {
+          const oldHp = Number(db.boss.current_hp);
+          db.boss.current_hp = Math.max(0, oldHp - bossDamage);
+          if (oldHp > 0 && db.boss.current_hp === 0) {
+            db.boss.status = '已擊敗';
+            bossDefeatedNow = true;
+          }
+        }
+
+        this.save(db);
+        return {
+          ok: true,
+          summary: {
+            mode,
+            correctCount,
+            totalCount: results.length,
+            earnedCoins,
+            earnedXp,
+            leveledUp,
+            bossDamage,
+            bossDefeatedNow
+          },
+          player,
+          boss: db.boss,
+          revengeIds: db.revengeMap[user_id]
+        };
+      },
+
+      async redeemItem(payload) {
+        const db = this.load();
+        const { user_id, item_id, pin } = payload;
+        if (String(pin).trim() !== String(db.pin)) {
+          return { ok: false, error: '家長核銷密碼錯誤！' };
+        }
+        const player = db.players.find(p => p.user_id === user_id);
+        const item = db.shop.find(s => s.item_id === item_id);
+        if (!player || !item) return { ok: false, error: '找不到玩家或獎勵項目' };
+        if (player.coins < item.cost) {
+          return { ok: false, error: `金幣不足，還差 ${item.cost - player.coins} 金幣` };
+        }
+        if (!db.weeklyRedemptions[user_id]) db.weeklyRedemptions[user_id] = {};
+        const used = db.weeklyRedemptions[user_id][item.name] || 0;
+        if (used >= item.weekly_limit) {
+          return { ok: false, error: `這項獎勵本週已達兌換上限（${item.weekly_limit} 次）` };
+        }
+
+        player.coins -= item.cost;
+        db.weeklyRedemptions[user_id][item.name] = used + 1;
+        this.save(db);
+
+        return {
+          ok: true,
+          message: `兌換成功！已扣除 ${item.cost} 金幣`,
+          player,
+          weeklyRedemptions: db.weeklyRedemptions[user_id]
+        };
+      }
+    };
+
+    // =========================================================================
+    // 4. API 呼叫層（自動判斷雲端 GAS 或離線試玩）
+    // =========================================================================
+    const ApiClient = {
+      getApiUrl() {
+        const saved = (localStorage.getItem(STORAGE_KEYS.API_URL) || '').trim();
+        return saved || DEFAULT_GAS_API_URL.trim();
+      },
+
+      isCloudMode() {
+        return this.getApiUrl().length > 0;
+      },
+
+      async get(params = {}) {
+        if (!this.isCloudMode()) {
+          return params.user_id
+            ? DemoBackend.getPlayer(params.user_id)
+            : DemoBackend.getLobby();
+        }
+        const url = new URL(this.getApiUrl());
+        Object.entries(params).forEach(([k, v]) => {
+          if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v);
+        });
+        const res = await fetch(url.toString(), { method: 'GET' });
+        if (!res.ok) throw new Error(`HTTP 連線錯誤 (${res.status})`);
+        return res.json();
+      },
+
+      async post(payload) {
+        if (!this.isCloudMode()) {
+          // 模擬一點點網路同步節奏，讓結算體驗更順滑
+          await new Promise(r => setTimeout(r, 380));
+          if (payload.action === 'submit_stage') return DemoBackend.submitStage(payload);
+          if (payload.action === 'redeem_item') return DemoBackend.redeemItem(payload);
+          return { ok: false, error: '未知操作' };
+        }
+        // 嚴格遵守 GAS CORS 防呆：使用 text/plain 避免 OPTIONS 預檢失敗
+        const res = await fetch(this.getApiUrl(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP 寫入錯誤 (${res.status})`);
+        return res.json();
+      }
+    };
+
+    // =========================================================================
+    // 5. 答案比對與工具函式
+    // =========================================================================
+    function toHalfWidth(str) {
+      return String(str || '').replace(/[\uFF01-\uFF5E]/g, ch =>
+        String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)
+      ).replace(/\u3000/g, ' ');
+    }
+
+    function normalizeFillAnswer(str) {
+      return toHalfWidth(str)
+        .trim()
+        .replace(/\s+/g, '')
+        .toLowerCase();
+    }
+
+    function checkQuestionAnswer(q, userInput) {
+      const type = q.type || '選擇';
+      if (type === '選擇') {
+        return String(userInput).trim().toUpperCase() === String(q.answer).trim().toUpperCase();
+      }
+      if (type === '是非') {
+        const normTF = v => {
+          const s = toHalfWidth(v).trim().toUpperCase();
+          if (['對', 'O', '○', 'TRUE', 'YES'].includes(s)) return '對';
+          if (['錯', 'X', '✕', 'FALSE', 'NO'].includes(s)) return '錯';
+          return s;
+        };
+        return normTF(userInput) === normTF(q.answer);
+      }
+      // 填空題：支援以 | 分隔多個可接受寫法
+      const userNorm = normalizeFillAnswer(userInput);
+      if (!userNorm) return false;
+      const acceptedList = String(q.answer || '')
+        .split('|')
+        .map(s => normalizeFillAnswer(s))
+        .filter(Boolean);
+      return acceptedList.includes(userNorm);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getShopIcon(name) {
+      const s = String(name || '');
+      if (s.includes('時間') || s.includes('遊戲') || s.includes('放空')) return '🎮';
+      if (s.includes('飲料') || s.includes('點心') || s.includes('吃')) return '🧋';
+      if (s.includes('家務') || s.includes('券')) return '🎫';
+      if (s.includes('漫畫') || s.includes('文具') || s.includes('書')) return '📚';
+      return '🎁';
+    }
+
+    // =========================================================================
+    // 6. 主應用程式控制器 (App)
+    // =========================================================================
+    const App = {
+      state: {
+        screen: 'lobby',
+        players: [],
+        currentPlayer: null,
+        questions: [],
+        revengeIds: [],
+        boss: null,
+        shop: [],
+        weeklyRedemptions: {},
+        settings: {
+          單關題數: 6,
+          答對金幣: 10,
+          復仇答對金幣: 20,
+          答對經驗值: 15,
+          升級所需經驗值: 100,
+          答對扣魔王血量: 10
+        },
+        selectedUnits: {}, // 記錄每個科目下拉選中的單元
+        battle: null,      // 進行中的戰鬥狀態
+        lastStageConfig: null, // 用於「再打一關」
+        pendingRedeemItem: null
+      },
+
+      async init() {
+        this.updateSoundButton();
+        this.updateConnectionBadge();
+        this.bindGlobalKeys();
+        await this.refreshLobby();
+      },
+
+      bindGlobalKeys() {
+        // 支援在填空題與密碼輸入框按 Enter 送出；詳解畫面按 Enter 進入下一題
+        document.addEventListener('keydown', e => {
+          if (e.key !== 'Enter') return;
+
+          const pinModal = document.getElementById('modal-pin');
+          if (!pinModal.classList.contains('hidden')) {
+            e.preventDefault();
+            this.submitRedeem();
+            return;
+          }
+
+          if (this.state.screen === 'battle' && this.state.battle) {
+            if (this.state.battle.answered) {
+              e.preventDefault();
+              this.nextQuestion();
+            } else {
+              const fillInput = document.getElementById('fill-answer-input');
+              if (fillInput && document.activeElement === fillInput) {
+                e.preventDefault();
+                this.submitFillAnswer();
+              }
+            }
+          }
+        });
+      },
+
+      // --- 基礎 UI 工具 ---
+      showLoading(show, text = '正在連線勇者公會...') {
+        const el = document.getElementById('loading-overlay');
+        document.getElementById('loading-text').textContent = text;
+        el.classList.toggle('hidden', !show);
+      },
+
+      toast(msg, type = 'info') {
+        const colors = {
+          info: 'bg-indigo-900 border-cyan-400 text-cyan-100',
+          success: 'bg-emerald-900 border-emerald-400 text-emerald-100',
+          error: 'bg-rose-950 border-rose-400 text-rose-100',
+          warn: 'bg-amber-950 border-amber-400 text-amber-100'
+        };
+        const box = document.createElement('div');
+        box.className = `pointer-events-auto px-4 py-2.5 rounded border-2 shadow-xl text-sm font-bold text-center anim-pop ${colors[type] || colors.info}`;
+        box.textContent = msg;
+        const container = document.getElementById('toast-container');
+        container.appendChild(box);
+        setTimeout(() => {
+          box.style.opacity = '0';
+          box.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => box.remove(), 260);
+        }, 2800);
+      },
+
+      openModal(id) {
+        document.getElementById(id).classList.remove('hidden');
+      },
+
+      closeModal(id) {
+        SFX.click();
+        document.getElementById(id).classList.add('hidden');
+      },
+
+      openConfirm(title, desc, onConfirm) {
+        SFX.click();
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-desc').textContent = desc;
+        const okBtn = document.getElementById('btn-confirm-ok');
+        okBtn.onclick = () => {
+          document.getElementById('modal-confirm').classList.add('hidden');
+          onConfirm();
+        };
+        this.openModal('modal-confirm');
+      },
+
+      toggleMute() {
+        SFX.muted = !SFX.muted;
+        localStorage.setItem(STORAGE_KEYS.MUTED, SFX.muted ? '1' : '0');
+        this.updateSoundButton();
+        if (!SFX.muted) SFX.click();
+      },
+
+      updateSoundButton() {
+        const btn = document.getElementById('btn-sound');
+        btn.textContent = SFX.muted ? '🔇' : '🔊';
+      },
+
+      updateConnectionBadge() {
+        const badge = document.getElementById('conn-badge');
+        if (ApiClient.isCloudMode()) {
+          badge.className = 'px-2.5 py-1 rounded text-xs font-bold border-2 border-black shadow-sm flex items-center gap-1 bg-emerald-500/25 text-emerald-200';
+          badge.textContent = '📡 雲端同步';
+        } else {
+          badge.className = 'px-2.5 py-1 rounded text-xs font-bold border-2 border-black shadow-sm flex items-center gap-1 bg-amber-500/25 text-amber-200';
+          badge.textContent = '🎮 試玩模式';
+        }
+      },
+
+      showScreen(name) {
+        this.state.screen = name;
+        ['lobby', 'map', 'battle', 'summary', 'shop'].forEach(s => {
+          document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== name);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      goHomeOrLobby() {
+        SFX.click();
+        if (this.state.screen === 'battle') {
+          this.requestRetreat();
+          return;
+        }
+        if (this.state.currentPlayer && this.state.screen !== 'lobby') {
+          this.showScreen('map');
+          this.renderMap();
+        } else {
+          this.showScreen('lobby');
+        }
+      },
+
+      // --- 連線設定彈窗 ---
+      openSettingsModal() {
+        SFX.click();
+        document.getElementById('input-gas-url').value = ApiClient.getApiUrl();
+        document.getElementById('demo-reset-area').classList.toggle('hidden', ApiClient.isCloudMode());
+        this.openModal('modal-settings');
+      },
+
+      async saveGasUrl() {
+        SFX.click();
+        const url = document.getElementById('input-gas-url').value.trim();
+        if (url && !/^https?:\/\//i.test(url)) {
+          this.toast('請輸入完整的 https:// 網址', 'error');
+          return;
+        }
+        if (url) {
+          localStorage.setItem(STORAGE_KEYS.API_URL, url);
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.API_URL);
+        }
+        this.updateConnectionBadge();
+        document.getElementById('modal-settings').classList.add('hidden');
+        this.state.currentPlayer = null;
+        this.showScreen('lobby');
+        await this.refreshLobby();
+        this.toast(url ? '已切換至雲端試算表連線！' : '已切換回離線試玩模式', 'success');
+      },
+
+      async clearGasUrl() {
+        SFX.click();
+        localStorage.removeItem(STORAGE_KEYS.API_URL);
+        document.getElementById('input-gas-url').value = '';
+        this.updateConnectionBadge();
+        document.getElementById('modal-settings').classList.add('hidden');
+        this.state.currentPlayer = null;
+        this.showScreen('lobby');
+        await this.refreshLobby();
+        this.toast('已切換回離線試玩模式', 'info');
+      },
+
+      confirmResetDemo() {
+        this.openConfirm(
+          '重置試玩存檔',
+          '確定要將離線試玩模式的等級、金幣、魔王血量與錯題紀錄全部恢復初始狀態嗎？',
+          async () => {
+            DemoBackend.reset();
+            document.getElementById('modal-settings').classList.add('hidden');
+            this.state.currentPlayer = null;
+            this.showScreen('lobby');
+            await this.refreshLobby();
+            this.toast('試玩存檔已重置完成！', 'success');
+          }
+        );
+      },
+
+      // ==========================================
+      // 畫面 1：勇者大廳
+      // ==========================================
+      async refreshLobby() {
+        this.showLoading(true, ApiClient.isCloudMode() ? '正在讀取雲端試算表...' : '載入勇者公會中...');
+        try {
+          const data = await ApiClient.get();
+          if (!data.ok) throw new Error(data.error || '讀取大廳資料失敗');
+          this.state.players = data.players || [];
+          this.state.boss = data.boss || null;
+          this.state.shop = data.shop || [];
+          if (data.settings) this.state.settings = data.settings;
+          this.renderLobby();
+        } catch (err) {
+          this.toast('連線失敗：' + err.message + '（請檢查連線設定）', 'error');
+        } finally {
+          this.showLoading(false);
+        }
+      },
+
+      renderBossCardHTML(boss, compact = false) {
+        if (!boss) {
+          return `<div class="text-center text-sm text-purple-200 py-2">目前還沒有登場的本週大魔王，請家長到「本週魔王」分頁召喚！</div>`;
+        }
+        const maxHp = Math.max(1, Number(boss.max_hp || 200));
+        const curHp = Math.max(0, Number(boss.current_hp || 0));
+        const pct = Math.round((curHp / maxHp) * 100);
+        const defeated = boss.status === '已擊敗' || curHp <= 0;
+
+        return `
+          <div class="flex flex-col sm:flex-row items-center gap-4">
+            <div class="relative shrink-0 ${compact ? 'w-20 h-20' : 'w-24 h-24 sm:w-28 sm:h-28'} flex items-center justify-center">
+              <div class="${defeated ? 'opacity-50 grayscale' : 'anim-boss'} w-full h-full">
+                ${SPRITES.bossKingSlime()}
+              </div>
+              ${defeated ? '<div class="absolute inset-0 flex items-center justify-center text-4xl drop-shadow">👑</div>' : ''}
+            </div>
+            <div class="flex-1 w-full space-y-2 text-center sm:text-left">
+              <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded text-[11px] font-black bg-purple-700 text-purple-100 border border-purple-400">
+                    本週合作魔王
+                  </span>
+                  <h3 class="text-lg sm:text-xl font-black text-white">${escapeHtml(boss.name)}</h3>
+                </div>
+                ${defeated
+                  ? '<span class="px-3 py-1 rounded bg-amber-400 text-amber-950 font-black text-xs shadow">🏆 兄弟聯手擊敗！</span>'
+                  : `<span class="font-pixel text-xs text-rose-300">HP ${curHp}/${maxHp}</span>`
+                }
+              </div>
+
+              <div class="pixel-bar-track h-4">
+                <div class="pixel-bar-fill ${defeated ? 'bg-gradient-to-r from-amber-400 to-yellow-300' : 'bg-gradient-to-r from-rose-500 via-fuchsia-500 to-purple-500'}" style="width: ${defeated ? 100 : pct}%;"></div>
+              </div>
+
+              <div class="text-xs sm:text-sm ${defeated ? 'text-amber-300 font-bold' : 'text-purple-200'}">
+                🎁 擊敗獎勵：<span class="text-amber-200 font-bold">${escapeHtml(boss.reward_text || '神秘家庭大獎')}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      renderLobby() {
+        document.getElementById('lobby-boss-card').innerHTML = this.renderBossCardHTML(this.state.boss, true);
+
+        const grid = document.getElementById('lobby-players-grid');
+        if (this.state.players.length === 0) {
+          grid.innerHTML = `<div class="rpg-box p-6 col-span-full text-center text-indigo-200">試算表「玩家資料」中尚無勇者資料。</div>`;
+          return;
+        }
+
+        grid.innerHTML = this.state.players.map(p => {
+          const isP2 = p.user_id === 'P2' || Number(p.grade) <= 4;
+          const roleTitle = isP2 ? '翡翠魔法騎士' : '藍色勇者劍士';
+          const accentBorder = isP2 ? 'border-emerald-400/70' : 'border-sky-400/70';
+          const btnClass = isP2 ? 'btn-green' : 'btn-blue';
+          const xpNeed = Number(this.state.settings['升級所需經驗值'] || 100);
+          const xpPct = Math.min(100, Math.round((Number(p.xp || 0) / xpNeed) * 100));
+
+          return `
+            <div onclick="App.selectPlayer('${escapeHtml(p.user_id)}')"
+              class="rpg-box p-5 cursor-pointer hover:brightness-110 hover:-translate-y-1 transition flex flex-col items-center text-center gap-3">
+              <div class="w-24 h-24 p-2 rounded-lg bg-[#10132b] border-2 ${accentBorder} anim-idle">
+                ${SPRITES.getHeroForPlayer(p)}
+              </div>
+
+              <div>
+                <div class="flex items-center justify-center gap-2">
+                  <h3 class="text-2xl font-black text-white">${escapeHtml(p.name)}</h3>
+                  <span class="px-2 py-0.5 rounded bg-indigo-900 border border-indigo-400 text-xs font-bold text-cyan-200">
+                    小${escapeHtml(p.grade)}
+                  </span>
+                </div>
+                <div class="text-xs text-indigo-300 mt-0.5">${roleTitle}</div>
+              </div>
+
+              <div class="w-full bg-[#10132b] rounded p-3 border border-indigo-800 space-y-2 text-xs">
+                <div class="flex justify-between items-center">
+                  <span class="font-pixel text-amber-300">LV.${p.level}</span>
+                  <span class="text-indigo-200">EXP ${p.xp}/${xpNeed}</span>
+                </div>
+                <div class="pixel-bar-track h-2.5">
+                  <div class="pixel-bar-fill bg-gradient-to-r from-emerald-400 to-cyan-400" style="width:${xpPct}%"></div>
+                </div>
+                <div class="flex justify-between items-center pt-1 font-bold">
+                  <span class="text-amber-300">🪙 ${p.coins} 金幣</span>
+                  <span class="text-orange-300">🔥 連續 ${p.streak_days || 0} 天</span>
+                </div>
+              </div>
+
+              <button class="pixel-btn ${btnClass} w-full py-2.5 text-sm sm:text-base">
+                ⚔️ 以 ${escapeHtml(p.name)} 出發冒險
+              </button>
+            </div>
+          `;
+        }).join('');
+      },
+
+      async selectPlayer(userId) {
+        SFX.click();
+        this.showLoading(true, '正在召喚勇者與題庫...');
+        try {
+          const data = await ApiClient.get({ user_id: userId });
+          if (!data.ok) throw new Error(data.error || '讀取玩家資料失敗');
+          this.state.currentPlayer = data.player;
+          this.state.players = data.players || this.state.players;
+          this.state.questions = data.questions || [];
+          this.state.revengeIds = data.revengeIds || [];
+          this.state.boss = data.boss || null;
+          this.state.shop = data.shop || [];
+          this.state.weeklyRedemptions = data.weeklyRedemptions || {};
+          if (data.settings) this.state.settings = data.settings;
+
+          this.renderMap();
+          this.showScreen('map');
+        } catch (err) {
+          this.toast('載入失敗：' + err.message, 'error');
+        } finally {
+          this.showLoading(false);
+        }
+      },
+
+      // ==========================================
+      // 畫面 2：冒險地圖（主頁）
+      // ==========================================
+      getPlayableRevengeQuestions() {
+        const revSet = new Set(this.state.revengeIds || []);
+        return (this.state.questions || []).filter(q => revSet.has(q.q_id));
+      },
+
+      renderMap() {
+        const p = this.state.currentPlayer;
+        if (!p) return;
+        const xpNeed = Number(this.state.settings['升級所需經驗值'] || 100);
+        const xpPct = Math.min(100, Math.round((Number(p.xp || 0) / xpNeed) * 100));
+        const stageCount = Number(this.state.settings['單關題數'] || 6);
+        const normalCoin = Number(this.state.settings['答對金幣'] || 10);
+        const revCoin = Number(this.state.settings['復仇答對金幣'] || 20);
+
+        // 1. 勇者狀態列
+        document.getElementById('map-hero-bar').innerHTML = `
+          <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 w-full md:w-auto">
+              <div class="w-16 h-16 p-1.5 rounded bg-[#10132b] border-2 border-amber-400 shrink-0">
+                ${SPRITES.getHeroForPlayer(p)}
+              </div>
+              <div class="flex-1 min-w-0 space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xl font-black text-white">${escapeHtml(p.name)}</span>
+                  <span class="px-2 py-0.5 rounded bg-indigo-900 border border-indigo-500 text-xs font-bold text-cyan-200">小${p.grade}</span>
+                  <span class="font-pixel text-xs text-amber-300">LV.${p.level}</span>
+                  <span class="px-2 py-0.5 rounded bg-orange-500/20 border border-orange-400/50 text-xs font-bold text-orange-200">
+                    🔥 連勝 ${p.streak_days || 0} 天
+                  </span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <div class="pixel-bar-track h-3 flex-1 max-w-[220px]">
+                    <div class="pixel-bar-fill bg-gradient-to-r from-emerald-400 to-cyan-400" style="width: ${xpPct}%"></div>
+                  </div>
+                  <span class="text-[11px] font-bold text-indigo-200">EXP ${p.xp}/${xpNeed}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center md:justify-end gap-2 w-full md:w-auto">
+              <div class="bg-[#0e1026] border-2 border-amber-400 rounded px-3 py-1.5 flex items-center gap-1.5">
+                <span>🪙</span>
+                <span class="font-pixel text-sm text-amber-300">${p.coins}</span>
+              </div>
+              <button onclick="App.openShop()" class="pixel-btn btn-gold px-3.5 py-2 text-xs sm:text-sm">
+                🏪 獎勵商店
+              </button>
+              <button onclick="App.selectPlayer('${escapeHtml(p.user_id)}')" class="pixel-btn btn-blue px-3 py-2 text-xs sm:text-sm" title="重新同步雲端最新題庫與魔王血量">
+                🔄 同步
+              </button>
+              <button onclick="App.switchHero()" class="pixel-btn btn-slate px-3 py-2 text-xs sm:text-sm">
+                切換勇者
+              </button>
+            </div>
+          </div>
+        `;
+
+        // 2. 本週合作魔王區
+        document.getElementById('map-boss-card').innerHTML = this.renderBossCardHTML(this.state.boss, false);
+
+        // 3. 錯題復仇關卡
+        const revQuestions = this.getPlayableRevengeQuestions();
+        const revCount = revQuestions.length;
+        document.getElementById('map-revenge-card').innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 text-center sm:text-left flex-col sm:flex-row">
+              <div class="w-16 h-16 shrink-0 ${revCount > 0 ? 'anim-idle' : 'opacity-60'}">
+                ${SPRITES.monsterRevenge()}
+              </div>
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                  <h3 class="text-lg sm:text-xl font-black text-rose-200">🔥 錯題復仇關</h3>
+                  <span class="px-2 py-0.5 rounded bg-amber-400 text-amber-950 text-xs font-black">
+                    答對金幣 2 倍（+${revCoin}🪙）
+                  </span>
+                </div>
+                <p class="text-xs sm:text-sm text-rose-100/90">
+                  ${revCount > 0
+                    ? `目前有 <strong class="text-amber-300 text-base">${revCount}</strong> 隻逃跑的錯題小怪等你討回公道，打贏就消除！`
+                    : '✨ 目前沒有漏網之魚！你的防禦太完美了！'
+                  }
+                </p>
+              </div>
+            </div>
+
+            <button onclick="App.startRevengeStage()" ${revCount === 0 ? 'disabled' : ''}
+              class="pixel-btn btn-red px-5 py-3 text-sm sm:text-base shrink-0 w-full sm:w-auto">
+              ${revCount > 0 ? `⚔️ 討伐錯題 (${Math.min(revCount, stageCount)} 題)` : '✅ 已全數清空'}
+            </button>
+          </div>
+        `;
+
+        // 4. 自選科目關卡區
+        document.getElementById('map-stage-rule').textContent = `每關最多 ${stageCount} 題・答對 +${normalCoin}🪙`;
+        const grid = document.getElementById('map-subjects-grid');
+
+        if (!this.state.questions || this.state.questions.length === 0) {
+          grid.innerHTML = `
+            <div class="rpg-box p-6 col-span-full text-center text-indigo-200 space-y-2">
+              <div class="text-3xl">📭</div>
+              <div>目前「題庫總表」還沒有小${p.grade}且啟用中的題目喔！</div>
+            </div>`;
+          return;
+        }
+
+        // 依科目分組
+        const subjectMap = {};
+        const revSet = new Set(this.state.revengeIds || []);
+        this.state.questions.forEach(q => {
+          const sub = q.subject || '綜合';
+          if (!subjectMap[sub]) {
+            subjectMap[sub] = { questions: [], units: new Set(), revCount: 0 };
+          }
+          subjectMap[sub].questions.push(q);
+          if (q.unit) subjectMap[sub].units.add(q.unit);
+          if (revSet.has(q.q_id)) subjectMap[sub].revCount++;
+        });
+
+        grid.innerHTML = Object.entries(subjectMap).map(([subject, info]) => {
+          const monster = SPRITES.getMonsterForSubject(subject, 'normal');
+          const units = Array.from(info.units);
+          const selectedUnit = this.state.selectedUnits[subject] || 'ALL';
+          const filteredCount = selectedUnit === 'ALL'
+            ? info.questions.length
+            : info.questions.filter(q => q.unit === selectedUnit).length;
+
+          return `
+            <div class="rpg-box p-4 flex flex-col justify-between gap-4">
+              <div class="flex items-start gap-3.5">
+                <div class="w-16 h-16 p-1.5 rounded bg-[#10132b] border-2 border-indigo-500/70 shrink-0 anim-idle">
+                  ${monster.svg}
+                </div>
+                <div class="flex-1 min-w-0 space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-lg font-black text-white">${escapeHtml(subject)}迷宮</h3>
+                    <span class="text-xs font-bold text-indigo-300">共 ${filteredCount} 題</span>
+                  </div>
+                  <div class="text-xs ${monster.color} font-bold">出沒怪物：${monster.name}</div>
+                  ${info.revCount > 0
+                    ? `<div class="inline-block text-[11px] font-bold text-rose-200 bg-rose-900/60 px-2 py-0.5 rounded border border-rose-500/50">🔥 內含 ${info.revCount} 題待復仇錯題</div>`
+                    : `<div class="text-[11px] text-emerald-300">✨ 本科無未解錯題</div>`
+                  }
+                </div>
+              </div>
+
+              <div class="space-y-2.5">
+                <div class="flex items-center gap-2">
+                  <label class="text-xs text-indigo-200 shrink-0 font-bold">單元：</label>
+                  <select onchange="App.onSelectUnit('${escapeHtml(subject)}', this.value)"
+                    class="flex-1 bg-[#0e1026] border-2 border-indigo-600 focus:border-amber-400 rounded px-2.5 py-1.5 text-xs sm:text-sm text-white outline-none">
+                    <option value="ALL" ${selectedUnit === 'ALL' ? 'selected' : ''}>全部單元（${info.questions.length} 題）</option>
+                    ${units.map(u => {
+                      const cnt = info.questions.filter(q => q.unit === u).length;
+                      return `<option value="${escapeHtml(u)}" ${selectedUnit === u ? 'selected' : ''}>${escapeHtml(u)}（${cnt} 題）</option>`;
+                    }).join('')}
+                  </select>
+                </div>
+
+                <button onclick="App.startNormalStage('${escapeHtml(subject)}')"
+                  class="pixel-btn btn-gold w-full py-2.5 text-sm sm:text-base">
+                  ⚔️ 出發打怪
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      },
+
+      onSelectUnit(subject, unitVal) {
+        SFX.click();
+        this.state.selectedUnits[subject] = unitVal;
+        this.renderMap();
+      },
+
+      switchHero() {
+        SFX.click();
+        this.state.currentPlayer = null;
+        this.showScreen('lobby');
+        this.refreshLobby();
+      },
+
+      // ==========================================
+      // 畫面 3：像素戰鬥系統（純前端答題零延遲）
+      // ==========================================
+      startNormalStage(subject) {
+        SFX.click();
+        const unit = this.state.selectedUnits[subject] || 'ALL';
+        const pool = this.state.questions.filter(q =>
+          (q.subject || '綜合') === subject && (unit === 'ALL' || q.unit === unit)
+        );
+        if (pool.length === 0) {
+          this.toast('這個單元目前沒有題目喔！', 'warn');
+          return;
+        }
+
+        const stageSize = Number(this.state.settings['單關題數'] || 6);
+        const revSet = new Set(this.state.revengeIds || []);
+
+        // 優先混入尚未復仇的錯題，其餘隨機補足再洗牌
+        const revInPool = shuffle(pool.filter(q => revSet.has(q.q_id)));
+        const normalInPool = shuffle(pool.filter(q => !revSet.has(q.q_id)));
+        const pickedRevenge = revInPool.slice(0, Math.min(2, stageSize));
+        const remaining = shuffle([...revInPool.slice(pickedRevenge.length), ...normalInPool]);
+        const deck = shuffle([...pickedRevenge, ...remaining.slice(0, Math.max(0, stageSize - pickedRevenge.length))]);
+
+        const config = {
+          mode: 'normal',
+          subject,
+          unit,
+          title: unit === 'ALL' ? `${subject}・全單元` : `${subject}・${unit}`
+        };
+        this.state.lastStageConfig = config;
+        this.launchBattle(deck, config);
+      },
+
+      startRevengeStage() {
+        SFX.click();
+        const pool = this.getPlayableRevengeQuestions();
+        if (pool.length === 0) {
+          this.toast('目前沒有待復仇的錯題！', 'info');
+          return;
+        }
+        const stageSize = Number(this.state.settings['單關題數'] || 6);
+        const deck = shuffle(pool).slice(0, stageSize);
+        const config = {
+          mode: 'revenge',
+          subject: '錯題復仇',
+          unit: 'ALL',
+          title: '🔥 錯題復仇關（雙倍金幣）'
+        };
+        this.state.lastStageConfig = config;
+        this.launchBattle(deck, config);
+      },
+
+      launchBattle(deck, config) {
+        const monster = SPRITES.getMonsterForSubject(config.subject, config.mode);
+        this.state.battle = {
+          mode: config.mode,
+          title: config.title,
+          monster,
+          deck,
+          index: 0,
+          combo: 0,
+          maxCombo: 0,
+          monsterHp: deck.length,
+          monsterMaxHp: deck.length,
+          answered: false,
+          results: []
+        };
+
+        const p = this.state.currentPlayer;
+        document.getElementById('battle-stage-badge').textContent = config.title;
+        document.getElementById('battle-hero-sprite').innerHTML = SPRITES.getHeroForPlayer(p);
+        document.getElementById('battle-hero-name').textContent = p.name;
+        document.getElementById('battle-hero-lv').textContent = `LV.${p.level}`;
+        document.getElementById('battle-monster-sprite').innerHTML = monster.svg;
+        document.getElementById('battle-monster-name').textContent = monster.name;
+
+        this.showScreen('battle');
+        this.renderBattleQuestion();
+      },
+
+      renderBattleQuestion() {
+        const b = this.state.battle;
+        const q = b.deck[b.index];
+        b.answered = false;
+
+        // 頂部進度與怪物血量
+        document.getElementById('battle-progress-text').textContent = `${b.index + 1}/${b.deck.length}`;
+        const progPct = Math.round(((b.index) / b.deck.length) * 100);
+        document.getElementById('battle-progress-bar').style.width = `${progPct}%`;
+
+        const hpPct = Math.round((b.monsterHp / b.monsterMaxHp) * 100);
+        document.getElementById('battle-monster-hp-bar').style.width = `${hpPct}%`;
+        document.getElementById('battle-monster-hp-text').textContent = `HP ${b.monsterHp}/${b.monsterMaxHp}`;
+
+        const comboEl = document.getElementById('battle-combo-badge');
+        if (b.combo >= 2) {
+          comboEl.textContent = `COMBO x${b.combo}`;
+          comboEl.classList.remove('hidden');
+        } else {
+          comboEl.classList.add('hidden');
+        }
+
+        // 標籤與題幹
+        document.getElementById('q-subject-tag').textContent = q.subject || '綜合';
+        document.getElementById('q-unit-tag').textContent = q.unit || '一般關卡';
+        const typeLabelMap = { 選擇: '選擇題', 是非: '是非題', 填空: '填空題' };
+        document.getElementById('q-type-tag').textContent = typeLabelMap[q.type] || `${q.type || '選擇'}題`;
+
+        const isRev = (this.state.revengeIds || []).includes(q.q_id);
+        document.getElementById('q-revenge-tag').classList.toggle('hidden', !isRev);
+
+        document.getElementById('q-text').textContent = q.question;
+        document.getElementById('q-feedback-box').classList.add('hidden');
+
+        // 依題型渲染作答區
+        const area = document.getElementById('q-answer-area');
+        const qType = q.type || '選擇';
+
+        if (qType === '選擇') {
+          const keys = ['A', 'B', 'C', 'D'].filter(k => q.options && String(q.options[k] || '').trim() !== '');
+          area.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${keys.map(k => `
+                <button data-choice="${k}" onclick="App.submitChoice('${k}')"
+                  class="cmd-btn px-4 py-3.5 flex items-center gap-3 text-base sm:text-lg font-bold">
+                  <span class="cursor-arrow text-amber-300 font-pixel text-xs">▶</span>
+                  <span class="w-7 h-7 rounded bg-indigo-950 border border-indigo-400 flex items-center justify-center font-pixel text-xs text-amber-300 shrink-0">${k}</span>
+                  <span class="leading-snug">${escapeHtml(q.options[k])}</span>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        } else if (qType === '是非') {
+          area.innerHTML = `
+            <div class="grid grid-cols-2 gap-4">
+              <button data-choice="對" onclick="App.submitChoice('對')"
+                class="cmd-btn py-5 px-4 flex flex-col items-center justify-center gap-1.5 text-xl font-black">
+                <span class="text-3xl">⭕</span>
+                <span>對</span>
+              </button>
+              <button data-choice="錯" onclick="App.submitChoice('錯')"
+                class="cmd-btn py-5 px-4 flex flex-col items-center justify-center gap-1.5 text-xl font-black">
+                <span class="text-3xl">❌</span>
+                <span>錯</span>
+              </button>
+            </div>
+          `;
+        } else {
+          // 填空題
+          area.innerHTML = `
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input id="fill-answer-input" type="text" autocomplete="off" placeholder="請輸入答案..."
+                class="flex-1 px-4 py-3.5 rounded bg-[#0c0e21] border-3 border-cyan-400/80 focus:border-amber-300 outline-none text-lg sm:text-xl font-bold text-white" />
+              <button id="btn-fill-submit" onclick="App.submitFillAnswer()"
+                class="pixel-btn btn-gold px-6 py-3.5 text-base sm:text-lg shrink-0">
+                ⚔️ 發動攻擊
+              </button>
+            </div>
+          `;
+          setTimeout(() => {
+            const inp = document.getElementById('fill-answer-input');
+            if (inp) inp.focus();
+          }, 50);
+        }
+      },
+
+      submitChoice(val) {
+        if (!this.state.battle || this.state.battle.answered) return;
+        this.evaluateAnswer(val);
+      },
+
+      submitFillAnswer() {
+        if (!this.state.battle || this.state.battle.answered) return;
+        const inp = document.getElementById('fill-answer-input');
+        const val = inp ? inp.value.trim() : '';
+        if (!val) {
+          SFX.wrong();
+          this.toast('請先輸入答案再發動攻擊喔！', 'warn');
+          if (inp) inp.focus();
+          return;
+        }
+        this.evaluateAnswer(val);
+      },
+
+      evaluateAnswer(userInput) {
+        const b = this.state.battle;
+        const q = b.deck[b.index];
+        b.answered = true;
+
+        const isCorrect = checkQuestionAnswer(q, userInput);
+        b.results.push({ q_id: q.q_id, is_correct: isCorrect });
+
+        // 鎖定所有按鈕與輸入框並標色
+        const buttons = document.querySelectorAll('#q-answer-area button');
+        buttons.forEach(btn => {
+          btn.disabled = true;
+          const choice = btn.getAttribute('data-choice');
+          if (choice) {
+            if (checkQuestionAnswer(q, choice)) {
+              btn.classList.add('is-correct');
+            } else if (choice === userInput && !isCorrect) {
+              btn.classList.add('is-wrong');
+            }
+          }
+        });
+        const fillInput = document.getElementById('fill-answer-input');
+        if (fillInput) {
+          fillInput.disabled = true;
+          fillInput.classList.add(isCorrect ? 'border-emerald-400' : 'border-rose-500');
+        }
+
+        // 動畫、音效與怪物扣血
+        const heroEl = document.getElementById('battle-hero-sprite');
+        const monEl = document.getElementById('battle-monster-sprite');
+        const dmg = Number(this.state.settings['答對扣魔王血量'] || 10);
+
+        if (isCorrect) {
+          b.combo += 1;
+          b.maxCombo = Math.max(b.maxCombo, b.combo);
+          b.monsterHp = Math.max(0, b.monsterHp - 1);
+
+          SFX.attack();
+          setTimeout(() => SFX.correct(), 110);
+
+          this.triggerAnim(heroEl, 'anim-hero-attack', 'anim-idle');
+          this.triggerAnim(monEl, 'anim-monster-hit', 'anim-idle');
+          this.spawnBattleFX(true, `-${dmg}!`, b.combo >= 2 ? `COMBO x${b.combo}!` : '');
+
+          const hpPct = Math.round((b.monsterHp / b.monsterMaxHp) * 100);
+          document.getElementById('battle-monster-hp-bar').style.width = `${hpPct}%`;
+          document.getElementById('battle-monster-hp-text').textContent = `HP ${b.monsterHp}/${b.monsterMaxHp}`;
+
+          const comboEl = document.getElementById('battle-combo-badge');
+          if (b.combo >= 2) {
+            comboEl.textContent = `COMBO x${b.combo}`;
+            comboEl.classList.remove('hidden');
+          }
+        } else {
+          b.combo = 0;
+          document.getElementById('battle-combo-badge').classList.add('hidden');
+          SFX.wrong();
+          this.triggerAnim(heroEl, 'anim-hero-hit', 'anim-idle');
+          this.spawnBattleFX(false, 'MISS!', '');
+        }
+
+        // 更新進度條
+        const donePct = Math.round(((b.index + 1) / b.deck.length) * 100);
+        document.getElementById('battle-progress-bar').style.width = `${donePct}%`;
+
+        // 顯示詳解回饋盒
+        const fbBox = document.getElementById('q-feedback-box');
+        const fbTitle = document.getElementById('q-feedback-title');
+        const fbExp = document.getElementById('q-feedback-explain');
+        const fbNote = document.getElementById('q-feedback-note');
+        const nextBtn = document.getElementById('btn-next-question');
+
+        fbBox.classList.remove('hidden', 'bg-emerald-950/75', 'border-emerald-400', 'bg-rose-950/75', 'border-rose-400');
+
+        const displayAnswer = q.type === '填空'
+          ? String(q.answer).split('|')[0]
+          : (q.type === '選擇' && q.options && q.options[q.answer] ? `${q.answer}. ${q.options[q.answer]}` : q.answer);
+
+        if (isCorrect) {
+          fbBox.classList.add('bg-emerald-950/75', 'border-emerald-400');
+          fbTitle.innerHTML = `<span class="text-emerald-300">💥 會心一擊！答對了！</span>`;
+          fbNote.classList.add('hidden');
+        } else {
+          fbBox.classList.add('bg-rose-950/75', 'border-rose-400');
+          fbTitle.innerHTML = `<span class="text-rose-300">🛡️ 攻擊被格擋！正確答案是：<span class="text-amber-300 underline">${escapeHtml(displayAnswer)}</span></span>`;
+          fbNote.textContent = '📌 這題已自動收錄進「🔥 錯題復仇關」，之後打贏拿雙倍金幣！';
+          fbNote.classList.remove('hidden');
+        }
+
+        fbExp.textContent = q.explanation ? `💡 詳解：${q.explanation}` : '💡 繼續保持專注，下一題一定能輕鬆拿下！';
+        nextBtn.textContent = b.index + 1 >= b.deck.length ? '🏆 查看破關戰果 ▶' : '下一題 ▶';
+      },
+
+      triggerAnim(el, animClass, restoreClass) {
+        el.classList.remove(restoreClass, 'anim-hero-attack', 'anim-monster-hit', 'anim-hero-hit');
+        void el.offsetWidth; // 強制重繪
+        el.classList.add(animClass);
+        setTimeout(() => {
+          el.classList.remove(animClass);
+          if (restoreClass) el.classList.add(restoreClass);
+        }, 500);
+      },
+
+      spawnBattleFX(isHit, mainText, subText) {
+        const layer = document.getElementById('battle-fx-layer');
+        layer.innerHTML = '';
+
+        if (isHit) {
+          // 像素斬擊閃光 SVG
+          const slash = document.createElement('div');
+          slash.className = 'absolute right-[14%] sm:right-[18%] top-[34%] w-24 h-24 anim-slash';
+          slash.innerHTML = `
+            <svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" shape-rendering="crispEdges">
+              <rect x="12" y="1" width="3" height="2" fill="#ffffff"/>
+              <rect x="10" y="3" width="3" height="2" fill="#fef08a"/>
+              <rect x="8" y="5" width="3" height="2" fill="#38bdf8"/>
+              <rect x="6" y="7" width="3" height="2" fill="#ffffff"/>
+              <rect x="4" y="9" width="3" height="2" fill="#fef08a"/>
+              <rect x="2" y="11" width="3" height="2" fill="#38bdf8"/>
+            </svg>`;
+          layer.appendChild(slash);
+        }
+
+        // 浮動傷害 / COMBO 文字
+        const dmgEl = document.createElement('div');
+        dmgEl.className = `absolute ${isHit ? 'right-[20%]' : 'left-[22%]'} top-[30%] text-center anim-damage`;
+        dmgEl.innerHTML = `
+          <div class="font-pixel text-lg sm:text-2xl ${isHit ? 'text-amber-300' : 'text-rose-400'} drop-shadow-[0_3px_0_#000]">
+            ${escapeHtml(mainText)}
+          </div>
+          ${subText ? `<div class="font-pixel text-[11px] sm:text-xs text-cyan-300 mt-1 drop-shadow-[0_2px_0_#000]">${escapeHtml(subText)}</div>` : ''}
+        `;
+        layer.appendChild(dmgEl);
+      },
+
+      nextQuestion() {
+        SFX.click();
+        const b = this.state.battle;
+        if (!b) return;
+        if (b.index + 1 < b.deck.length) {
+          b.index += 1;
+          this.renderBattleQuestion();
+        } else {
+          this.finishBattle();
+        }
+      },
+
+      requestRetreat() {
+        this.openConfirm(
+          '確定要撤退嗎？',
+          '現在離開戰鬥，這一關還沒打完的進度與金幣都不會計算喔！',
+          () => {
+            this.state.battle = null;
+            this.showScreen('map');
+            this.renderMap();
+          }
+        );
+      },
+
+      // ==========================================
+      // 畫面 4：破關結算（一次背景送出 submit_stage）
+      // ==========================================
+      async finishBattle() {
+        const b = this.state.battle;
+        const p = this.state.currentPlayer;
+        this.showScreen('summary');
+
+        const summaryBox = document.getElementById('summary-content');
+        summaryBox.innerHTML = `
+          <div class="py-10 space-y-4">
+            <div class="text-5xl animate-bounce">⚔️</div>
+            <div class="text-xl font-black text-amber-300">戰鬥結束！正在向勇者公會回報戰果...</div>
+            <p class="text-sm text-indigo-300">金幣、經驗值與本週魔王血量同步中，請稍候</p>
+          </div>
+        `;
+
+        try {
+          const payload = {
+            action: 'submit_stage',
+            user_id: p.user_id,
+            mode: b.mode,
+            results: b.results
+          };
+          const res = await ApiClient.post(payload);
+          if (!res.ok) throw new Error(res.error || '戰果結算失敗');
+
+          // 更新本地狀態
+          if (res.player) this.state.currentPlayer = res.player;
+          if (res.boss !== undefined) this.state.boss = res.boss;
+          if (res.revengeIds) this.state.revengeIds = res.revengeIds;
+
+          const s = res.summary;
+          if (s.bossDefeatedNow) {
+            SFX.bossDefeat();
+          } else if (s.leveledUp) {
+            SFX.levelup();
+          } else {
+            SFX.victory();
+          }
+
+          this.renderSummary(s);
+        } catch (err) {
+          summaryBox.innerHTML = `
+            <div class="py-6 space-y-4">
+              <div class="text-4xl">⚠️</div>
+              <h2 class="text-xl font-black text-rose-300">戰果同步失敗</h2>
+              <p class="text-sm text-indigo-200">${escapeHtml(err.message)}</p>
+              <div class="flex flex-wrap justify-center gap-3 pt-2">
+                <button onclick="App.finishBattle()" class="pixel-btn btn-gold px-5 py-2.5 text-sm">🔄 重新傳送戰果</button>
+                <button onclick="App.showScreen('map'); App.renderMap();" class="pixel-btn btn-slate px-5 py-2.5 text-sm">返回地圖</button>
+              </div>
+            </div>
+          `;
+        }
+      },
+
+      renderSummary(s) {
+        const p = this.state.currentPlayer;
+        const acc = s.totalCount > 0 ? Math.round((s.correctCount / s.totalCount) * 100) : 0;
+        const xpNeed = Number(this.state.settings['升級所需經驗值'] || 100);
+        const xpPct = Math.min(100, Math.round((Number(p.xp || 0) / xpNeed) * 100));
+        const canReplay = this.state.lastStageConfig && (
+          this.state.lastStageConfig.mode !== 'revenge' || this.getPlayableRevengeQuestions().length > 0
+        );
+
+        let banners = '';
+        if (s.bossDefeatedNow) {
+          banners += `
+            <div class="anim-pop bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-amber-950 border-3 border-black rounded-md p-4 shadow-lg">
+              <div class="font-pixel text-xs mb-1">BOSS DEFEATED!</div>
+              <div class="text-lg sm:text-xl font-black">👑 太神啦！本週大魔王已被兄弟聯手擊敗！</div>
+              <div class="text-xs sm:text-sm font-bold mt-1">快找爸媽領取獎勵：${escapeHtml(this.state.boss ? this.state.boss.reward_text : '')}</div>
+            </div>
+          `;
+        }
+        if (s.leveledUp) {
+          banners += `
+            <div class="anim-pop bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 border-3 border-black rounded-md p-3.5 shadow-lg">
+              <div class="font-pixel text-xs">LEVEL UP!</div>
+              <div class="text-lg font-black mt-0.5">🎉 勇者升級啦！目前等級來到 LV.${p.level}！</div>
+            </div>
+          `;
+        }
+
+        document.getElementById('summary-content').innerHTML = `
+          <div class="space-y-5">
+            ${banners}
+
+            <div class="space-y-1">
+              <div class="font-pixel text-xs text-cyan-300">STAGE CLEAR</div>
+              <h2 class="text-2xl sm:text-3xl font-black text-[#f6d57a]">
+                ${acc >= 80 ? '🏆 漂亮破關！勇者大勝利！' : acc >= 50 ? '⚔️ 闖關完成！實力變強了！' : '🛡️ 勇敢完成挑戰！錯題已收錄！'}
+              </h2>
+              <p class="text-sm text-indigo-200">${escapeHtml(this.state.battle ? this.state.battle.title : '')}</p>
+            </div>
+
+            <!-- 戰績四宮格 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              <div class="bg-[#10132b] border-2 border-indigo-600 rounded p-3">
+                <div class="text-xs text-indigo-300 font-bold">答對題數</div>
+                <div class="font-pixel text-lg text-white mt-1.5">${s.correctCount}/${s.totalCount}</div>
+                <div class="text-[11px] text-cyan-300 font-bold mt-1">正確率 ${acc}%</div>
+              </div>
+              <div class="bg-[#10132b] border-2 border-amber-500/70 rounded p-3">
+                <div class="text-xs text-amber-200 font-bold">獲得金幣</div>
+                <div class="font-pixel text-lg text-amber-300 mt-1.5">+${s.earnedCoins}</div>
+                <div class="text-[11px] text-amber-200 mt-1">${s.mode === 'revenge' ? '🔥 復仇雙倍！' : '🪙 累積中'}</div>
+              </div>
+              <div class="bg-[#10132b] border-2 border-emerald-500/70 rounded p-3">
+                <div class="text-xs text-emerald-200 font-bold">獲得經驗</div>
+                <div class="font-pixel text-lg text-emerald-300 mt-1.5">+${s.earnedXp}</div>
+                <div class="text-[11px] text-emerald-200 mt-1">LV.${p.level}</div>
+              </div>
+              <div class="bg-[#10132b] border-2 border-rose-500/70 rounded p-3">
+                <div class="text-xs text-rose-200 font-bold">魔王傷害</div>
+                <div class="font-pixel text-lg text-rose-300 mt-1.5">-${s.bossDamage}</div>
+                <div class="text-[11px] text-rose-200 mt-1">本週合作魔王</div>
+              </div>
+            </div>
+
+            <!-- 更新後勇者經驗值 -->
+            <div class="bg-[#10132b] border border-indigo-700 rounded p-3.5 max-w-md mx-auto space-y-1.5">
+              <div class="flex justify-between text-xs font-bold">
+                <span class="text-white">${escapeHtml(p.name)} <span class="font-pixel text-amber-300 ml-1">LV.${p.level}</span></span>
+                <span class="text-amber-300">🪙 總金幣：${p.coins}</span>
+              </div>
+              <div class="pixel-bar-track h-3">
+                <div class="pixel-bar-fill bg-gradient-to-r from-emerald-400 to-cyan-400" style="width:${xpPct}%"></div>
+              </div>
+              <div class="text-right text-[11px] text-indigo-300">EXP ${p.xp} / ${xpNeed}</div>
+            </div>
+
+            <!-- 操作按鈕 -->
+            <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+              <button onclick="App.backToMapFromSummary()" class="pixel-btn btn-blue px-6 py-3 text-base">
+                🗺️ 返回冒險地圖
+              </button>
+              ${canReplay ? `
+                <button onclick="App.replayLastStage()" class="pixel-btn btn-gold px-6 py-3 text-base">
+                  ⚔️ 再打一關
+                </button>` : ''
+              }
+            </div>
+          </div>
+        `;
+      },
+
+      backToMapFromSummary() {
+        SFX.click();
+        this.state.battle = null;
+        this.renderMap();
+        this.showScreen('map');
+      },
+
+      replayLastStage() {
+        const cfg = this.state.lastStageConfig;
+        if (!cfg) {
+          this.backToMapFromSummary();
+          return;
+        }
+        if (cfg.mode === 'revenge') {
+          this.startRevengeStage();
+        } else {
+          this.startNormalStage(cfg.subject);
+        }
+      },
+
+      // ==========================================
+      // 畫面 5：獎勵商店與家長密碼核銷
+      // ==========================================
+      openShop() {
+        SFX.click();
+        this.renderShop();
+        this.showScreen('shop');
+      },
+
+      renderShop() {
+        const p = this.state.currentPlayer;
+        if (!p) return;
+        document.getElementById('shop-hero-coins').textContent = p.coins;
+
+        const grid = document.getElementById('shop-items-grid');
+        if (!this.state.shop || this.state.shop.length === 0) {
+          grid.innerHTML = `<div class="rpg-box p-6 col-span-full text-center text-indigo-200">商店目前還沒有上架獎勵喔！</div>`;
+          return;
+        }
+
+        grid.innerHTML = this.state.shop.map(item => {
+          const used = (this.state.weeklyRedemptions && this.state.weeklyRedemptions[item.name]) || 0;
+          const limit = Number(item.weekly_limit || 99);
+          const reachedLimit = used >= limit;
+          const lackCoins = Number(p.coins) < Number(item.cost);
+          const disabled = reachedLimit || lackCoins;
+
+          let btnText = '🛒 兌換獎勵';
+          if (reachedLimit) btnText = '本週已換完';
+          else if (lackCoins) btnText = `還差 ${item.cost - p.coins} 金幣`;
+
+          return `
+            <div class="rpg-box p-4 flex flex-col justify-between gap-4 ${disabled ? 'opacity-80' : ''}">
+              <div class="flex items-start gap-3.5">
+                <div class="w-14 h-14 rounded bg-[#10132b] border-2 border-amber-400/70 flex items-center justify-center text-3xl shrink-0">
+                  ${getShopIcon(item.name)}
+                </div>
+                <div class="flex-1 space-y-1">
+                  <h3 class="text-base sm:text-lg font-black text-white leading-snug">${escapeHtml(item.name)}</h3>
+                  <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="font-pixel text-amber-300">🪙 ${item.cost}</span>
+                    <span class="px-2 py-0.5 rounded bg-indigo-900 text-indigo-200 border border-indigo-600">
+                      本週已換 ${used} / ${limit} 次
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <button onclick="App.openRedeemModal('${escapeHtml(item.item_id)}')" ${disabled ? 'disabled' : ''}
+                class="pixel-btn ${disabled ? 'btn-slate' : 'btn-gold'} w-full py-2.5 text-sm">
+                ${btnText}
+              </button>
+            </div>
+          `;
+        }).join('');
+      },
+
+      openRedeemModal(itemId) {
+        SFX.click();
+        const item = this.state.shop.find(s => s.item_id === itemId);
+        if (!item) return;
+        this.state.pendingRedeemItem = item;
+
+        document.getElementById('pin-item-info').innerHTML = `
+          <div class="font-bold text-white text-base">${getShopIcon(item.name)} ${escapeHtml(item.name)}</div>
+          <div class="text-amber-300 font-bold">花費：🪙 ${item.cost} 金幣（勇者：${escapeHtml(this.state.currentPlayer.name)}）</div>
+        `;
+        const pinInput = document.getElementById('input-parent-pin');
+        pinInput.value = '';
+        document.getElementById('pin-error-msg').classList.add('hidden');
+        document.getElementById('pin-demo-hint').classList.toggle('hidden', ApiClient.isCloudMode());
+
+        this.openModal('modal-pin');
+        setTimeout(() => pinInput.focus(), 80);
+      },
+
+      async submitRedeem() {
+        const item = this.state.pendingRedeemItem;
+        const p = this.state.currentPlayer;
+        if (!item || !p) return;
+
+        const pin = document.getElementById('input-parent-pin').value.trim();
+        const errBox = document.getElementById('pin-error-msg');
+        if (!pin) {
+          SFX.wrong();
+          errBox.textContent = '請輸入家長核銷密碼！';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        const btn = document.getElementById('btn-confirm-redeem');
+        btn.disabled = true;
+        btn.textContent = '核銷中...';
+        errBox.classList.add('hidden');
+
+        try {
+          const res = await ApiClient.post({
+            action: 'redeem_item',
+            user_id: p.user_id,
+            item_id: item.item_id,
+            pin
+          });
+
+          if (!res.ok) {
+            SFX.wrong();
+            errBox.textContent = res.error || '兌換失敗，請確認密碼與餘額';
+            errBox.classList.remove('hidden');
+            return;
+          }
+
+          SFX.victory();
+          if (res.player) this.state.currentPlayer = res.player;
+          if (res.weeklyRedemptions) this.state.weeklyRedemptions = res.weeklyRedemptions;
+          document.getElementById('modal-pin').classList.add('hidden');
+          this.renderShop();
+          this.toast(`🎉 ${res.message || '兌換成功！'}`, 'success');
+        } catch (err) {
+          SFX.wrong();
+          errBox.textContent = '連線失敗：' + err.message;
+          errBox.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '✅ 確認兌換';
+        }
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      App.init();
+    });
+  </script>
+</body>
+</html>
