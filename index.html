@@ -498,19 +498,13 @@
          ========================================== -->
     <section id="screen-map" class="hidden space-y-5">
       <!-- 頂部勇者狀態列＋同家庭隊友狀態列 -->
-      <div id="map-hero-bar" class="rpg-box p-4 space-y-4">
-        <!-- 由 JS 動態渲染 -->
-      </div>
+      <div id="map-hero-bar" class="rpg-box p-4 space-y-4"></div>
 
       <!-- 本週家庭合作魔王區 -->
-      <div id="map-boss-card" class="rpg-box-boss p-4 sm:p-5">
-        <!-- 由 JS 動態渲染 -->
-      </div>
+      <div id="map-boss-card" class="rpg-box-boss p-4 sm:p-5"></div>
 
       <!-- 🔥 錯題復仇關（雙倍金幣） -->
-      <div id="map-revenge-card" class="rpg-box-revenge p-4 sm:p-5">
-        <!-- 由 JS 動態渲染 -->
-      </div>
+      <div id="map-revenge-card" class="rpg-box-revenge p-4 sm:p-5"></div>
 
       <!-- 自選科目關卡區（含全科綜合＋各科目單元） -->
       <div class="space-y-3">
@@ -522,9 +516,7 @@
             每關 6 題
           </span>
         </div>
-        <div id="map-subjects-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- 由 JS 動態渲染全科綜合與各科目關卡 -->
-        </div>
+        <div id="map-subjects-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
       </div>
     </section>
 
@@ -560,21 +552,18 @@
       <div class="battle-arena px-4 py-5 sm:px-8 sm:py-6 min-h-[195px] sm:min-h-[225px] flex items-end justify-between relative">
         <!-- 左方勇者 -->
         <div class="flex flex-col items-center z-10 w-2/5">
-          <div id="battle-hero-sprite" class="w-24 h-24 sm:w-28 sm:h-28 anim-idle flex items-center justify-center">
-            <!-- SVG -->
-          </div>
+          <div id="battle-hero-sprite" class="w-24 h-24 sm:w-28 sm:h-28 anim-idle flex items-center justify-center"></div>
           <div class="mt-1 bg-black/70 border border-indigo-400/60 px-2.5 py-0.5 rounded text-xs font-bold text-cyan-200">
             <span id="battle-hero-name">勇者</span>
             <span id="battle-hero-lv" class="font-pixel text-[10px] text-amber-300 ml-1">LV.1</span>
           </div>
         </div>
 
-        <!-- 中央 VS / 浮動效果 -->
+        <!-- 中央浮動特效層 -->
         <div id="battle-fx-layer" class="pointer-events-none absolute inset-0 z-20 overflow-hidden"></div>
 
         <!-- 右方怪物 -->
         <div class="flex flex-col items-center z-10 w-2/5 relative">
-          <!-- 怪物血條 -->
           <div class="w-full max-w-[155px] mb-1.5">
             <div class="flex justify-between text-[11px] font-bold mb-0.5">
               <span id="battle-monster-name" class="text-rose-200 truncate">史萊姆</span>
@@ -585,15 +574,12 @@
             </div>
           </div>
 
-          <div id="battle-monster-sprite" class="w-24 h-24 sm:w-28 sm:h-28 anim-idle relative flex items-center justify-center">
-            <!-- SVG -->
-          </div>
+          <div id="battle-monster-sprite" class="w-24 h-24 sm:w-28 sm:h-28 anim-idle relative flex items-center justify-center"></div>
         </div>
       </div>
 
       <!-- 經典 JRPG 題目對話盒 -->
       <div class="rpg-box p-4 sm:p-5 space-y-4">
-        <!-- 題目標籤列 -->
         <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
           <span id="q-subject-tag" class="px-2 py-0.5 rounded bg-blue-600/80 text-white border border-blue-300/50">數學</span>
           <span id="q-unit-tag" class="px-2 py-0.5 rounded bg-indigo-900 text-indigo-200 border border-indigo-500/60">單元</span>
@@ -601,17 +587,12 @@
           <span id="q-revenge-tag" class="hidden px-2 py-0.5 rounded bg-rose-600/80 text-white border border-rose-300 animate-pulse">🔥 復仇目標</span>
         </div>
 
-        <!-- 題目文字 -->
         <div id="q-text" class="text-lg sm:text-xl font-bold leading-relaxed text-white min-h-[3.2rem]">
           題目載入中...
         </div>
 
-        <!-- 作答區（動態切換 選擇 / 是非 / 填空） -->
-        <div id="q-answer-area" class="pt-1">
-          <!-- 由 JS 渲染 -->
-        </div>
+        <div id="q-answer-area" class="pt-1"></div>
 
-        <!-- 作答後回饋與詳解區 -->
         <div id="q-feedback-box" class="hidden rounded-md p-3.5 sm:p-4 border-2 space-y-2.5">
           <div id="q-feedback-title" class="font-black text-base sm:text-lg flex items-center gap-2"></div>
           <div id="q-feedback-explain" class="text-sm sm:text-base text-slate-100 leading-relaxed"></div>
@@ -629,9 +610,7 @@
          畫面 4：破關結算畫面
          ========================================== -->
     <section id="screen-summary" class="hidden space-y-5">
-      <div id="summary-content" class="rpg-box p-5 sm:p-7 text-center space-y-5">
-        <!-- 由 JS 渲染同步中 / 戰果統計 -->
-      </div>
+      <div id="summary-content" class="rpg-box p-5 sm:p-7 text-center space-y-5"></div>
     </section>
 
     <!-- ==========================================
@@ -660,9 +639,7 @@
         </div>
       </div>
 
-      <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <!-- 由 JS 渲染上架商品 -->
-      </div>
+      <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
     </section>
 
   </main>
@@ -728,9 +705,7 @@
         <button onclick="App.closeModal('modal-pin')" class="text-indigo-300 hover:text-white text-xl font-bold px-2">✕</button>
       </div>
 
-      <div id="pin-item-info" class="bg-[#10132b] border border-indigo-600 rounded p-3 text-sm space-y-1">
-        <!-- 商品名稱與花費 -->
-      </div>
+      <div id="pin-item-info" class="bg-[#10132b] border border-indigo-600 rounded p-3 text-sm space-y-1"></div>
 
       <div class="space-y-1.5">
         <label class="block text-sm font-bold text-indigo-100">請爸爸或媽媽輸入 4 位數核銷密碼：</label>
@@ -772,7 +747,7 @@
   </div>
 
   <!-- 全域讀取遮罩 -->
-  <div id="loading-overlay" class="hidden fixed inset-0 z-40 bg-[#0b0c1c]/80 backdrop-blur-xs flex flex-col items-center justify-center gap-3 p-4">
+  <div id="loading-overlay" class="hidden fixed inset-0 z-40 bg-[#0b0c1c]/80 backdrop-blur-sm flex flex-col items-center justify-center gap-3 p-4">
     <div class="text-4xl animate-bounce">⚔️</div>
     <div id="loading-text" class="font-bold text-amber-200 text-base tracking-wide">正在連線勇者公會...</div>
   </div>
@@ -796,8 +771,128 @@
 
     // =========================================================================
     // 1. 8-bit 復古 Web Audio API 音效合成器（免外部音檔、即時合成）
-// ... existing code ... -->
-          <!-- 靴子 -->
+    // =========================================================================
+    const SFX = {
+      ctx: null,
+      muted: (() => {
+        try { return localStorage.getItem(STORAGE_KEYS.MUTED) === '1'; } catch (e) { return false; }
+      })(),
+
+      ensureCtx() {
+        if (this.muted) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      },
+
+      tone(freq, duration = 0.1, type = 'square', volume = 0.08, delay = 0) {
+        try {
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.01);
+        } catch (e) {}
+      },
+
+      click() {
+        this.tone(660, 0.05, 'square', 0.05);
+      },
+
+      attack() {
+        this.tone(520, 0.05, 'sawtooth', 0.07, 0);
+        this.tone(780, 0.07, 'square', 0.08, 0.05);
+        this.tone(1040, 0.09, 'square', 0.08, 0.1);
+      },
+
+      correct() {
+        this.tone(523.25, 0.08, 'square', 0.07, 0);
+        this.tone(659.25, 0.08, 'square', 0.07, 0.07);
+        this.tone(783.99, 0.12, 'square', 0.08, 0.14);
+      },
+
+      wrong() {
+        this.tone(240, 0.12, 'sawtooth', 0.08, 0);
+        this.tone(175, 0.18, 'sawtooth', 0.08, 0.11);
+      },
+
+      levelUp() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5];
+        notes.forEach((n, i) => this.tone(n, 0.11, 'square', 0.08, i * 0.09));
+      },
+
+      victory() {
+        const notes = [523.25, 587.33, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => this.tone(n, 0.14, 'triangle', 0.11, i * 0.1));
+      }
+    };
+
+    // =========================================================================
+    // 2. 16-bit 像素風格 SVG 角色與怪物圖庫
+    // =========================================================================
+    const SPRITES = {
+      // P1 勇者：藍色劍士（宥鈞）
+      heroBlue() {
+        return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" shape-rendering="crispEdges">
+          <rect x="13" y="2" width="2" height="7" fill="#e2e8f0"/>
+          <rect x="14" y="2" width="1" height="7" fill="#94a3b8"/>
+          <rect x="12" y="8" width="4" height="1" fill="#f59e0b"/>
+          <rect x="13" y="9" width="2" height="2" fill="#78350f"/>
+          <rect x="2" y="8" width="3" height="5" fill="#dc2626"/>
+          <rect x="1" y="10" width="2" height="4" fill="#991b1b"/>
+          <rect x="4" y="1" width="7" height="3" fill="#2563eb"/>
+          <rect x="3" y="2" width="9" height="2" fill="#1d4ed8"/>
+          <rect x="6" y="0" width="3" height="2" fill="#fbbf24"/>
+          <rect x="4" y="4" width="7" height="4" fill="#fed7aa"/>
+          <rect x="5" y="5" width="1" height="2" fill="#0f172a"/>
+          <rect x="9" y="5" width="1" height="2" fill="#0f172a"/>
+          <rect x="6" y="7" width="3" height="1" fill="#f97316"/>
+          <rect x="4" y="8" width="7" height="4" fill="#3b82f6"/>
+          <rect x="5" y="8" width="5" height="2" fill="#60a5fa"/>
+          <rect x="4" y="11" width="7" height="1" fill="#1e3a8a"/>
+          <rect x="11" y="8" width="2" height="2" fill="#fed7aa"/>
+          <rect x="3" y="8" width="1" height="3" fill="#93c5fd"/>
+          <rect x="4" y="12" width="3" height="3" fill="#1e293b"/>
+          <rect x="8" y="12" width="3" height="3" fill="#1e293b"/>
+          <rect x="4" y="14" width="3" height="1" fill="#0f172a"/>
+          <rect x="8" y="14" width="3" height="1" fill="#0f172a"/>
+        </svg>`;
+      },
+
+      // P2 勇者：翡翠魔法騎士（宥閔）
+      heroEmerald() {
+        return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" shape-rendering="crispEdges">
+          <rect x="13" y="1" width="2" height="2" fill="#38e4ff"/>
+          <rect x="13" y="3" width="1" height="9" fill="#b45309"/>
+          <rect x="12" y="2" width="1" height="1" fill="#fde047"/>
+          <rect x="15" y="2" width="1" height="1" fill="#fde047"/>
+          <rect x="2" y="8" width="3" height="5" fill="#0d9488"/>
+          <rect x="1" y="10" width="2" height="4" fill="#115e59"/>
+          <rect x="4" y="1" width="7" height="3" fill="#10b981"/>
+          <rect x="3" y="2" width="9" height="2" fill="#059669"/>
+          <rect x="6" y="1" width="3" height="1" fill="#a7f3d0"/>
+          <rect x="4" y="4" width="7" height="4" fill="#fed7aa"/>
+          <rect x="5" y="5" width="1" height="2" fill="#0f172a"/>
+          <rect x="9" y="5" width="1" height="2" fill="#0f172a"/>
+          <rect x="6" y="7" width="3" height="1" fill="#fb7185"/>
+          <rect x="4" y="8" width="7" height="4" fill="#10b981"/>
+          <rect x="5" y="8" width="5" height="2" fill="#34d399"/>
+          <rect x="4" y="11" width="7" height="1" fill="#fbbf24"/>
+          <rect x="11" y="8" width="2" height="2" fill="#fed7aa"/>
+          <rect x="3" y="8" width="1" height="3" fill="#6ee7b7"/>
           <rect x="4" y="12" width="3" height="3" fill="#065f46"/>
           <rect x="8" y="12" width="3" height="3" fill="#065f46"/>
           <rect x="4" y="14" width="3" height="1" fill="#0f172a"/>
@@ -805,33 +900,27 @@
         </svg>`;
       },
 
-      // P3 / F02 親友勇者（金色弓箭手）
+      // P3 / F02 親友勇者：金色弓箭手（小宇）
       heroGoldArcher() {
         return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" shape-rendering="crispEdges">
-          <!-- 黃金長弓與箭矢 -->
           <rect x="13" y="2" width="1" height="2" fill="#f59e0b"/>
           <rect x="14" y="4" width="1" height="6" fill="#fbbf24"/>
           <rect x="13" y="10" width="1" height="2" fill="#f59e0b"/>
           <rect x="12" y="3" width="1" height="8" fill="#fef3c7"/>
           <rect x="12" y="6" width="4" height="1" fill="#38bdf8"/>
-          <!-- 橘紅披風 -->
           <rect x="2" y="8" width="3" height="5" fill="#ea580c"/>
           <rect x="1" y="10" width="2" height="4" fill="#9a3412"/>
-          <!-- 羽毛遊俠帽與金髮 -->
           <rect x="4" y="1" width="7" height="2" fill="#d97706"/>
           <rect x="3" y="2" width="9" height="1" fill="#b45309"/>
           <rect x="2" y="1" width="2" height="2" fill="#fde047"/>
           <rect x="4" y="3" width="7" height="1" fill="#f59e0b"/>
-          <!-- 臉部 -->
           <rect x="4" y="4" width="7" height="4" fill="#fed7aa"/>
           <rect x="5" y="5" width="1" height="2" fill="#0f172a"/>
           <rect x="9" y="5" width="1" height="2" fill="#0f172a"/>
           <rect x="6" y="7" width="3" height="1" fill="#ea580c"/>
-          <!-- 金色輕甲 -->
           <rect x="4" y="8" width="7" height="4" fill="#f59e0b"/>
           <rect x="5" y="8" width="5" height="2" fill="#fde047"/>
           <rect x="4" y="11" width="7" height="1" fill="#92400e"/>
-          <!-- 手臂與靴子 -->
           <rect x="11" y="8" width="2" height="2" fill="#fed7aa"/>
           <rect x="3" y="8" width="1" height="3" fill="#fbbf24"/>
           <rect x="4" y="12" width="3" height="3" fill="#78350f"/>
@@ -841,30 +930,49 @@
         </svg>`;
       },
 
+      // F01 本週魔王：期末考大史萊姆王
+      bossKingSlime() {
+        return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" shape-rendering="crispEdges">
+          <rect x="4" y="1" width="2" height="2" fill="#fbbf24"/>
+          <rect x="7" y="0" width="2" height="3" fill="#fde047"/>
+          <rect x="10" y="1" width="2" height="2" fill="#fbbf24"/>
+          <rect x="4" y="3" width="8" height="2" fill="#d97706"/>
+          <rect x="5" y="3" width="1" height="1" fill="#ef4444"/>
+          <rect x="10" y="3" width="1" height="1" fill="#38bdf8"/>
+          <rect x="3" y="5" width="10" height="3" fill="#a855f7"/>
+          <rect x="2" y="7" width="12" height="6" fill="#9333ea"/>
+          <rect x="1" y="10" width="14" height="4" fill="#7e22ce"/>
+          <rect x="3" y="14" width="10" height="1" fill="#581c87"/>
+          <rect x="4" y="6" width="2" height="2" fill="#e9d5ff"/>
+          <rect x="4" y="9" width="2" height="2" fill="#ffffff"/>
+          <rect x="10" y="9" width="2" height="2" fill="#ffffff"/>
+          <rect x="5" y="10" width="1" height="1" fill="#0f172a"/>
+          <rect x="10" y="10" width="1" height="1" fill="#0f172a"/>
+          <rect x="6" y="12" width="4" height="1" fill="#fda4af"/>
+          <rect x="7" y="12" width="2" height="2" fill="#be123c"/>
+        </svg>`;
+      },
+
       // F02 家庭專屬魔王：暗黑作業噴火龍
       bossDragon() {
         return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" shape-rendering="crispEdges">
-          <!-- 龍角與龍翼 -->
           <rect x="4" y="1" width="1" height="2" fill="#fde047"/>
           <rect x="11" y="1" width="1" height="2" fill="#fde047"/>
           <rect x="1" y="5" width="3" height="5" fill="#991b1b"/>
           <rect x="12" y="5" width="3" height="5" fill="#991b1b"/>
           <rect x="0" y="6" width="2" height="3" fill="#7f1d1d"/>
           <rect x="14" y="6" width="2" height="3" fill="#7f1d1d"/>
-          <!-- 龍頭與身軀 -->
           <rect x="4" y="3" width="8" height="4" fill="#dc2626"/>
           <rect x="3" y="7" width="10" height="6" fill="#b91c1c"/>
           <rect x="5" y="8" width="6" height="5" fill="#fbbf24"/>
           <rect x="6" y="9" width="4" height="1" fill="#f59e0b"/>
           <rect x="6" y="11" width="4" height="1" fill="#f59e0b"/>
-          <!-- 熾熱龍眼與尖牙 -->
           <rect x="5" y="4" width="2" height="2" fill="#fef08a"/>
           <rect x="9" y="4" width="2" height="2" fill="#fef08a"/>
           <rect x="6" y="5" width="1" height="1" fill="#0f172a"/>
           <rect x="9" y="5" width="1" height="1" fill="#0f172a"/>
           <rect x="6" y="7" width="1" height="1" fill="#ffffff"/>
           <rect x="9" y="7" width="1" height="1" fill="#ffffff"/>
-          <!-- 龍爪 -->
           <rect x="3" y="13" width="3" height="2" fill="#7f1d1d"/>
           <rect x="10" y="13" width="3" height="2" fill="#7f1d1d"/>
           <rect x="3" y="14" width="1" height="1" fill="#fde047"/>
@@ -872,22 +980,106 @@
         </svg>`;
       },
 
-      // 全科綜合關卡怪物：全能魔導士
+      // 數學齒輪魔像
+      monsterMath() {
+        return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" shape-rendering="crispEdges">
+          <rect x="7" y="1" width="2" height="2" fill="#38bdf8"/>
+          <rect x="4" y="3" width="8" height="4" fill="#0284c7"/>
+          <rect x="5" y="4" width="2" height="2" fill="#fef08a"/>
+          <rect x="9" y="4" width="2" height="2" fill="#fef08a"/>
+          <rect x="6" y="5" width="1" height="1" fill="#0f172a"/>
+          <rect x="10" y="5" width="1" height="1" fill="#0f172a"/>
+          <rect x="3" y="7" width="10" height="5" fill="#0369a1"/>
+          <rect x="5" y="8" width="6" height="3" fill="#38e4ff"/>
+          <rect x="7" y="9" width="2" height="1" fill="#0f172a"/>
+          <rect x="1" y="7" width="2" height="4" fill="#7dd3fc"/>
+          <rect x="13" y="7" width="2" height="4" fill="#7dd3fc"/>
+          <rect x="4" y="12" width="3" height="3" fill="#075985"/>
+          <rect x="9" y="12" width="3" height="3" fill="#075985"/>
+        </svg>`;
+      },
+
+      // 自然嫩芽史萊姆
+      monsterNature() {
+        return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" shape-rendering="crispEdges">
+          <rect x="7" y="2" width="2" height="3" fill="#15803d"/>
+          <rect x="5" y="2" width="2" height="2" fill="#4ade80"/>
+          <rect x="9" y="1" width="3" height="2" fill="#86efac"/>
+          <rect x="4" y="5" width="8" height="3" fill="#22c55e"/>
+          <rect x="2" y="8" width="12" height="5" fill="#16a34a"/>
+          <rect x="3" y="13" width="10" height="2" fill="#15803d"/>
+          <rect x="4" y="7" width="2" height="1" fill="#bbf7d0"/>
+          <rect x="5" y="9" width="2" height="2" fill="#0f172a"/>
+          <rect x="9" y="9" width="2" height="2" fill="#0f172a"/>
+          <rect x="5" y="9" width="1" height="1" fill="#ffffff"/>
+          <rect x="9" y="9" width="1" height="1" fill="#ffffff"/>
+          <rect x="7" y="11" width="2" height="1" fill="#fca5a5"/>
+        </svg>`;
+      },
+
+      // 國語書本幽靈
+      monsterLanguage() {
+        return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" shape-rendering="crispEdges">
+          <rect x="2" y="3" width="12" height="10" fill="#d97706"/>
+          <rect x="3" y="4" width="10" height="8" fill="#fef3c7"/>
+          <rect x="7" y="4" width="2" height="8" fill="#f59e0b"/>
+          <rect x="4" y="6" width="2" height="2" fill="#0f172a"/>
+          <rect x="10" y="6" width="2" height="2" fill="#0f172a"/>
+          <rect x="4" y="6" width="1" height="1" fill="#fde047"/>
+          <rect x="10" y="6" width="1" height="1" fill="#fde047"/>
+          <rect x="5" y="9" width="6" height="1" fill="#b45309"/>
+          <rect x="7" y="12" width="2" height="3" fill="#ef4444"/>
+          <rect x="1" y="5" width="1" height="6" fill="#92400e"/>
+          <rect x="14" y="5" width="1" height="6" fill="#92400e"/>
+        </svg>`;
+      },
+
+      // 社會石頭魔像
+      monsterSocial() {
+        return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" shape-rendering="crispEdges">
+          <rect x="4" y="2" width="8" height="4" fill="#d97706"/>
+          <rect x="3" y="5" width="10" height="6" fill="#b45309"/>
+          <rect x="5" y="4" width="2" height="2" fill="#fde047"/>
+          <rect x="9" y="4" width="2" height="2" fill="#fde047"/>
+          <rect x="6" y="7" width="4" height="2" fill="#f59e0b"/>
+          <rect x="1" y="6" width="2" height="5" fill="#92400e"/>
+          <rect x="13" y="6" width="2" height="5" fill="#92400e"/>
+          <rect x="4" y="11" width="3" height="4" fill="#78350f"/>
+          <rect x="9" y="11" width="3" height="4" fill="#78350f"/>
+        </svg>`;
+      },
+
+      // 英文蝙蝠小法師
+      monsterEnglish() {
+        return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" shape-rendering="crispEdges">
+          <rect x="1" y="5" width="4" height="4" fill="#4f46e5"/>
+          <rect x="0" y="6" width="2" height="3" fill="#312e81"/>
+          <rect x="11" y="5" width="4" height="4" fill="#4f46e5"/>
+          <rect x="14" y="6" width="2" height="3" fill="#312e81"/>
+          <rect x="5" y="3" width="2" height="2" fill="#6366f1"/>
+          <rect x="9" y="3" width="2" height="2" fill="#6366f1"/>
+          <rect x="5" y="5" width="6" height="6" fill="#4338ca"/>
+          <rect x="6" y="7" width="1" height="2" fill="#fde047"/>
+          <rect x="9" y="7" width="1" height="2" fill="#fde047"/>
+          <rect x="6" y="10" width="1" height="1" fill="#ffffff"/>
+          <rect x="9" y="10" width="1" height="1" fill="#ffffff"/>
+          <rect x="6" y="11" width="4" height="2" fill="#312e81"/>
+        </svg>`;
+      },
+
+      // 全科綜合關卡怪物：星界全能魔導士
       monsterAllSubject() {
         return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" shape-rendering="crispEdges">
-          <!-- 星光尖帽 -->
           <rect x="7" y="0" width="2" height="2" fill="#38bdf8"/>
           <rect x="6" y="2" width="4" height="2" fill="#6366f1"/>
           <rect x="4" y="4" width="8" height="2" fill="#4f46e5"/>
           <rect x="3" y="5" width="10" height="1" fill="#fbbf24"/>
-          <!-- 神秘斗篷與發光雙眼 -->
           <rect x="4" y="6" width="8" height="3" fill="#0f172a"/>
           <rect x="5" y="7" width="2" height="1" fill="#38e4ff"/>
           <rect x="9" y="7" width="2" height="1" fill="#38e4ff"/>
           <rect x="3" y="9" width="10" height="5" fill="#4338ca"/>
           <rect x="5" y="9" width="6" height="5" fill="#6366f1"/>
           <rect x="7" y="10" width="2" height="2" fill="#fde047"/>
-          <!-- 飄浮魔球 -->
           <rect x="1" y="8" width="2" height="2" fill="#f472b6"/>
           <rect x="13" y="8" width="2" height="2" fill="#34d399"/>
           <rect x="4" y="14" width="3" height="1" fill="#312e81"/>
@@ -895,8 +1087,24 @@
         </svg>`;
       },
 
-      // 本週魔王：期末考大史萊姆王
-// ... existing code ... -->
+      // 錯題復仇暗影魔
+      monsterRevenge() {
+        return `<svg viewBox="0 0 16 16" class="w-full h-full pixel-svg" shape-rendering="crispEdges">
+          <rect x="3" y="1" width="2" height="3" fill="#f43f5e"/>
+          <rect x="11" y="1" width="2" height="3" fill="#f43f5e"/>
+          <rect x="4" y="3" width="8" height="8" fill="#1f1135"/>
+          <rect x="3" y="5" width="10" height="7" fill="#311042"/>
+          <rect x="5" y="6" width="2" height="2" fill="#fb7185"/>
+          <rect x="9" y="6" width="2" height="2" fill="#fb7185"/>
+          <rect x="6" y="7" width="1" height="1" fill="#fef08a"/>
+          <rect x="9" y="7" width="1" height="1" fill="#fef08a"/>
+          <rect x="6" y="10" width="4" height="1" fill="#fda4af"/>
+          <rect x="2" y="12" width="3" height="2" fill="#881337"/>
+          <rect x="6" y="12" width="4" height="3" fill="#9f1239"/>
+          <rect x="11" y="12" width="3" height="2" fill="#881337"/>
+        </svg>`;
+      },
+
       getHeroForPlayer(player) {
         if (!player) return this.heroBlue();
         const uid = String(player.user_id || '').toUpperCase();
@@ -988,12 +1196,10 @@
             }
           ],
           shops: [
-            // F01 專屬商店
             { item_id: 'S01', family_id: 'F01', name: '延長 15 分鐘自由放空或遊戲時間', cost: 80, weekly_limit: 3 },
             { item_id: 'S02', family_id: 'F01', name: '週末自選飲料或點心一份', cost: 150, weekly_limit: 1 },
             { item_id: 'S03', family_id: 'F01', name: '免做一次小家務券', cost: 200, weekly_limit: 1 },
             { item_id: 'S04', family_id: 'F01', name: '挑一本想買的漫畫或小文具（150元內）', cost: 400, weekly_limit: 1 },
-            // F02 親友家專屬商店
             { item_id: 'F2S01', family_id: 'F02', name: 'Switch 破關加時 20 分鐘', cost: 90, weekly_limit: 2 },
             { item_id: 'F2S02', family_id: 'F02', name: '週末自選珍珠奶茶一杯', cost: 120, weekly_limit: 1 },
             { item_id: 'F2S03', family_id: 'F02', name: '積木／桌遊夢想基金 100 元', cost: 300, weekly_limit: 1 }
@@ -1008,9 +1214,7 @@
             P2: {},
             P3: {}
           },
-          // 共用題庫（F01 宥鈞 與 F02 小宇 共享所有小六題目）
           questions: [
-            // --- 小六共用題庫 ---
             {
               q_id: '6M001', grade: 6, subject: '數學', unit: '圓面積', type: '選擇',
               question: '一個圓的半徑是 10 公分，請問它的面積大約是多少平方公分？',
@@ -1065,8 +1269,6 @@
               options: { A: 'hospital', B: 'library', C: 'museum', D: 'bakery' },
               answer: 'B', explanation: 'library 是圖書館，hospital 是醫院，museum 是博物館。'
             },
-
-            // --- 小四共用題庫 ---
             {
               q_id: '4M001', grade: 4, subject: '數學', unit: '角度', type: '填空',
               question: '一個平角剛好是半圓，請問平角是（　　）度？',
@@ -1130,7 +1332,7 @@
       },
 
       save(db) {
-        localStorage.setItem(STORAGE_KEYS.DEMO_DB, JSON.stringify(db));
+        try { localStorage.setItem(STORAGE_KEYS.DEMO_DB, JSON.stringify(db)); } catch (e) {}
       },
 
       reset() {
@@ -1198,10 +1400,12 @@
           return { ok: false, error: '帳號或密碼錯誤！（試玩帳號：bro1/1111、bro2/2222、friend1/3333）' };
         }
         const fam = player.family_id;
+        const members = this.getFamilyMembers(db, fam);
         return {
           ok: true,
           player: this.sanitizePlayer(player),
-          familyMembers: this.getFamilyMembers(db, fam),
+          familyPlayers: members,
+          familyMembers: members,
           questions: db.questions.filter(q => Number(q.grade) === Number(player.grade)),
           revengeIds: db.revengeMap[player.user_id] || [],
           boss: this.getFamilyBoss(db, fam),
@@ -1272,6 +1476,7 @@
         }
 
         this.save(db);
+        const members = this.getFamilyMembers(db, fam);
         return {
           ok: true,
           summary: {
@@ -1285,7 +1490,8 @@
             bossDefeatedNow
           },
           player: this.sanitizePlayer(player),
-          familyMembers: this.getFamilyMembers(db, fam),
+          familyPlayers: members,
+          familyMembers: members,
           boss: this.getFamilyBoss(db, fam),
           revengeIds: db.revengeMap[player.user_id]
         };
@@ -1319,10 +1525,13 @@
         db.weeklyRedemptions[player.user_id][item.name] = used + 1;
         this.save(db);
 
+        const members = this.getFamilyMembers(db, fam);
         return {
           ok: true,
           message: `兌換成功！已扣除 ${item.cost} 金幣`,
           player: this.sanitizePlayer(player),
+          familyPlayers: members,
+          familyMembers: members,
           weeklyRedemptions: db.weeklyRedemptions[player.user_id]
         };
       }
@@ -1333,12 +1542,18 @@
     // =========================================================================
     const ApiClient = {
       getApiUrl() {
-        const saved = (localStorage.getItem(STORAGE_KEYS.API_URL) || '').trim();
-        return saved || DEFAULT_GAS_API_URL.trim();
+        try {
+          const saved = (localStorage.getItem(STORAGE_KEYS.API_URL) || '').trim();
+          return saved || DEFAULT_GAS_API_URL.trim();
+        } catch (e) {
+          return DEFAULT_GAS_API_URL.trim();
+        }
       },
 
       isDemoMode() {
-        if (localStorage.getItem(STORAGE_KEYS.FORCE_DEMO) === '1') return true;
+        try {
+          if (localStorage.getItem(STORAGE_KEYS.FORCE_DEMO) === '1') return true;
+        } catch (e) {}
         return this.getApiUrl().length === 0;
       },
 
@@ -1348,13 +1563,12 @@
 
       async post(payload) {
         if (this.isDemoMode()) {
-          await new Promise(r => setTimeout(r, 320));
+          await new Promise(r => setTimeout(r, 280));
           if (payload.action === 'login') return DemoBackend.login(payload);
           if (payload.action === 'submit_stage') return DemoBackend.submitStage(payload);
           if (payload.action === 'redeem_item') return DemoBackend.redeemItem(payload);
           return { ok: false, error: '未知操作' };
         }
-        // 嚴格遵守 GAS CORS 防呆：使用 text/plain 避免瀏覽器觸發 OPTIONS 預檢
         const res = await fetch(this.getApiUrl(), {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1370,27 +1584,73 @@
         const res = await fetch(target, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'login', account: '', password: '' })
+          body: JSON.stringify({ action: 'ping' })
         });
         if (!res.ok) throw new Error(`HTTP 狀態碼 ${res.status}`);
         const data = await res.json();
         if (typeof data !== 'object' || data === null || !('ok' in data)) {
           throw new Error('回傳格式非預期 JSON，請確認網址為 /exec 正式部署');
         }
-        return true;
+        return data;
       }
     };
 
     // =========================================================================
-    // 5. 答案比對與工具函式
-// ... existing code ... -->
+    // 5. 答案比對與通用工具函式
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function normalizeText(str) {
+      return String(str ?? '')
+        .replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+        .replace(/\u3000/g, ' ')
+        .replace(/\s+/g, '')
+        .toLowerCase();
+    }
+
+    function checkFillAnswer(userInput, answerSpec) {
+      const normInput = normalizeText(userInput);
+      if (!normInput) return false;
+      const acceptedList = String(answerSpec || '')
+        .split('|')
+        .map(s => normalizeText(s))
+        .filter(Boolean);
+      return acceptedList.includes(normInput);
+    }
+
+    function getShopIcon(name) {
+      const s = String(name || '');
+      if (s.includes('遊戲') || s.includes('Switch') || s.includes('放空')) return '🎮';
+      if (s.includes('飲料') || s.includes('奶茶') || s.includes('點心')) return '🧋';
+      if (s.includes('家務') || s.includes('免做')) return '🎫';
+      if (s.includes('漫畫') || s.includes('文具') || s.includes('書')) return '📚';
+      if (s.includes('積木') || s.includes('玩具') || s.includes('桌遊')) return '🧩';
+      return '🎁';
+    }
+
     // =========================================================================
     // 6. 主應用程式控制器 (App)
     // =========================================================================
     const App = {
       state: {
         screen: 'login',
-        credentials: null,    // { account, password, remember }
+        credentials: null,
         currentPlayer: null,
         familyMembers: [],
         questions: [],
@@ -1409,7 +1669,8 @@
         selectedUnits: {},
         battle: null,
         lastStageConfig: null,
-        pendingRedeemItem: null
+        pendingRedeemItem: null,
+        confirmCallback: null
       },
 
       async init() {
@@ -1418,7 +1679,6 @@
         this.renderDemoAvatars();
         this.bindGlobalKeys();
 
-        // 若有已記住的登入狀態，自動帶入向後端驗證並直接進入地圖
         const savedAuth = this.loadSavedAuth();
         if (savedAuth && savedAuth.account && savedAuth.password) {
           document.getElementById('input-login-account').value = savedAuth.account;
@@ -1451,19 +1711,23 @@
       },
 
       saveAuth(account, password, remember) {
-        const data = JSON.stringify({ account, password });
-        if (remember) {
-          localStorage.setItem(STORAGE_KEYS.AUTH, data);
-          sessionStorage.removeItem(STORAGE_KEYS.AUTH);
-        } else {
-          sessionStorage.setItem(STORAGE_KEYS.AUTH, data);
-          localStorage.removeItem(STORAGE_KEYS.AUTH);
-        }
+        try {
+          const data = JSON.stringify({ account, password });
+          if (remember) {
+            localStorage.setItem(STORAGE_KEYS.AUTH, data);
+            sessionStorage.removeItem(STORAGE_KEYS.AUTH);
+          } else {
+            sessionStorage.setItem(STORAGE_KEYS.AUTH, data);
+            localStorage.removeItem(STORAGE_KEYS.AUTH);
+          }
+        } catch (e) {}
       },
 
       clearSavedAuth() {
-        localStorage.removeItem(STORAGE_KEYS.AUTH);
-        sessionStorage.removeItem(STORAGE_KEYS.AUTH);
+        try {
+          localStorage.removeItem(STORAGE_KEYS.AUTH);
+          sessionStorage.removeItem(STORAGE_KEYS.AUTH);
+        } catch (e) {}
       },
 
       bindGlobalKeys() {
@@ -1503,9 +1767,71 @@
       },
 
       // --- 基礎 UI 工具 ---
-// ... existing code ... -->
+      toggleMute() {
+        SFX.muted = !SFX.muted;
+        try { localStorage.setItem(STORAGE_KEYS.MUTED, SFX.muted ? '1' : '0'); } catch (e) {}
+        this.updateSoundButton();
+        if (!SFX.muted) SFX.click();
+      },
+
+      updateSoundButton() {
+        const btn = document.getElementById('btn-sound');
+        if (btn) btn.textContent = SFX.muted ? '🔇' : '🔊';
+      },
+
+      showLoading(show, text = '正在連線勇者公會...') {
+        const overlay = document.getElementById('loading-overlay');
+        const label = document.getElementById('loading-text');
+        if (label) label.textContent = text;
+        if (overlay) overlay.classList.toggle('hidden', !show);
+      },
+
+      toast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const styles = {
+          success: 'bg-emerald-900/95 border-emerald-400 text-emerald-100',
+          error: 'bg-rose-950/95 border-rose-400 text-rose-100',
+          warn: 'bg-amber-950/95 border-amber-400 text-amber-100',
+          info: 'bg-indigo-950/95 border-cyan-400 text-cyan-100'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto border-2 rounded-md px-4 py-2.5 text-sm font-bold shadow-lg text-center anim-pop ${styles[type] || styles.info}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.transition = 'opacity 0.3s ease';
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 320);
+        }, 2800);
+      },
+
+      openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
+      },
+
+      closeModal(id) {
+        SFX.click();
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      },
+
+      openConfirm(title, desc, onOk) {
+        SFX.click();
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-desc').textContent = desc;
+        const okBtn = document.getElementById('btn-confirm-ok');
+        okBtn.onclick = () => {
+          document.getElementById('modal-confirm').classList.add('hidden');
+          if (typeof onOk === 'function') onOk();
+        };
+        this.openModal('modal-confirm');
+      },
+
       updateConnectionBadge() {
         const badge = document.getElementById('conn-badge');
+        if (!badge) return;
         if (ApiClient.isCloudMode()) {
           badge.className = 'px-2.5 py-1 rounded text-xs font-bold border-2 border-black shadow-sm flex items-center gap-1 bg-emerald-500/25 text-emerald-200';
           badge.textContent = '📡 雲端同步';
@@ -1572,10 +1898,10 @@
         resBox.classList.remove('hidden', 'bg-emerald-950/80', 'border-emerald-400', 'text-emerald-200', 'bg-rose-950/80', 'border-rose-400', 'text-rose-200');
 
         try {
-          await ApiClient.testConnection(url);
+          const res = await ApiClient.testConnection(url);
           SFX.correct();
           resBox.classList.add('bg-emerald-950/80', 'border-emerald-400', 'text-emerald-200');
-          resBox.textContent = '✅ 連線成功！Google Apps Script API 正常回應，可儲存並登入。';
+          resBox.textContent = `✅ 連線成功！${res.message || 'Google Apps Script API 正常回應'}（${res.version || 'v2'}）`;
         } catch (err) {
           SFX.wrong();
           resBox.classList.add('bg-rose-950/80', 'border-rose-400', 'text-rose-200');
@@ -1593,12 +1919,14 @@
           this.toast('請輸入完整的 https:// 網址', 'error');
           return;
         }
-        if (url) {
-          localStorage.setItem(STORAGE_KEYS.API_URL, url);
-        } else {
-          localStorage.removeItem(STORAGE_KEYS.API_URL);
-        }
-        localStorage.removeItem(STORAGE_KEYS.FORCE_DEMO);
+        try {
+          if (url) {
+            localStorage.setItem(STORAGE_KEYS.API_URL, url);
+          } else {
+            localStorage.removeItem(STORAGE_KEYS.API_URL);
+          }
+          localStorage.removeItem(STORAGE_KEYS.FORCE_DEMO);
+        } catch (e) {}
         this.updateConnectionBadge();
         document.getElementById('modal-settings').classList.add('hidden');
         this.resetSessionToLogin();
@@ -1607,7 +1935,7 @@
 
       switchToDemoMode() {
         SFX.click();
-        localStorage.setItem(STORAGE_KEYS.FORCE_DEMO, '1');
+        try { localStorage.setItem(STORAGE_KEYS.FORCE_DEMO, '1'); } catch (e) {}
         this.updateConnectionBadge();
         document.getElementById('modal-settings').classList.add('hidden');
         this.resetSessionToLogin();
@@ -1618,7 +1946,7 @@
 
       restoreDefaultUrl() {
         SFX.click();
-        localStorage.removeItem(STORAGE_KEYS.API_URL);
+        try { localStorage.removeItem(STORAGE_KEYS.API_URL); } catch (e) {}
         document.getElementById('input-gas-url').value = DEFAULT_GAS_API_URL;
         this.toast('已還原預設雲端網址（請按儲存並連線生效）', 'info');
       },
@@ -1673,7 +2001,7 @@
 
       async quickDemoLogin(account, password) {
         SFX.click();
-        localStorage.setItem(STORAGE_KEYS.FORCE_DEMO, '1');
+        try { localStorage.setItem(STORAGE_KEYS.FORCE_DEMO, '1'); } catch (e) {}
         this.updateConnectionBadge();
         document.getElementById('input-login-account').value = account;
         document.getElementById('input-login-password').value = password;
@@ -1738,9 +2066,14 @@
         }
       },
 
+      extractFamilyMembers(data) {
+        const list = data.familyPlayers || data.familyMembers || data.teammates || data.players;
+        return Array.isArray(list) ? list : [];
+      },
+
       applyLoginPayload(data) {
         this.state.currentPlayer = data.player;
-        this.state.familyMembers = Array.isArray(data.familyMembers) ? data.familyMembers : [];
+        this.state.familyMembers = this.extractFamilyMembers(data);
         this.state.questions = Array.isArray(data.questions) ? data.questions : [];
         this.state.revengeIds = Array.isArray(data.revengeIds) ? data.revengeIds : [];
         this.state.boss = data.boss || null;
@@ -1848,7 +2181,6 @@
         const normalCoin = Number(this.state.settings['答對金幣'] || 10);
         const revCoin = Number(this.state.settings['復仇答對金幣'] || 20);
 
-        // 同家庭隊友狀態列 HTML
         const members = this.state.familyMembers || [];
         const teammatesHTML = members.length > 0 ? `
           <div class="border-t border-indigo-700/80 pt-3">
@@ -1871,7 +2203,6 @@
           </div>
         ` : '';
 
-        // 1. 勇者狀態列
         document.getElementById('map-hero-bar').innerHTML = `
           <div class="flex flex-col md:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-3.5 w-full md:w-auto">
@@ -1910,10 +2241,8 @@
           ${teammatesHTML}
         `;
 
-        // 2. 本週家庭合作魔王區
         document.getElementById('map-boss-card').innerHTML = this.renderBossCardHTML(this.state.boss, false);
 
-        // 3. 錯題復仇關卡
         const revQuestions = this.getPlayableRevengeQuestions();
         const revCount = revQuestions.length;
         const totalPendingRev = (this.state.revengeIds || []).length;
@@ -1948,7 +2277,6 @@
           </div>
         `;
 
-        // 4. 自選科目關卡區（含全科綜合卡片＋各科目單元）
         document.getElementById('map-stage-rule').textContent = `每關最多 ${stageCount} 題・答對 +${normalCoin}🪙`;
         const grid = document.getElementById('map-subjects-grid');
 
@@ -1961,7 +2289,6 @@
           return;
         }
 
-        // 依科目分組
         const subjectMap = {};
         const revSet = new Set(this.state.revengeIds || []);
         this.state.questions.forEach(q => {
@@ -1974,7 +2301,6 @@
           if (revSet.has(q.q_id)) subjectMap[sub].revCount++;
         });
 
-        // 全科綜合卡片
         const allMonster = SPRITES.getMonsterForSubject('全科綜合', 'normal');
         const allSubjectsCard = `
           <div class="rpg-box p-4 sm:col-span-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-cyan-400">
@@ -2007,6 +2333,7 @@
           const filteredCount = selectedUnit === 'ALL'
             ? info.questions.length
             : info.questions.filter(q => q.unit === selectedUnit).length;
+          const safeSub = encodeURIComponent(subject);
 
           return `
             <div class="rpg-box p-4 flex flex-col justify-between gap-4">
@@ -2030,7 +2357,7 @@
               <div class="space-y-2.5">
                 <div class="flex items-center gap-2">
                   <label class="text-xs text-indigo-200 shrink-0 font-bold">單元：</label>
-                  <select onchange="App.onSelectUnit('${escapeHtml(subject)}', this.value)"
+                  <select onchange="App.onSelectUnit(decodeURIComponent('${safeSub}'), this.value)"
                     class="flex-1 bg-[#0e1026] border-2 border-indigo-600 focus:border-amber-400 rounded px-2.5 py-1.5 text-xs sm:text-sm text-white outline-none">
                     <option value="ALL" ${selectedUnit === 'ALL' ? 'selected' : ''}>全部單元（${info.questions.length} 題）</option>
                     ${units.map(u => {
@@ -2040,7 +2367,7 @@
                   </select>
                 </div>
 
-                <button onclick="App.startNormalStage('${escapeHtml(subject)}')"
+                <button onclick="App.startNormalStage(decodeURIComponent('${safeSub}'))"
                   class="pixel-btn btn-gold w-full py-2.5 text-sm sm:text-base">
                   ⚔️ 出發打怪
                 </button>
@@ -2111,12 +2438,114 @@
       },
 
       startRevengeStage() {
-// ... existing code ... -->
-          // 填空題
+        SFX.click();
+        const revPool = this.getPlayableRevengeQuestions();
+        if (revPool.length === 0) {
+          this.toast('目前沒有待復仇的錯題喔！', 'info');
+          return;
+        }
+        const stageSize = Number(this.state.settings['單關題數'] || 6);
+        const deck = shuffle(revPool).slice(0, stageSize);
+        const config = {
+          mode: 'revenge',
+          subject: '錯題復仇',
+          unit: 'ALL',
+          title: '🔥 錯題復仇關（金幣 2 倍）'
+        };
+        this.state.lastStageConfig = config;
+        this.launchBattle(deck, config);
+      },
+
+      launchBattle(deck, config) {
+        const p = this.state.currentPlayer;
+        const monster = SPRITES.getMonsterForSubject(config.subject, config.mode);
+
+        this.state.battle = {
+          mode: config.mode,
+          title: config.title,
+          monster,
+          deck,
+          index: 0,
+          monsterMaxHp: deck.length,
+          monsterHp: deck.length,
+          combo: 0,
+          maxCombo: 0,
+          answered: false,
+          results: [],
+          wrongDetails: []
+        };
+
+        document.getElementById('battle-stage-badge').textContent = config.title;
+        document.getElementById('battle-hero-sprite').innerHTML = SPRITES.getHeroForPlayer(p);
+        document.getElementById('battle-hero-name').textContent = p.name;
+        document.getElementById('battle-hero-lv').textContent = `LV.${p.level}`;
+        document.getElementById('battle-monster-sprite').innerHTML = monster.svg;
+        document.getElementById('battle-monster-name').textContent = monster.name;
+
+        this.showScreen('battle');
+        this.renderBattleQuestion();
+      },
+
+      renderBattleQuestion() {
+        const b = this.state.battle;
+        if (!b) return;
+        const q = b.deck[b.index];
+        b.answered = false;
+
+        // 頂部進度與血條
+        const total = b.deck.length;
+        document.getElementById('battle-progress-text').textContent = `${b.index + 1}/${total}`;
+        document.getElementById('battle-progress-bar').style.width = `${Math.round((b.index / total) * 100)}%`;
+
+        const hpPct = Math.max(0, Math.round((b.monsterHp / b.monsterMaxHp) * 100));
+        document.getElementById('battle-monster-hp-text').textContent = `HP ${b.monsterHp}/${b.monsterMaxHp}`;
+        document.getElementById('battle-monster-hp-bar').style.width = `${hpPct}%`;
+
+        const comboBadge = document.getElementById('battle-combo-badge');
+        if (b.combo >= 2) {
+          comboBadge.textContent = `COMBO x${b.combo}`;
+          comboBadge.classList.remove('hidden');
+        } else {
+          comboBadge.classList.add('hidden');
+        }
+
+        // 題目標籤與題幹
+        const revSet = new Set(this.state.revengeIds || []);
+        const isRevTarget = b.mode === 'revenge' || revSet.has(q.q_id);
+        document.getElementById('q-subject-tag').textContent = q.subject || '綜合';
+        document.getElementById('q-unit-tag').textContent = q.unit || '一般單元';
+        document.getElementById('q-type-tag').textContent = `${q.type || '選擇'}題`;
+        document.getElementById('q-revenge-tag').classList.toggle('hidden', !isRevTarget);
+        document.getElementById('q-text').textContent = q.question;
+
+        const feedbackBox = document.getElementById('q-feedback-box');
+        feedbackBox.classList.add('hidden');
+        document.getElementById('q-feedback-note').classList.add('hidden');
+
+        // 渲染作答介面（依題型）
+        const area = document.getElementById('q-answer-area');
+        const qType = String(q.type || '選擇').trim();
+
+        if (qType === '是非') {
+          area.innerHTML = `
+            <div class="grid grid-cols-2 gap-3.5">
+              <button data-choice="對" onclick="App.submitChoice('對', this)"
+                class="cmd-btn p-4 sm:p-5 flex flex-col items-center justify-center gap-1.5 text-center">
+                <span class="text-3xl sm:text-4xl">⭕</span>
+                <span class="text-lg sm:text-xl font-black text-emerald-300">對</span>
+              </button>
+              <button data-choice="錯" onclick="App.submitChoice('錯', this)"
+                class="cmd-btn p-4 sm:p-5 flex flex-col items-center justify-center gap-1.5 text-center">
+                <span class="text-3xl sm:text-4xl">❌</span>
+                <span class="text-lg sm:text-xl font-black text-rose-300">錯</span>
+              </button>
+            </div>
+          `;
+        } else if (qType === '填空') {
           area.innerHTML = `
             <div class="flex flex-col sm:flex-row gap-3">
               <input id="fill-answer-input" type="text" autocomplete="off" placeholder="請輸入答案..."
-                class="flex-1 px-4 py-3.5 rounded bg-[#0c0e21] border-3 border-cyan-400/80 focus:border-amber-300 outline-none text-lg sm:text-xl font-bold text-white" />
+                class="flex-1 px-4 py-3.5 rounded bg-[#0c0e21] border-2 border-cyan-400/80 focus:border-amber-300 outline-none text-lg sm:text-xl font-bold text-white" />
               <button id="btn-fill-submit" onclick="App.submitFillAnswer()"
                 class="pixel-btn btn-gold px-6 py-3.5 text-base sm:text-lg shrink-0">
                 ⚔️ 出招
@@ -2124,7 +2553,247 @@
             </div>
           `;
           setTimeout(() => {
-// ... existing code ... -->
+            const inp = document.getElementById('fill-answer-input');
+            if (inp) inp.focus();
+          }, 60);
+        } else {
+          // 選擇題（自動略過空白選項）
+          const opts = q.options || {};
+          const keys = ['A', 'B', 'C', 'D'].filter(k => String(opts[k] || '').trim() !== '');
+          area.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${keys.map(k => `
+                <button data-choice="${k}" onclick="App.submitChoice('${k}', this)"
+                  class="cmd-btn p-3.5 sm:p-4 flex items-center gap-3">
+                  <span class="cursor-arrow text-amber-300 font-black">▶</span>
+                  <span class="w-8 h-8 rounded bg-indigo-950 border border-indigo-400/70 flex items-center justify-center font-pixel text-xs text-amber-300 shrink-0">${k}</span>
+                  <span class="text-base font-bold leading-snug text-white">${escapeHtml(opts[k])}</span>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        }
+      },
+
+      submitChoice(chosen, btnEl) {
+        const b = this.state.battle;
+        if (!b || b.answered) return;
+        const q = b.deck[b.index];
+        const correctAns = String(q.answer || '').trim().toUpperCase();
+        const userAns = String(chosen || '').trim().toUpperCase();
+        const isCorrect = userAns === correctAns;
+
+        // 標記按鈕顏色
+        document.querySelectorAll('#q-answer-area button').forEach(btn => {
+          btn.disabled = true;
+          const val = String(btn.getAttribute('data-choice') || '').toUpperCase();
+          if (val === correctAns) btn.classList.add('is-correct');
+          else if (btn === btnEl && !isCorrect) btn.classList.add('is-wrong');
+        });
+
+        this.resolveAnswer(isCorrect, chosen);
+      },
+
+      submitFillAnswer() {
+        const b = this.state.battle;
+        if (!b || b.answered) return;
+        const inp = document.getElementById('fill-answer-input');
+        const submitBtn = document.getElementById('btn-fill-submit');
+        const userVal = inp ? inp.value.trim() : '';
+
+        if (!userVal) {
+          SFX.wrong();
+          this.toast('先輸入答案再出招喔！', 'warn');
+          if (inp) inp.focus();
+          return;
+        }
+
+        const q = b.deck[b.index];
+        const isCorrect = checkFillAnswer(userVal, q.answer);
+        if (inp) {
+          inp.disabled = true;
+          inp.classList.remove('border-cyan-400/80');
+          inp.classList.add(isCorrect ? 'border-emerald-400' : 'border-rose-400');
+        }
+        if (submitBtn) submitBtn.disabled = true;
+
+        this.resolveAnswer(isCorrect, userVal);
+      },
+
+      resolveAnswer(isCorrect, userAnswerDisplay) {
+        const b = this.state.battle;
+        const q = b.deck[b.index];
+        b.answered = true;
+        b.results.push({ q_id: q.q_id, is_correct: isCorrect });
+
+        const heroEl = document.getElementById('battle-hero-sprite');
+        const monsterEl = document.getElementById('battle-monster-sprite');
+
+        if (isCorrect) {
+          b.combo += 1;
+          b.maxCombo = Math.max(b.maxCombo, b.combo);
+          b.monsterHp = Math.max(0, b.monsterHp - 1);
+
+          SFX.attack();
+          setTimeout(() => SFX.correct(), 130);
+
+          // 勇者衝刺＋怪物受擊動畫
+          heroEl.classList.remove('anim-idle', 'anim-hero-attack');
+          void heroEl.offsetWidth;
+          heroEl.classList.add('anim-hero-attack');
+          setTimeout(() => {
+            heroEl.classList.remove('anim-hero-attack');
+            heroEl.classList.add('anim-idle');
+          }, 470);
+
+          monsterEl.classList.remove('anim-idle', 'anim-monster-hit');
+          void monsterEl.offsetWidth;
+          monsterEl.classList.add('anim-monster-hit');
+          setTimeout(() => {
+            monsterEl.classList.remove('anim-monster-hit');
+            monsterEl.classList.add('anim-idle');
+          }, 500);
+
+          const dmgPer = Number(this.state.settings['答對扣魔王血量'] || 10);
+          this.spawnBattleFx(true, b.combo >= 2 ? `-${dmgPer} CRIT! x${b.combo}` : `-${dmgPer} HIT!`);
+
+          // 更新怪物血條
+          const hpPct = Math.max(0, Math.round((b.monsterHp / b.monsterMaxHp) * 100));
+          document.getElementById('battle-monster-hp-text').textContent = `HP ${b.monsterHp}/${b.monsterMaxHp}`;
+          document.getElementById('battle-monster-hp-bar').style.width = `${hpPct}%`;
+        } else {
+          b.combo = 0;
+          b.wrongDetails.push({
+            question: q.question,
+            userAnswer: userAnswerDisplay,
+            correctAnswer: this.formatCorrectAnswerDisplay(q),
+            explanation: q.explanation
+          });
+
+          SFX.wrong();
+          heroEl.classList.remove('anim-idle', 'anim-hero-hit');
+          void heroEl.offsetWidth;
+          heroEl.classList.add('anim-hero-hit');
+          setTimeout(() => {
+            heroEl.classList.remove('anim-hero-hit');
+            heroEl.classList.add('anim-idle');
+          }, 450);
+
+          this.spawnBattleFx(false, 'MISS!');
+        }
+
+        // 更新 COMBO 顯示
+        const comboBadge = document.getElementById('battle-combo-badge');
+        if (b.combo >= 2) {
+          comboBadge.textContent = `COMBO x${b.combo}`;
+          comboBadge.classList.remove('hidden');
+        } else {
+          comboBadge.classList.add('hidden');
+        }
+
+        // 顯示詳解回饋框
+        const box = document.getElementById('q-feedback-box');
+        const titleEl = document.getElementById('q-feedback-title');
+        const expEl = document.getElementById('q-feedback-explain');
+        const noteEl = document.getElementById('q-feedback-note');
+        const nextBtn = document.getElementById('btn-next-question');
+
+        box.classList.remove('hidden', 'bg-emerald-950/75', 'border-emerald-400', 'bg-rose-950/80', 'border-rose-400');
+        if (isCorrect) {
+          box.classList.add('bg-emerald-950/75', 'border-emerald-400');
+          titleEl.className = 'font-black text-base sm:text-lg flex items-center gap-2 text-emerald-300';
+          titleEl.textContent = b.combo >= 2 ? `💥 暴擊命中！（連續答對 ${b.combo} 題）` : '✨ 命中要害！答對了！';
+        } else {
+          box.classList.add('bg-rose-950/80', 'border-rose-400');
+          titleEl.className = 'font-black text-base sm:text-lg flex items-center gap-2 text-rose-300';
+          titleEl.textContent = `💢 攻擊被擋下！正確答案是：${this.formatCorrectAnswerDisplay(q)}`;
+          noteEl.textContent = '📌 這題已自動加入「🔥 錯題復仇關」，之後打回來就能賺 2 倍金幣！';
+          noteEl.classList.remove('hidden');
+        }
+
+        expEl.textContent = q.explanation ? `💡 詳解：${q.explanation}` : '💡 繼續前進下一關！';
+        const isLast = b.index >= b.deck.length - 1;
+        nextBtn.textContent = isLast ? '🏆 結算戰果 ▶' : '下一題 ▶';
+      },
+
+      formatCorrectAnswerDisplay(q) {
+        const type = String(q.type || '選擇').trim();
+        if (type === '選擇') {
+          const key = String(q.answer || '').trim().toUpperCase();
+          const optText = q.options && q.options[key] ? `（${q.options[key]}）` : '';
+          return `${key}${optText}`;
+        }
+        if (type === '填空') {
+          return String(q.answer || '').split('|')[0] || q.answer;
+        }
+        return String(q.answer || '');
+      },
+
+      spawnBattleFx(isHit, label) {
+        const layer = document.getElementById('battle-fx-layer');
+        if (!layer) return;
+
+        if (isHit) {
+          const slash = document.createElement('div');
+          slash.className = 'absolute right-[18%] top-[36%] w-20 h-20 anim-slash';
+          slash.innerHTML = `<svg viewBox="0 0 32 32" class="w-full h-full">
+            <path d="M4 26 L28 4 L24 12 L10 28 Z" fill="#fef08a"/>
+            <path d="M6 26 L26 6" stroke="#ffffff" stroke-width="3"/>
+          </svg>`;
+          layer.appendChild(slash);
+          setTimeout(() => slash.remove(), 420);
+        }
+
+        const pop = document.createElement('div');
+        pop.className = `absolute ${isHit ? 'right-[22%]' : 'left-[24%]'} top-[32%] font-pixel text-xs sm:text-sm whitespace-nowrap drop-shadow anim-damage ${isHit ? 'text-amber-300' : 'text-rose-400'}`;
+        pop.textContent = label;
+        layer.appendChild(pop);
+        setTimeout(() => pop.remove(), 980);
+      },
+
+      nextQuestion() {
+        const b = this.state.battle;
+        if (!b) return;
+        SFX.click();
+        if (b.index < b.deck.length - 1) {
+          b.index += 1;
+          this.renderBattleQuestion();
+        } else {
+          document.getElementById('battle-progress-bar').style.width = '100%';
+          this.finishBattleAndSync();
+        }
+      },
+
+      requestRetreat() {
+        this.openConfirm(
+          '確定要撤退嗎？',
+          '現在撤退將不會保存這一關的金幣與答題紀錄，確定要返回冒險地圖嗎？',
+          () => {
+            this.state.battle = null;
+            this.showScreen('map');
+            this.renderMap();
+          }
+        );
+      },
+
+      // ==========================================
+      // 畫面 4：破關結算與批次寫入雲端
+      // ==========================================
+      async finishBattleAndSync() {
+        const b = this.state.battle;
+        const p = this.state.currentPlayer;
+        if (!b || !p) return;
+
+        this.showScreen('summary');
+        const box = document.getElementById('summary-content');
+        box.innerHTML = `
+          <div class="py-10 space-y-4">
+            <div class="text-5xl animate-bounce">🏆</div>
+            <div class="text-xl font-black text-amber-200">戰鬥結束！正在結算戰利品與扣魔王血量...</div>
+            <div class="text-xs text-indigo-300">${ApiClient.isCloudMode() ? '正在寫入 Google 試算表，請稍候 1～2 秒' : '正在更新試玩存檔'}</div>
+          </div>
+        `;
+
         try {
           const creds = this.state.credentials || {};
           const payload = {
@@ -2138,19 +2807,44 @@
           const res = await ApiClient.post(payload);
           if (!res.ok) throw new Error(res.error || '戰果結算失敗');
 
-          // 更新本地狀態（含同家庭隊友清單與家庭專屬魔王）
           if (res.player) this.state.currentPlayer = res.player;
-          if (Array.isArray(res.familyMembers)) this.state.familyMembers = res.familyMembers;
+          const members = this.extractFamilyMembers(res);
+          if (members.length > 0) this.state.familyMembers = members;
           if (res.boss !== undefined) this.state.boss = res.boss;
           if (Array.isArray(res.revengeIds)) this.state.revengeIds = res.revengeIds;
 
           const s = res.summary;
-          if (s.bossDefeatedNow) {
-// ... existing code ... -->
+          if (s.bossDefeatedNow || s.leveledUp) {
+            SFX.levelUp();
+          } else {
+            SFX.victory();
+          }
+
+          this.renderSummaryResult(s, b);
+        } catch (err) {
+          SFX.wrong();
+          box.innerHTML = `
+            <div class="py-6 space-y-4">
+              <div class="text-4xl">⚠️</div>
+              <h2 class="text-xl font-black text-rose-300">戰果同步失敗</h2>
+              <p class="text-sm text-indigo-200">${escapeHtml(err.message)}</p>
+              <div class="flex flex-wrap justify-center gap-3 pt-2">
+                <button onclick="App.finishBattleAndSync()" class="pixel-btn btn-gold px-5 py-2.5 text-sm">🔄 重新同步</button>
+                <button onclick="App.backToMapFromSummary()" class="pixel-btn btn-slate px-5 py-2.5 text-sm">◀ 返回地圖</button>
+              </div>
+            </div>
+          `;
+        }
+      },
+
+      renderSummaryResult(s, b) {
+        const accuracy = s.totalCount > 0 ? Math.round((s.correctCount / s.totalCount) * 100) : 0;
+        const stars = accuracy === 100 ? '⭐⭐⭐' : accuracy >= 70 ? '⭐⭐' : accuracy >= 40 ? '⭐' : '💪';
+
         let banners = '';
         if (s.bossDefeatedNow) {
           banners += `
-            <div class="anim-pop anim-victory-glow bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 text-amber-950 border-3 border-black rounded-md p-4 shadow-lg">
+            <div class="anim-pop anim-victory-glow bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 text-amber-950 border-2 border-black rounded-md p-4 shadow-lg">
               <div class="font-pixel text-xs mb-1">BOSS DEFEATED!</div>
               <div class="text-lg sm:text-xl font-black">👑 太神啦！本週家庭大魔王已被聯手擊敗！</div>
               <div class="text-xs sm:text-sm font-bold mt-1">快找爸媽領取獎勵：${escapeHtml(this.state.boss ? this.state.boss.reward_text : '')}</div>
@@ -2158,7 +2852,79 @@
           `;
         }
         if (s.leveledUp) {
-// ... existing code ... -->
+          banners += `
+            <div class="anim-pop bg-gradient-to-r from-cyan-600 to-blue-600 border-2 border-cyan-200 rounded-md p-3.5 text-white">
+              <div class="font-pixel text-xs text-amber-300 mb-0.5">LEVEL UP!</div>
+              <div class="text-base sm:text-lg font-black">⬆️ 恭喜升等！目前達到 LV.${this.state.currentPlayer.level}！</div>
+            </div>
+          `;
+        }
+
+        const wrongReviewHTML = b.wrongDetails.length > 0 ? `
+          <div class="text-left bg-[#10132b] border-2 border-rose-500/60 rounded-md p-4 space-y-2.5">
+            <div class="text-sm font-black text-rose-300 flex items-center gap-1.5">
+              <span>📌</span> 本關待復仇錯題回顧（共 ${b.wrongDetails.length} 題）
+            </div>
+            <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
+              ${b.wrongDetails.map(w => `
+                <div class="bg-[#181c3e] border border-indigo-700/80 rounded p-2.5 text-xs sm:text-sm space-y-1">
+                  <div class="font-bold text-white">${escapeHtml(w.question)}</div>
+                  <div class="text-emerald-300 font-bold">✅ 正解：${escapeHtml(w.correctAnswer)}</div>
+                  ${w.explanation ? `<div class="text-indigo-200">💡 ${escapeHtml(w.explanation)}</div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : '';
+
+        document.getElementById('summary-content').innerHTML = `
+          <div class="space-y-1">
+            <div class="text-3xl sm:text-4xl">${stars}</div>
+            <h2 class="text-2xl sm:text-3xl font-black text-[#f6d57a]">
+              ${accuracy === 100 ? '完美破關！' : accuracy >= 60 ? '討伐成功！' : '繼續加油！'}
+            </h2>
+            <p class="text-sm text-indigo-200">${escapeHtml(b.title)}・答對 ${s.correctCount} / ${s.totalCount} 題（正確率 ${accuracy}%）</p>
+          </div>
+
+          ${banners}
+
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+            <div class="bg-[#10132b] border-2 border-amber-400/70 rounded-md p-3">
+              <div class="text-xs text-indigo-200">獲得金幣</div>
+              <div class="text-lg sm:text-2xl font-black text-amber-300 mt-1">+${s.earnedCoins} 🪙</div>
+            </div>
+            <div class="bg-[#10132b] border-2 border-cyan-400/70 rounded-md p-3">
+              <div class="text-xs text-indigo-200">獲得經驗</div>
+              <div class="text-lg sm:text-2xl font-black text-cyan-300 mt-1">+${s.earnedXp} XP</div>
+            </div>
+            <div class="bg-[#10132b] border-2 border-purple-400/70 rounded-md p-3">
+              <div class="text-xs text-indigo-200">魔王傷害</div>
+              <div class="text-lg sm:text-2xl font-black text-rose-300 mt-1">-${s.bossDamage} HP</div>
+            </div>
+          </div>
+
+          ${this.state.boss ? `<div class="rpg-box-boss p-3.5 text-left">${this.renderBossCardHTML(this.state.boss, true)}</div>` : ''}
+
+          ${wrongReviewHTML}
+
+          <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+            <button onclick="App.replayLastStage()" class="pixel-btn btn-gold px-6 py-3 text-sm sm:text-base">
+              ⚔️ 再打一關
+            </button>
+            <button onclick="App.backToMapFromSummary()" class="pixel-btn btn-blue px-6 py-3 text-sm sm:text-base">
+              🗺️ 回到冒險地圖
+            </button>
+          </div>
+        `;
+      },
+
+      backToMapFromSummary() {
+        SFX.click();
+        this.state.battle = null;
+        this.renderMap();
+        this.showScreen('map');
+      },
+
       replayLastStage() {
         const cfg = this.state.lastStageConfig;
         if (!cfg) {
@@ -2200,7 +2966,50 @@
           grid.innerHTML = `<div class="rpg-box p-6 col-span-full text-center text-indigo-200">你們家的商店目前還沒有上架獎勵喔！</div>`;
           return;
         }
-// ... existing code ... -->
+
+        const counts = this.state.weeklyRedemptions || {};
+        grid.innerHTML = this.state.shop.map(item => {
+          const used = Number(counts[item.name] || 0);
+          const limit = Number(item.weekly_limit || 99);
+          const reachedLimit = used >= limit;
+          const canAfford = Number(p.coins) >= Number(item.cost);
+          const disabled = reachedLimit || !canAfford;
+
+          return `
+            <div class="rpg-box p-4 flex flex-col justify-between gap-4">
+              <div class="flex items-start gap-3">
+                <div class="w-12 h-12 rounded bg-[#10132b] border-2 border-amber-400/70 flex items-center justify-center text-2xl shrink-0">
+                  ${getShopIcon(item.name)}
+                </div>
+                <div class="flex-1 min-w-0 space-y-1">
+                  <h3 class="font-black text-base text-white leading-snug">${escapeHtml(item.name)}</h3>
+                  <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="font-bold text-amber-300">🪙 ${item.cost} 金幣</span>
+                    <span class="text-indigo-300">• 本週已換 ${used} / ${limit} 次</span>
+                  </div>
+                </div>
+              </div>
+
+              <button onclick="App.openPinModal('${escapeHtml(item.item_id)}')" ${disabled ? 'disabled' : ''}
+                class="pixel-btn ${disabled ? 'btn-slate' : 'btn-green'} w-full py-2.5 text-sm">
+                ${reachedLimit
+                  ? '✅ 本週已達兌換上限'
+                  : !canAfford
+                    ? `🔒 還差 ${item.cost - p.coins} 金幣`
+                    : '🎟️ 找爸媽密碼核銷兌換'
+                }
+              </button>
+            </div>
+          `;
+        }).join('');
+      },
+
+      openPinModal(itemId) {
+        SFX.click();
+        const item = (this.state.shop || []).find(s => s.item_id === itemId);
+        if (!item) return;
+        this.state.pendingRedeemItem = item;
+
         document.getElementById('pin-item-info').innerHTML = `
           <div class="font-bold text-white text-base">${getShopIcon(item.name)} ${escapeHtml(item.name)}</div>
           <div class="text-amber-300 font-bold">花費：🪙 ${item.cost} 金幣（勇者：${escapeHtml(this.state.currentPlayer.name)}・${escapeHtml(this.state.currentPlayer.family_id || 'F01')}）</div>
@@ -2262,10 +3071,14 @@
           SFX.victory();
           if (res.player) {
             this.state.currentPlayer = res.player;
-            // 同步更新同家庭隊友陣列中的自己金幣數
-            this.state.familyMembers = (this.state.familyMembers || []).map(m =>
-              m.user_id === res.player.user_id ? { ...m, coins: res.player.coins } : m
-            );
+            const members = this.extractFamilyMembers(res);
+            if (members.length > 0) {
+              this.state.familyMembers = members;
+            } else {
+              this.state.familyMembers = (this.state.familyMembers || []).map(m =>
+                m.user_id === res.player.user_id ? { ...m, coins: res.player.coins } : m
+              );
+            }
           }
           if (res.weeklyRedemptions) this.state.weeklyRedemptions = res.weeklyRedemptions;
           document.getElementById('modal-pin').classList.add('hidden');
