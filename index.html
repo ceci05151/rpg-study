@@ -424,7 +424,6 @@
       align-items: center;
     }
 
-    /* 單元群組區塊（做法 A） */
     .unit-groups {
       display: flex;
       flex-direction: column;
@@ -492,6 +491,12 @@
       background: rgba(177, 151, 252, 0.25);
       color: #e5dbff;
       border: 1px solid rgba(177, 151, 252, 0.5);
+    }
+
+    .tag-perfect {
+      background: rgba(56, 217, 169, 0.2);
+      color: #96f2d7;
+      border: 1px solid rgba(56, 217, 169, 0.45);
     }
 
     .note-title {
@@ -679,7 +684,7 @@
       font-size: 14px;
       font-weight: 700;
       z-index: 2000;
-      max-width: 90vw;
+      max-width: 92vw;
       text-align: center;
     }
   </style>
@@ -699,7 +704,7 @@
         </svg>
         <div>
           <h1 class="brand-title">像素冒險複習學院</h1>
-          <div id="modeBadge" class="brand-sub">雲端連線模式・v2.5</div>
+          <div id="modeBadge" class="brand-sub">雲端連線模式・v2.6</div>
         </div>
       </div>
 
@@ -795,7 +800,7 @@
         </aside>
       </section>
 
-      <!-- 分頁 2：重點複習（依單元分組） -->
+      <!-- 分頁 2：重點複習 -->
       <section id="notesView" class="pixel-box panel-section hidden">
         <div class="section-title">
           <span>📜 考前重點複習卡</span>
@@ -820,6 +825,7 @@
         <div class="battle-top">
           <div>
             <span id="battleModeTag" class="tag tag-unit">一般闖關</span>
+            <span id="battlePerfectBadge" class="tag tag-perfect hidden">🏆 全對額外 +20 🪙</span>
             <strong id="battleTitle" style="margin-left: 8px; font-size: 16px;">關卡挑戰</strong>
           </div>
           <div style="display: flex; align-items: center; gap: 10px;">
@@ -1008,6 +1014,10 @@
                 <input id="ruleRevengeCoin" class="input" type="number" min="1" value="20" />
               </div>
               <div class="form-group">
+                <label for="rulePerfectBonus">🏆 全對加碼金幣（0＝關閉）</label>
+                <input id="rulePerfectBonus" class="input" type="number" min="0" value="20" />
+              </div>
+              <div class="form-group">
                 <label for="ruleXpPerCorrect">答對經驗值</label>
                 <input id="ruleXpPerCorrect" class="input" type="number" min="1" value="15" />
               </div>
@@ -1060,6 +1070,7 @@
           單關題數: 6,
           答對金幣: 10,
           復仇答對金幣: 20,
+          全對加碼金幣: 20,
           答對經驗值: 15,
           升級所需經驗值: 100,
           答對扣魔王血量: 10
@@ -1235,14 +1246,6 @@
             unit: '信仰與生活',
             title: '漢人傳統信仰與廟宇功能',
             content: '常見神明如土地公（福德正神，守護農田）、媽祖（天上聖母，保佑航海平安）。廟宇也是信仰中心、聚會場所與聯絡感情的地方。'
-          },
-          {
-            note_id: 'N005',
-            grade: 4,
-            subject: '社會',
-            unit: '信仰與生活',
-            title: '信仰與現代生活、尊重包容',
-            content: '現代信仰活動隨觀念轉變（如部分廟宇減少燒香響應環保），對個人可修身養性、對社會能促進祥和，不同信仰要互相尊重包容。'
           }
         ],
         logs: [
@@ -1291,6 +1294,7 @@
             單關題數: 6,
             答對金幣: 10,
             復仇答對金幣: 20,
+            全對加碼金幣: 20,
             答對經驗值: 15,
             升級所需經驗值: 100,
             答對扣魔王血量: 10
@@ -1299,6 +1303,7 @@
             單關題數: 5,
             答對金幣: 10,
             復仇答對金幣: 20,
+            全對加碼金幣: 20,
             答對經驗值: 15,
             升級所需經驗值: 100,
             答對扣魔王血量: 10
@@ -1313,7 +1318,7 @@
         el.textContent = msg;
         el.classList.remove('hidden');
         clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(() => el.classList.add('hidden'), 2800);
+        showToast._timer = setTimeout(() => el.classList.add('hidden'), 3600);
       }
 
       function escapeHtml(s) {
@@ -1345,8 +1350,8 @@
 
       function updateModeBadge() {
         $('modeBadge').textContent = state.offlineMode
-          ? '離線試玩模式・v2.5'
-          : '雲端連線模式・v2.5';
+          ? '離線試玩模式・v2.6'
+          : '雲端連線模式・v2.6';
       }
 
       async function callApi(action, extraPayload = {}) {
@@ -1385,7 +1390,7 @@
 
       function handleOfflineApi(action, payload) {
         if (action === 'ping' || action === 'test') {
-          return { ok: true, version: '2.5-offline-demo', message: '離線試玩引擎正常' };
+          return { ok: true, version: '2.6-offline-demo', message: '離線試玩引擎正常' };
         }
         if (action === 'login') {
           const acc = String(payload.account || '').trim().toLowerCase();
@@ -1442,12 +1447,14 @@
           const s = demoDb.settingsByFamily[u.family_id] || state.settings;
           const isRev = payload.mode === 'revenge';
           const coinUnit = isRev ? Number(s.復仇答對金幣 || 20) : Number(s.答對金幣 || 10);
+          const perfectBonusSetting = s.全對加碼金幣 !== undefined ? Math.max(0, Number(s.全對加碼金幣)) : 20;
           const xpUnit = Number(s.答對經驗值 || 15);
           const xpNeed = Number(s.升級所需經驗值 || 100);
           const dmgUnit = Number(s.答對扣魔王血量 || 10);
 
+          const results = payload.results || [];
           let correctCount = 0;
-          (payload.results || []).forEach((r) => {
+          results.forEach((r) => {
             if (r.is_correct) {
               correctCount++;
               demoDb.logs.forEach((l) => {
@@ -1460,7 +1467,9 @@
             }
           });
 
-          const earnedCoins = correctCount * coinUnit;
+          const isPerfect = results.length > 0 && correctCount === results.length;
+          const perfectBonus = isPerfect ? perfectBonusSetting : 0;
+          const earnedCoins = correctCount * coinUnit + perfectBonus;
           const earnedXp = correctCount * xpUnit;
           u.coins += earnedCoins;
           u.xp += earnedXp;
@@ -1501,7 +1510,9 @@
             summary: {
               mode: payload.mode,
               correctCount,
-              totalCount: (payload.results || []).length,
+              totalCount: results.length,
+              isPerfect,
+              perfectBonus,
               earnedCoins,
               earnedXp,
               leveledUp,
@@ -1527,7 +1538,7 @@
           demoDb.redemptions.unshift({
             id: Date.now(),
             row_index: Date.now(),
-            timestamp: '2026/12/08 20:00',
+            timestamp: '2026/12/08 21:30',
             family_id: famId,
             user_id: u.user_id,
             player_name: u.name,
@@ -1769,7 +1780,6 @@
         }
       }
 
-      // 依「科目 + 單元名稱」將重點卡片分組，每組僅顯示一顆「⚔️ 挑戰此單元」按鈕
       function renderNotesFiltersAndCards() {
         const subjSel = $('noteSubjectFilter');
         const unitSel = $('noteUnitFilter');
@@ -1901,6 +1911,14 @@
           answered: false,
           selectedKeys: new Set()
         };
+
+        const perfectBonus = Number(state.settings.全對加碼金幣 || 0);
+        if (perfectBonus > 0) {
+          $('battlePerfectBadge').textContent = `🏆 全對額外 +${perfectBonus} 🪙`;
+          $('battlePerfectBadge').classList.remove('hidden');
+        } else {
+          $('battlePerfectBadge').classList.add('hidden');
+        }
 
         $('mapView').classList.add('hidden');
         $('notesView').classList.add('hidden');
@@ -2087,8 +2105,11 @@
           if (res.revengeIds) state.revengeIds = res.revengeIds;
 
           const s = res.summary || {};
+          const bonusPart = s.isPerfect && Number(s.perfectBonus || 0) > 0
+            ? `（含🌟全對加碼 +${s.perfectBonus}！）`
+            : '';
           showToast(
-            `結算完成！答對 ${s.correctCount || 0}/${s.totalCount || b.results.length} 題，獲得 🪙 ${s.earnedCoins || 0} 金幣、${s.earnedXp || 0} XP${s.leveledUp ? '（🎉 升級了！）' : ''}`
+            `結算完成！答對 ${s.correctCount || 0}/${s.totalCount || b.results.length} 題，獲得 🪙 ${s.earnedCoins || 0} 金幣${bonusPart}、${s.earnedXp || 0} XP${s.leveledUp ? ' 🎉 升級了！' : ''}`
           );
         } catch (err) {
           showToast('結算同步失敗：' + err.message);
@@ -2295,6 +2316,7 @@
         $('ruleQuestionsPerStage').value = s.單關題數 || 6;
         $('ruleCoinPerCorrect').value = s.答對金幣 || 10;
         $('ruleRevengeCoin').value = s.復仇答對金幣 || 20;
+        $('rulePerfectBonus').value = s.全對加碼金幣 !== undefined ? s.全對加碼金幣 : 20;
         $('ruleXpPerCorrect').value = s.答對經驗值 || 15;
         $('ruleXpPerLevel').value = s.升級所需經驗值 || 100;
         $('ruleBossDmg').value = s.答對扣魔王血量 || 10;
@@ -2536,6 +2558,7 @@
               單關題數: Number($('ruleQuestionsPerStage').value || 6),
               答對金幣: Number($('ruleCoinPerCorrect').value || 10),
               復仇答對金幣: Number($('ruleRevengeCoin').value || 20),
+              全對加碼金幣: Math.max(0, Number($('rulePerfectBonus').value || 0)),
               答對經驗值: Number($('ruleXpPerCorrect').value || 15),
               升級所需經驗值: Number($('ruleXpPerLevel').value || 100),
               答對扣魔王血量: Number($('ruleBossDmg').value || 10)
