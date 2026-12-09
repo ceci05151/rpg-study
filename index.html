@@ -1999,74 +1999,66 @@
       }
 
       function startStageBattle({ mode = 'normal', subject = '', preferredUnit = '', semesterOverride = '' }) {
-        const countLimit = Math.max(1, Number(state.settings.單關題數 || 6));
-        const activeSem = semesterOverride || state.selectedSemester;
-        let pool = [];
+  const countLimit = Math.max(1, Number(state.settings.單關題數 || 6));
+  const activeSem = semesterOverride || state.selectedSemester;
+  let pool = [];
 
-        if (mode === 'revenge') {
-          const revSet = new Set(state.revengeIds || []);
-          pool = state.questions.filter((q) => revSet.has(q.q_id));
-          if (pool.length === 0) {
-            showToast('目前沒有待復仇的錯題，太棒了！');
-            return;
-          }
-        } else {
-          const scoped = state.questions.filter((q) => matchesSemester(q.semester, activeSem));
-          if (preferredUnit) {
-            const exactUnit = scoped.filter((q) => q.unit === preferredUnit);
-            const sameSubj = subject
-              ? scoped.filter((q) => q.subject === subject && q.unit !== preferredUnit)
-              : [];
-            if (exactUnit.length > 0) {
-              pool = shuffleArray(exactUnit).concat(shuffleArray(sameSubj));
-            } else if (sameSubj.length > 0) {
-              showToast(`「${preferredUnit}」目前尚無題目，先為你帶出同科目題目！`);
-              pool = shuffleArray(sameSubj);
-            } else {
-              showToast(`「${preferredUnit}」目前題庫尚無對應題目`);
-              return;
-            }
-          } else {
-            pool = shuffleArray(
-              subject ? scoped.filter((q) => q.subject === subject) : scoped.slice()
-            );
-          }
-        }
-
-        const selected = pool.slice(0, countLimit);
-        if (selected.length === 0) {
-          showToast('這個關卡目前沒有題目');
-          return;
-        }
-
-        const semPrefix = activeSem ? `(${activeSem}學期) ` : '';
-        state.battle = {
-          mode,
-          title: mode === 'revenge'
-            ? '🔥 錯題復仇關'
-            : preferredUnit
-              ? `🎯 ${semPrefix}${preferredUnit}`
-              : `📘 ${semPrefix}${subject || '綜合'} 闖關`,
-          questions: selected,
-          index: 0,
-          results: [],
-          answered: false,
-          selectedKeys: new Set()
-        };
-
-        const perfectBonus = Number(state.settings.全對加碼金幣 || 0);
-        if (perfectBonus > 0) {
-          $('battlePerfectBadge').textContent = `🏆 全對額外 +${perfectBonus} 🪙`;
-          $('battlePerfectBadge').classList.remove('hidden');
-        } else {
-          $('battlePerfectBadge').classList.add('hidden');
-        }
-
-        $('mapView').classList.add('hidden');
-        $('notesView').classList.add('hidden');
-        $('battleView').classList.remove('hidden');
-        renderBattleQuestion();
+  if (mode === 'revenge') {
+    const revSet = new Set(state.revengeIds || []);
+    pool = state.questions.filter((q) => revSet.has(q.q_id));
+    if (pool.length === 0) {
+      showToast('目前沒有待復仇的錯題，太棒了！');
+      return;
+    }
+  } else {
+    const scoped = state.questions.filter((q) => matchesSemester(q.semester, activeSem));
+    if (preferredUnit) {
+      pool = shuffleArray(scoped.filter((q) => q.unit === preferredUnit));
+      if (pool.length === 0) {
+        showToast(`「${preferredUnit}」目前題庫尚無對應題目`);
+        return;
       }
+    } else {
+      pool = shuffleArray(
+        subject ? scoped.filter((q) => q.subject === subject) : scoped.slice()
+      );
+    }
+  }
+
+  const selected = pool.slice(0, countLimit);
+  if (selected.length === 0) {
+    showToast('這個關卡目前沒有題目');
+    return;
+  }
+
+  const semPrefix = activeSem ? `(${activeSem}學期) ` : '';
+  state.battle = {
+    mode,
+    title: mode === 'revenge'
+      ? '🔥 錯題復仇關'
+      : preferredUnit
+        ? `🎯 ${semPrefix}${preferredUnit}`
+        : `📘 ${semPrefix}${subject || '綜合'} 闖關`,
+    questions: selected,
+    index: 0,
+    results: [],
+    answered: false,
+    selectedKeys: new Set()
+  };
+
+  const perfectBonus = Number(state.settings.全對加碼金幣 || 0);
+  if (perfectBonus > 0) {
+    $('battlePerfectBadge').textContent = `🏆 全對額外 +${perfectBonus} 🪙`;
+    $('battlePerfectBadge').classList.remove('hidden');
+  } else {
+    $('battlePerfectBadge').classList.add('hidden');
+  }
+
+  $('mapView').classList.add('hidden');
+  $('notesView').classList.add('hidden');
+  $('battleView').classList.remove('hidden');
+  renderBattleQuestion();
+}
 
       function shuffleArray(arr) {
         const copy = arr.slice();
