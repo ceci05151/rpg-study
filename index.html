@@ -291,6 +291,12 @@
       user-select: text;
     }
 
+    .select-compact {
+      padding: 5px 10px;
+      font-size: 13px;
+      width: auto;
+    }
+
     .input:focus, .select:focus, .textarea:focus {
       outline: none;
       border-color: var(--accent-gold);
@@ -338,6 +344,7 @@
       font-size: 17px;
       font-weight: 800;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
@@ -505,6 +512,11 @@
     .tag-unit {
       background: rgba(255, 212, 59, 0.18);
       color: var(--accent-gold);
+    }
+
+    .tag-sem {
+      background: rgba(247, 131, 172, 0.2);
+      color: #fcc2d7;
     }
 
     .tag-multi {
@@ -724,7 +736,7 @@
         </svg>
         <div>
           <h1 class="brand-title">像素冒險複習學院</h1>
-          <div id="modeBadge" class="brand-sub">雲端連線模式・v2.7</div>
+          <div id="modeBadge" class="brand-sub">雲端連線模式・v2.8</div>
         </div>
       </div>
 
@@ -788,7 +800,14 @@
         <div class="pixel-box panel-section">
           <h2 class="section-title">
             <span>🗺️ 選擇科目關卡</span>
-            <span id="gradeBadge" class="tag">6 年級</span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <select id="mapSemesterFilter" class="select select-compact" aria-label="選擇學期">
+                <option value="">全部學期</option>
+                <option value="上">上學期</option>
+                <option value="下">下學期</option>
+              </select>
+              <span id="gradeBadge" class="tag">6 年級</span>
+            </div>
           </h2>
 
           <div id="allowedUnitsBanner" class="unit-banner">
@@ -829,7 +848,12 @@
         </div>
 
         <div class="filter-bar">
-          <select id="noteSubjectFilter" class="select" style="max-width: 180px;">
+          <select id="noteSemesterFilter" class="select" style="max-width: 140px;">
+            <option value="">全部學期</option>
+            <option value="上">上學期</option>
+            <option value="下">下學期</option>
+          </select>
+          <select id="noteSubjectFilter" class="select" style="max-width: 160px;">
             <option value="">全部科目</option>
           </select>
           <select id="noteUnitFilter" class="select" style="max-width: 220px;">
@@ -1096,6 +1120,7 @@
           升級所需經驗值: 100,
           答對扣魔王血量: 10
         },
+        selectedSemester: '',
         activeTab: 'map',
         battle: null,
         parentPin: '',
@@ -1157,6 +1182,7 @@
           {
             q_id: 'S601',
             grade: 6,
+            semester: '上',
             subject: '社會',
             unit: '原住民族祭典',
             type: '選擇',
@@ -1173,6 +1199,7 @@
           {
             q_id: 'S602',
             grade: 6,
+            semester: '上',
             subject: '社會',
             unit: '原住民族祭典',
             type: '多選',
@@ -1189,6 +1216,7 @@
           {
             q_id: 'M601',
             grade: 6,
+            semester: '上',
             subject: '數學',
             unit: '圓面積',
             type: '選擇',
@@ -1205,6 +1233,7 @@
           {
             q_id: 'M602',
             grade: 6,
+            semester: '上',
             subject: '數學',
             unit: '圓面積',
             type: '是非',
@@ -1216,30 +1245,33 @@
           {
             q_id: 'S401',
             grade: 4,
+            semester: '上',
             subject: '社會',
-            unit: '信仰與生活',
+            unit: '家鄉的作息、節慶與節日',
             type: '是非',
-            question: '傳統漢人為了祈求平安與豐收，常會興建教堂來祭拜神明。',
+            question: '布農族祖先會把行事曆刻畫在木板上，稱為木刻畫曆。',
             options: { A: '對', B: '錯', C: '', D: '' },
-            answer: '錯',
-            explanation: '傳統漢人祈求平安與豐收多興建「廟宇」祭拜神明；教堂則是基督宗教聚會與禮拜的場所。'
+            answer: '對',
+            explanation: '布農族利用木刻畫曆記錄生活與祭儀時序。'
           },
           {
             q_id: 'S402',
             grade: 4,
+            semester: '上',
             subject: '社會',
-            unit: '信仰與生活',
+            unit: '家鄉的作息、節慶與節日',
             type: '選擇',
-            question: '下列哪一種場所通常是基督宗教信徒聚會、禮拜與祈禱的地方？',
-            options: { A: '土地公廟', B: '教堂', C: '媽祖廟', D: '宗祠' },
+            question: '哪一個節日是在每年 4 月 22 日，目的是表達對環境保護的重視？',
+            options: { A: '世界閱讀日', B: '世界地球日', C: '勞動節', D: '兒童節' },
             answer: 'B',
-            explanation: '教堂是基督宗教信徒禮拜與聚會的場所。'
+            explanation: '4 月 22 日為世界地球日，喚起大眾重視環境保護。'
           }
         ],
         notes: [
           {
             note_id: 'N001',
             grade: 6,
+            semester: '上',
             subject: '社會',
             unit: '原住民族祭典',
             title: '戰祭 vs. 收穫祭',
@@ -1248,6 +1280,7 @@
           {
             note_id: 'N002',
             grade: 6,
+            semester: '上',
             subject: '數學',
             unit: '圓面積',
             title: '直徑先除 2 找半徑',
@@ -1256,18 +1289,20 @@
           {
             note_id: 'N003',
             grade: 4,
+            semester: '上',
             subject: '社會',
-            unit: '信仰與生活',
-            title: '原住民族傳統信仰與祭典',
-            content: '信仰對象為祖靈與自然界的神靈；在播種、收割、狩獵、征戰、出生或死亡時舉辦祭典表達敬畏與祈求保佑。'
+            unit: '家鄉的作息、節慶與節日',
+            title: '第1課：生活的作息',
+            content: '傳統作息日出而作、日入而息並隨季節農耕、捕撈、狩獵；原住民族靠口耳相傳或畫圖（如布農族木刻畫曆），漢人依自然發明農民曆。現代改用陽曆與星期制、週休二日，生活更有彈性。'
           },
           {
             note_id: 'N004',
             grade: 4,
+            semester: '上',
             subject: '社會',
-            unit: '信仰與生活',
-            title: '漢人傳統信仰與廟宇功能',
-            content: '常見神明如土地公（福德正神，守護農田）、媽祖（天上聖母，保佑航海平安）。廟宇也是信仰中心、聚會場所與聯絡感情的地方。'
+            unit: '家鄉的作息、節慶與節日',
+            title: '第2課：傳統的節慶',
+            content: '原住民族祭典隨季節與信仰舉行：播種祭／招魚祭求農漁順利（邵族播種祭4月）、豐年祭／感恩祭謝豐收（阿美族7～9月、太魯閣族10月）、大獵祭傳承狩獵（卑南族12月）。漢人節慶含除夕、春節、元宵、清明、端午、中元、中秋。'
           }
         ],
         logs: [
@@ -1343,7 +1378,6 @@
         showToast._timer = setTimeout(() => el.classList.add('hidden'), 3600);
       }
 
-      // 按鈕與頂部「處理中狀態提示」輔助函式
       function setGlobalBusy(isBusy, labelText) {
         state.pendingRequests = Math.max(0, state.pendingRequests + (isBusy ? 1 : -1));
         const badge = $('globalBusyBadge');
@@ -1390,6 +1424,25 @@
           .replace(/"/g, '&quot;');
       }
 
+      function normalizeSemester(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return '';
+        if (s.includes('上') || s === '1') return '上';
+        if (s.includes('下') || s === '2') return '下';
+        return s;
+      }
+
+      function matchesSemester(itemSem, selectedSem) {
+        if (!selectedSem) return true;
+        const norm = normalizeSemester(itemSem);
+        if (!norm) return true; // 舊資料若未填學期，預設雙學期皆顯示
+        return norm === selectedSem;
+      }
+
+      function getFilteredQuestionsBySemester() {
+        return (state.questions || []).filter((q) => matchesSemester(q.semester, state.selectedSemester));
+      }
+
       function parseAllowedUnitsList(raw) {
         if (!raw) return [];
         return String(raw)
@@ -1411,8 +1464,8 @@
 
       function updateModeBadge() {
         $('modeBadge').textContent = state.offlineMode
-          ? '離線試玩模式・v2.7'
-          : '雲端連線模式・v2.7';
+          ? '離線試玩模式・v2.8'
+          : '雲端連線模式・v2.8';
       }
 
       async function callApi(action, extraPayload = {}) {
@@ -1451,7 +1504,7 @@
 
       function handleOfflineApi(action, payload) {
         if (action === 'ping' || action === 'test') {
-          return { ok: true, version: '2.7-offline-demo', message: '離線試玩引擎正常' };
+          return { ok: true, version: '2.8-offline-demo', message: '離線試玩引擎正常' };
         }
         if (action === 'login') {
           const acc = String(payload.account || '').trim().toLowerCase();
@@ -1599,7 +1652,7 @@
           demoDb.redemptions.unshift({
             id: Date.now(),
             row_index: Date.now(),
-            timestamp: '2026/12/08 22:20',
+            timestamp: '2026/12/09 12:30',
             family_id: famId,
             user_id: u.user_id,
             player_name: u.name,
@@ -1696,6 +1749,12 @@
         return { ok: false, error: '離線模式不支援此指令' };
       }
 
+      function syncSemesterSelectors(semValue) {
+        state.selectedSemester = normalizeSemester(semValue);
+        if ($('mapSemesterFilter')) $('mapSemesterFilter').value = state.selectedSemester;
+        if ($('noteSemesterFilter')) $('noteSemesterFilter').value = state.selectedSemester;
+      }
+
       function renderAll() {
         if (!state.player) {
           $('loginView').classList.remove('hidden');
@@ -1720,12 +1779,16 @@
         $('hudCoins').textContent = state.player.coins;
         $('hudStreak').textContent = state.player.streak_days;
         $('gradeBadge').textContent = `${state.player.grade} 年級`;
-        $('notesCountBadge').textContent = state.notes.length;
 
+        const filteredNotesCount = state.notes.filter((n) => matchesSemester(n.semester, state.selectedSemester)).length;
+        $('notesCountBadge').textContent = filteredNotesCount;
+
+        const scopedQuestions = getFilteredQuestionsBySemester();
+        const semLabel = state.selectedSemester ? `${state.selectedSemester}學期` : '全學期';
         const allowedList = parseAllowedUnitsList(state.player.allowed_units);
         $('allowedUnitsBanner').innerHTML = allowedList.length
-          ? `🎯 <strong>目前指定開放單元：</strong>${allowedList.map(escapeHtml).join('、')}（共 ${state.questions.length} 題可挑戰）`
-          : `🌟 <strong>目前題庫範圍：</strong>${state.player.grade} 年級全啟用單元（共 ${state.questions.length} 題可挑戰）`;
+          ? `🎯 <strong>目前指定開放單元（${semLabel}）：</strong>${allowedList.map(escapeHtml).join('、')}（共 ${scopedQuestions.length} 題可挑戰）`
+          : `🌟 <strong>目前題庫範圍（${state.player.grade} 年級・${semLabel}）：</strong>共 ${scopedQuestions.length} 題可挑戰`;
 
         renderSubjects();
         renderRevengeBox();
@@ -1736,15 +1799,16 @@
 
       function renderSubjects() {
         const grid = $('subjectGrid');
+        const scopedQuestions = getFilteredQuestionsBySemester();
         const map = new Map();
-        state.questions.forEach((q) => {
+        scopedQuestions.forEach((q) => {
           const subj = q.subject || '綜合';
           if (!map.has(subj)) map.set(subj, []);
           map.get(subj).push(q);
         });
 
         if (map.size === 0) {
-          grid.innerHTML = `<div class="brand-sub" style="grid-column: 1 / -1;">目前沒有符合條件的關卡題目，可先前往「📜 重點複習」或「錯題復仇關」。</div>`;
+          grid.innerHTML = `<div class="brand-sub" style="grid-column: 1 / -1;">目前沒有符合條件的關卡題目，可切換學期或前往「📜 重點複習」。</div>`;
           return;
         }
 
@@ -1842,28 +1906,33 @@
       }
 
       function renderNotesFiltersAndCards() {
+        const semSel = $('noteSemesterFilter');
         const subjSel = $('noteSubjectFilter');
         const unitSel = $('noteUnitFilter');
+        semSel.value = state.selectedSemester;
+
         const prevSubj = subjSel.value;
         const prevUnit = unitSel.value;
 
-        const subjects = Array.from(new Set(state.notes.map((n) => n.subject).filter(Boolean)));
+        const filteredBySem = state.notes.filter((n) => matchesSemester(n.semester, state.selectedSemester));
+        $('notesCountBadge').textContent = filteredBySem.length;
+
+        const subjects = Array.from(new Set(filteredBySem.map((n) => n.subject).filter(Boolean)));
         subjSel.innerHTML =
           `<option value="">全部科目</option>` +
           subjects.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
         if (subjects.includes(prevSubj)) subjSel.value = prevSubj;
 
         const filteredBySubj = subjSel.value
-          ? state.notes.filter((n) => n.subject === subjSel.value)
-          : state.notes;
+          ? filteredBySem.filter((n) => n.subject === subjSel.value)
+          : filteredBySem;
         const units = Array.from(new Set(filteredBySubj.map((n) => n.unit).filter(Boolean)));
         unitSel.innerHTML =
           `<option value="">全部單元</option>` +
           units.map((u) => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
         if (units.includes(prevUnit)) unitSel.value = prevUnit;
 
-        const finalNotes = state.notes.filter((n) => {
-          if (subjSel.value && n.subject !== subjSel.value) return false;
+        const finalNotes = filteredBySubj.filter((n) => {
           if (unitSel.value && n.unit !== unitSel.value) return false;
           return true;
         });
@@ -1876,22 +1945,27 @@
 
         const groupsMap = new Map();
         finalNotes.forEach((note) => {
+          const sem = normalizeSemester(note.semester);
           const subj = note.subject || '綜合';
           const unit = note.unit || '一般重點';
-          const key = `${subj}__${unit}`;
+          const key = `${sem}__${subj}__${unit}`;
           if (!groupsMap.has(key)) {
-            groupsMap.set(key, { subject: subj, unit, items: [] });
+            groupsMap.set(key, { grade: note.grade, semester: sem, subject: subj, unit, items: [] });
           }
           groupsMap.get(key).items.push(note);
         });
 
         container.innerHTML = '';
         groupsMap.forEach((group) => {
+          const semBadgeHtml = group.semester
+            ? `<span class="tag tag-sem">${escapeHtml(group.grade + group.semester)}</span>`
+            : '';
           const groupEl = document.createElement('section');
           groupEl.className = 'unit-group-box';
           groupEl.innerHTML = `
             <div class="unit-group-head">
               <div class="unit-group-title-wrap">
+                ${semBadgeHtml}
                 <span class="tag">${escapeHtml(group.subject)}</span>
                 <h3 class="unit-group-title">${escapeHtml(group.unit)}</h3>
                 <span class="brand-sub">（${group.items.length} 則重點）</span>
@@ -1914,14 +1988,19 @@
             </div>
           `;
           groupEl.querySelector('.btn-challenge-group').addEventListener('click', () => {
-            startStageBattle({ subject: group.subject, preferredUnit: group.unit });
+            startStageBattle({
+              subject: group.subject,
+              preferredUnit: group.unit,
+              semesterOverride: group.semester
+            });
           });
           container.appendChild(groupEl);
         });
       }
 
-      function startStageBattle({ mode = 'normal', subject = '', preferredUnit = '' }) {
+      function startStageBattle({ mode = 'normal', subject = '', preferredUnit = '', semesterOverride = '' }) {
         const countLimit = Math.max(1, Number(state.settings.單關題數 || 6));
+        const activeSem = semesterOverride || state.selectedSemester;
         let pool = [];
 
         if (mode === 'revenge') {
@@ -1932,10 +2011,11 @@
             return;
           }
         } else {
+          const scoped = state.questions.filter((q) => matchesSemester(q.semester, activeSem));
           if (preferredUnit) {
-            const exactUnit = state.questions.filter((q) => q.unit === preferredUnit);
+            const exactUnit = scoped.filter((q) => q.unit === preferredUnit);
             const sameSubj = subject
-              ? state.questions.filter((q) => q.subject === subject && q.unit !== preferredUnit)
+              ? scoped.filter((q) => q.subject === subject && q.unit !== preferredUnit)
               : [];
             if (exactUnit.length > 0) {
               pool = shuffleArray(exactUnit).concat(shuffleArray(sameSubj));
@@ -1948,7 +2028,7 @@
             }
           } else {
             pool = shuffleArray(
-              subject ? state.questions.filter((q) => q.subject === subject) : state.questions.slice()
+              subject ? scoped.filter((q) => q.subject === subject) : scoped.slice()
             );
           }
         }
@@ -1959,13 +2039,14 @@
           return;
         }
 
+        const semPrefix = activeSem ? `(${activeSem}學期) ` : '';
         state.battle = {
           mode,
           title: mode === 'revenge'
             ? '🔥 錯題復仇關'
             : preferredUnit
-              ? `🎯 ${preferredUnit} 單元挑戰`
-              : `📘 ${subject || '綜合'} 闖關`,
+              ? `🎯 ${semPrefix}${preferredUnit}`
+              : `📘 ${semPrefix}${subject || '綜合'} 闖關`,
           questions: selected,
           index: 0,
           results: [],
@@ -2004,10 +2085,11 @@
         b.answered = false;
         b.selectedKeys = new Set();
 
+        const semText = normalizeSemester(q.semester) ? `${q.grade}${normalizeSemester(q.semester)}・` : '';
         $('battleModeTag').textContent = b.mode === 'revenge' ? '復仇雙倍金幣' : '一般闖關';
         $('battleTitle').textContent = b.title;
         $('battleProgress').textContent = `第 ${b.index + 1} / ${b.questions.length} 題`;
-        $('questionMeta').textContent = `${q.subject || ''} ${q.unit ? '・' + q.unit : ''} ・ 題型：${q.type || '選擇'}`;
+        $('questionMeta').textContent = `${semText}${q.subject || ''} ${q.unit ? '・' + q.unit : ''} ・ 題型：${q.type || '選擇'}`;
         $('multiChoiceBadge').classList.toggle('hidden', !isMulti);
         $('questionText').textContent = q.question;
         $('feedbackBox').classList.add('hidden');
@@ -2470,11 +2552,22 @@
         });
       });
 
+      $('mapSemesterFilter').addEventListener('change', (e) => {
+        syncSemesterSelectors(e.target.value);
+        renderAll();
+      });
+
+      $('noteSemesterFilter').addEventListener('change', (e) => {
+        syncSemesterSelectors(e.target.value);
+        renderNotesFiltersAndCards();
+      });
+
       $('tabMapBtn').addEventListener('click', () => switchMainTab('map'));
       $('tabNotesBtn').addEventListener('click', () => switchMainTab('notes'));
       $('noteSubjectFilter').addEventListener('change', renderNotesFiltersAndCards);
       $('noteUnitFilter').addEventListener('change', renderNotesFiltersAndCards);
       $('btnResetNoteFilter').addEventListener('click', () => {
+        syncSemesterSelectors('');
         $('noteSubjectFilter').value = '';
         $('noteUnitFilter').value = '';
         renderNotesFiltersAndCards();
