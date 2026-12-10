@@ -2241,37 +2241,39 @@
         $('btnNextQuestion').classList.remove('hidden');
       }
 
-      async function finishBattleStage() {
-        const b = state.battle;
-        if (!b) return;
-        const btn = $('btnNextQuestion');
-        await withButtonLoading(btn, '⏳ 結算成績寫入中...', async () => {
-          try {
-            const res = await callApi('submit_stage', {
-              mode: b.mode,
-              results: b.results
-            });
-            if (res.player) state.player = res.player;
-            if (res.familyPlayers) state.players = res.familyPlayers;
-            if (res.boss !== undefined) state.boss = res.boss;
-            if (res.revengeIds) state.revengeIds = res.revengeIds;
-            if (res.wrongCounts) state.wrongCounts = res.wrongCounts;
+     async function finishBattleStage() {
+  const b = state.battle;
+  if (!b || b._submitting) return;
+  b._submitting = true;
+  state.battle = null;
 
-            const s = res.summary || {};
-            const bonusPart = s.isPerfect && Number(s.perfectBonus || 0) > 0
-              ? `（含🌟全對加碼 +${s.perfectBonus}！）`
-              : '';
-            showToast(
-              `結算完成！答對 ${s.correctCount || 0}/${s.totalCount || b.results.length} 題，獲得 🪙 ${s.earnedCoins || 0} 金幣${bonusPart}、${s.earnedXp || 0} XP${s.leveledUp ? ' 🎉 升級了！' : ''}`
-            );
-          } catch (err) {
-            showToast('結算同步失敗：' + err.message);
-          } finally {
-            state.battle = null;
-            switchMainTab('map');
-          }
-        });
-      }
+  const btn = $('btnNextQuestion');
+  await withButtonLoading(btn, '⏳ 結算成績寫入中...', async () => {
+    try {
+      const res = await callApi('submit_stage', {
+        mode: b.mode,
+        results: b.results
+      });
+      if (res.player) state.player = res.player;
+      if (res.familyPlayers) state.players = res.familyPlayers;
+      if (res.boss !== undefined) state.boss = res.boss;
+      if (res.revengeIds) state.revengeIds = res.revengeIds;
+      if (res.wrongCounts) state.wrongCounts = res.wrongCounts;
+
+      const s = res.summary || {};
+      const bonusPart = s.isPerfect && Number(s.perfectBonus || 0) > 0
+        ? `（含🌟全對加碼 +${s.perfectBonus}！）`
+        : '';
+      showToast(
+        `結算完成！答對 ${s.correctCount || 0}/${s.totalCount || b.results.length} 題，獲得 🪙 ${s.earnedCoins || 0} 金幣${bonusPart}、${s.earnedXp || 0} XP${s.leveledUp ? ' 🎉 升級了！' : ''}`
+      );
+    } catch (err) {
+      showToast('結算同步失敗：' + err.message);
+    } finally {
+      switchMainTab('map');
+    }
+  });
+}
 
       function openShopModal() {
         $('shopCoinsDisplay').textContent = state.player ? state.player.coins : 0;
