@@ -394,6 +394,28 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .weakness-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(9, 12, 24, 0.55);
+      border: 1px solid rgba(255, 212, 59, 0.3);
+    }
+
+    .weakness-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+    }
+
+    .weakness-item:last-child {
+      border-bottom: none;
     }
 
     .boss-box {
@@ -517,6 +539,12 @@
     .tag-sem {
       background: rgba(247, 131, 172, 0.2);
       color: #fcc2d7;
+    }
+
+    .tag-wrong {
+      background: rgba(255, 107, 107, 0.22);
+      color: #ffa8a8;
+      border: 1px solid rgba(255, 107, 107, 0.45);
     }
 
     .tag-multi {
@@ -736,7 +764,7 @@
         </svg>
         <div>
           <h1 class="brand-title">像素冒險複習學院</h1>
-          <div id="modeBadge" class="brand-sub">雲端連線模式・v2.8</div>
+          <div id="modeBadge" class="brand-sub">雲端連線模式・v2.9</div>
         </div>
       </div>
 
@@ -821,9 +849,16 @@
               <div style="font-weight: 900; font-size: 16px; color: #ffa8a8;">
                 💢 錯題復仇關（待清帳：<span id="revengeCount">0</span> 題）
               </div>
-              <div class="brand-sub">把寫錯的題目打倒，答對金幣加倍並清除錯題紀錄！</div>
+              <div class="brand-sub">依累計錯題次數由高到低出題，答對金幣加倍並清除待復仇！</div>
             </div>
             <button id="btnStartRevenge" class="btn btn-red" type="button">🔥 開始復仇</button>
+          </div>
+
+          <div class="weakness-box">
+            <div style="font-weight: 800; font-size: 14px; color: var(--accent-gold); margin-bottom: 6px;">
+              📊 累計常錯題目紀錄（找出最不熟的題目）
+            </div>
+            <div id="weaknessListContainer" class="brand-sub">尚無錯題紀錄</div>
           </div>
         </div>
 
@@ -1108,6 +1143,7 @@
         questions: [],
         notes: [],
         revengeIds: [],
+        wrongCounts: {},
         boss: null,
         shop: [],
         weeklyRedemptions: {},
@@ -1171,7 +1207,7 @@
             coins: 90,
             streak_days: 1,
             last_play_date: '2026/12/08',
-            allowed_units: '原住民族祭典'
+            allowed_units: ''
           }
         ],
         pins: {
@@ -1195,40 +1231,6 @@
             },
             answer: 'C',
             explanation: '戰祭著重祈求神靈庇佑、凝聚團結與文化傳承；祈求農作物豐收多屬於收穫祭或豐年祭。'
-          },
-          {
-            q_id: 'S602',
-            grade: 6,
-            semester: '上',
-            subject: '社會',
-            unit: '原住民族祭典',
-            type: '多選',
-            question: '【複選】下列哪些屬於原住民族「戰祭」的主要意義？（請選出所有正確選項）',
-            options: {
-              A: '祈求神靈庇佑部落平安',
-              B: '祈求小米與稻作豐收',
-              C: '凝聚族人團結與傳承文化',
-              D: '慶祝商業貿易大賺錢'
-            },
-            answer: 'AC',
-            explanation: '正確答案為 A、C。戰祭旨在祈求神靈庇佑、凝聚團結與文化傳承；祈求農作豐收屬於收穫祭／豐年祭。'
-          },
-          {
-            q_id: 'M601',
-            grade: 6,
-            semester: '上',
-            subject: '數學',
-            unit: '圓面積',
-            type: '選擇',
-            question: '一個圓形花圃的直徑是 10 公尺，它的面積大約是多少平方公尺？（圓周率以 3.14 計算）',
-            options: {
-              A: '314 平方公尺',
-              B: '78.5 平方公尺',
-              C: '31.4 平方公尺',
-              D: '15.7 平方公尺'
-            },
-            answer: 'B',
-            explanation: '直徑 10 公尺先除以 2 得到半徑 5 公尺，5 × 5 × 3.14 ＝ 78.5 平方公尺。'
           },
           {
             q_id: 'M602',
@@ -1264,7 +1266,7 @@
             question: '哪一個節日是在每年 4 月 22 日，目的是表達對環境保護的重視？',
             options: { A: '世界閱讀日', B: '世界地球日', C: '勞動節', D: '兒童節' },
             answer: 'B',
-            explanation: '4 月 22 日為世界地球日，喚起大眾重視環境保護。'
+            explanation: '4 月 22 日是世界地球日，喚起大眾重視環境保護。'
           }
         ],
         notes: [
@@ -1279,33 +1281,16 @@
           },
           {
             note_id: 'N002',
-            grade: 6,
-            semester: '上',
-            subject: '數學',
-            unit: '圓面積',
-            title: '直徑先除 2 找半徑',
-            content: '圓面積＝半徑×半徑×3.14。題目給「直徑」時，務必先除以 2 算出半徑再代入公式。'
-          },
-          {
-            note_id: 'N003',
             grade: 4,
             semester: '上',
             subject: '社會',
             unit: '家鄉的作息、節慶與節日',
             title: '第1課：生活的作息',
-            content: '傳統作息日出而作、日入而息並隨季節農耕、捕撈、狩獵；原住民族靠口耳相傳或畫圖（如布農族木刻畫曆），漢人依自然發明農民曆。現代改用陽曆與星期制、週休二日，生活更有彈性。'
-          },
-          {
-            note_id: 'N004',
-            grade: 4,
-            semester: '上',
-            subject: '社會',
-            unit: '家鄉的作息、節慶與節日',
-            title: '第2課：傳統的節慶',
-            content: '原住民族祭典隨季節與信仰舉行：播種祭／招魚祭求農漁順利（邵族播種祭4月）、豐年祭／感恩祭謝豐收（阿美族7～9月、太魯閣族10月）、大獵祭傳承狩獵（卑南族12月）。漢人節慶含除夕、春節、元宵、清明、端午、中元、中秋。'
+            content: '傳統作息日出而作、日入而息並隨季節農耕、捕撈、狩獵；原住民族靠口耳相傳或畫圖（如布農族木刻畫曆），漢人依自然發明農民曆。'
           }
         ],
         logs: [
+          { user_id: 'U01', q_id: 'M602', correct: false, revenged: false },
           { user_id: 'U01', q_id: 'M602', correct: false, revenged: false }
         ],
         bosses: [
@@ -1317,47 +1302,15 @@
             current_hp: 140,
             reward_text: '週末全家吃冰＋額外 50 獎勵金幣',
             status: '進行中'
-          },
-          {
-            family_id: 'F02',
-            boss_id: 'F02-B01',
-            name: '迷糊問號大魔王',
-            max_hp: 150,
-            current_hp: 120,
-            reward_text: '自選點心一份',
-            status: '進行中'
           }
         ],
         shop: [
-          { family_id: 'F01', item_id: 'F01-S01', name: '看卡通 20 分鐘', cost: 60, weekly_limit: 3, active: true },
-          { family_id: 'F01', item_id: 'F01-S02', name: '自選超商點心', cost: 100, weekly_limit: 2, active: true },
-          { family_id: 'F02', item_id: 'F02-S01', name: '免洗碗一次', cost: 80, weekly_limit: 2, active: true }
+          { family_id: 'F01', item_id: 'F01-S01', name: '看卡通 20 分鐘', cost: 60, weekly_limit: 3, active: true }
         ],
-        redemptions: [
-          {
-            id: 2,
-            row_index: 2,
-            timestamp: '2026/12/07 19:20',
-            family_id: 'F01',
-            user_id: 'U01',
-            player_name: '哥哥阿哲',
-            item_name: '看卡通 20 分鐘',
-            cost: 60,
-            delivered: false
-          }
-        ],
+        redemptions: [],
         settingsByFamily: {
           F01: {
             單關題數: 6,
-            答對金幣: 10,
-            復仇答對金幣: 20,
-            全對加碼金幣: 20,
-            答對經驗值: 15,
-            升級所需經驗值: 100,
-            答對扣魔王血量: 10
-          },
-          F02: {
-            單關題數: 5,
             答對金幣: 10,
             復仇答對金幣: 20,
             全對加碼金幣: 20,
@@ -1435,7 +1388,7 @@
       function matchesSemester(itemSem, selectedSem) {
         if (!selectedSem) return true;
         const norm = normalizeSemester(itemSem);
-        if (!norm) return true; // 舊資料若未填學期，預設雙學期皆顯示
+        if (!norm) return true;
         return norm === selectedSem;
       }
 
@@ -1464,8 +1417,18 @@
 
       function updateModeBadge() {
         $('modeBadge').textContent = state.offlineMode
-          ? '離線試玩模式・v2.8'
-          : '雲端連線模式・v2.8';
+          ? '離線試玩模式・v2.9'
+          : '雲端連線模式・v2.9';
+      }
+
+      function buildOfflineWrongCounts(userId) {
+        const counts = {};
+        demoDb.logs.forEach((l) => {
+          if (l.user_id === userId && !l.correct) {
+            counts[l.q_id] = (counts[l.q_id] || 0) + 1;
+          }
+        });
+        return counts;
       }
 
       async function callApi(action, extraPayload = {}) {
@@ -1504,7 +1467,7 @@
 
       function handleOfflineApi(action, payload) {
         if (action === 'ping' || action === 'test') {
-          return { ok: true, version: '2.8-offline-demo', message: '離線試玩引擎正常' };
+          return { ok: true, version: '2.9-offline-demo', message: '離線試玩引擎正常' };
         }
         if (action === 'login') {
           const acc = String(payload.account || '').trim().toLowerCase();
@@ -1528,9 +1491,13 @@
           const notes = demoDb.notes.filter(
             (n) => n.grade === u.grade && (!allowedSet || !n.unit || allowedSet.has(n.unit))
           );
-          const revIds = demoDb.logs
-            .filter((l) => l.user_id === u.user_id && !l.correct && !l.revenged)
-            .map((l) => l.q_id);
+          const revIds = Array.from(
+            new Set(
+              demoDb.logs
+                .filter((l) => l.user_id === u.user_id && !l.correct && !l.revenged)
+                .map((l) => l.q_id)
+            )
+          );
           const boss = demoDb.bosses.find((b) => b.family_id === u.family_id && b.status === '進行中') || null;
           const shop = demoDb.shop.filter((s) => s.family_id === u.family_id && s.active);
           const settings = demoDb.settingsByFamily[u.family_id] || state.settings;
@@ -1541,6 +1508,7 @@
             questions: qs,
             notes,
             revengeIds: revIds,
+            wrongCounts: buildOfflineWrongCounts(u.user_id),
             boss,
             shop,
             weeklyRedemptions: {},
@@ -1615,9 +1583,13 @@
               delete c.password_raw;
               return c;
             });
-          const revIds = demoDb.logs
-            .filter((l) => l.user_id === u.user_id && !l.correct && !l.revenged)
-            .map((l) => l.q_id);
+          const revIds = Array.from(
+            new Set(
+              demoDb.logs
+                .filter((l) => l.user_id === u.user_id && !l.correct && !l.revenged)
+                .map((l) => l.q_id)
+            )
+          );
 
           return {
             ok: true,
@@ -1636,7 +1608,8 @@
             player: safePlayer,
             familyPlayers: famPlayers,
             boss: boss || null,
-            revengeIds: revIds
+            revengeIds: revIds,
+            wrongCounts: buildOfflineWrongCounts(u.user_id)
           };
         }
         if (action === 'redeem_item') {
@@ -1652,7 +1625,7 @@
           demoDb.redemptions.unshift({
             id: Date.now(),
             row_index: Date.now(),
-            timestamp: '2026/12/09 12:30',
+            timestamp: '2026/12/10 12:45',
             family_id: famId,
             user_id: u.user_id,
             player_name: u.name,
@@ -1792,6 +1765,7 @@
 
         renderSubjects();
         renderRevengeBox();
+        renderWeaknessList();
         renderBoss();
         renderTeammates();
         renderNotesFiltersAndCards();
@@ -1831,6 +1805,41 @@
         const count = (state.revengeIds || []).length;
         $('revengeCount').textContent = count;
         $('btnStartRevenge').disabled = count === 0;
+      }
+
+      function renderWeaknessList() {
+        const wrap = $('weaknessListContainer');
+        const counts = state.wrongCounts || {};
+        const qMap = new Map((state.questions || []).map((q) => [String(q.q_id), q]));
+
+        const entries = Object.keys(counts)
+          .map((qId) => ({
+            qId,
+            times: Number(counts[qId] || 0),
+            q: qMap.get(String(qId))
+          }))
+          .filter((x) => x.times > 0)
+          .sort((a, b) => b.times - a.times)
+          .slice(0, 5);
+
+        if (entries.length === 0) {
+          wrap.textContent = '目前還沒有錯題紀錄，繼續保持！';
+          return;
+        }
+
+        wrap.innerHTML = entries
+          .map((item) => {
+            const label = item.q
+              ? `${escapeHtml(item.q.unit || item.q.subject || '')}：${escapeHtml(item.q.question)}`
+              : `題號 ${escapeHtml(item.qId)}`;
+            return `
+              <div class="weakness-item">
+                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${label}</span>
+                <span class="tag tag-wrong" style="flex-shrink: 0;">錯 ${item.times} 次</span>
+              </div>
+            `;
+          })
+          .join('');
       }
 
       function renderBoss() {
@@ -1999,66 +2008,69 @@
       }
 
       function startStageBattle({ mode = 'normal', subject = '', preferredUnit = '', semesterOverride = '' }) {
-  const countLimit = Math.max(1, Number(state.settings.單關題數 || 6));
-  const activeSem = semesterOverride || state.selectedSemester;
-  let pool = [];
+        const countLimit = Math.max(1, Number(state.settings.單關題數 || 6));
+        const activeSem = semesterOverride || state.selectedSemester;
+        let pool = [];
 
-  if (mode === 'revenge') {
-    const revSet = new Set(state.revengeIds || []);
-    pool = state.questions.filter((q) => revSet.has(q.q_id));
-    if (pool.length === 0) {
-      showToast('目前沒有待復仇的錯題，太棒了！');
-      return;
-    }
-  } else {
-    const scoped = state.questions.filter((q) => matchesSemester(q.semester, activeSem));
-    if (preferredUnit) {
-      pool = shuffleArray(scoped.filter((q) => q.unit === preferredUnit));
-      if (pool.length === 0) {
-        showToast(`「${preferredUnit}」目前題庫尚無對應題目`);
-        return;
+        if (mode === 'revenge') {
+          const revSet = new Set(state.revengeIds || []);
+          pool = state.questions
+            .filter((q) => revSet.has(q.q_id))
+            .sort((a, b) => Number((state.wrongCounts && state.wrongCounts[b.q_id]) || 0) - Number((state.wrongCounts && state.wrongCounts[a.q_id]) || 0));
+          if (pool.length === 0) {
+            showToast('目前沒有待復仇的錯題，太棒了！');
+            return;
+          }
+        } else {
+          const scoped = state.questions.filter((q) => matchesSemester(q.semester, activeSem));
+          if (preferredUnit) {
+            // 嚴格只抽該單元題目，不拿其他單元湊數
+            pool = shuffleArray(scoped.filter((q) => q.unit === preferredUnit));
+            if (pool.length === 0) {
+              showToast(`「${preferredUnit}」目前題庫尚無對應題目`);
+              return;
+            }
+          } else {
+            pool = shuffleArray(
+              subject ? scoped.filter((q) => q.subject === subject) : scoped.slice()
+            );
+          }
+        }
+
+        const selected = pool.slice(0, countLimit);
+        if (selected.length === 0) {
+          showToast('這個關卡目前沒有題目');
+          return;
+        }
+
+        const semPrefix = activeSem ? `(${activeSem}學期) ` : '';
+        state.battle = {
+          mode,
+          title: mode === 'revenge'
+            ? '🔥 錯題復仇關'
+            : preferredUnit
+              ? `🎯 ${semPrefix}${preferredUnit}`
+              : `📘 ${semPrefix}${subject || '綜合'} 闖關`,
+          questions: selected,
+          index: 0,
+          results: [],
+          answered: false,
+          selectedKeys: new Set()
+        };
+
+        const perfectBonus = Number(state.settings.全對加碼金幣 || 0);
+        if (perfectBonus > 0) {
+          $('battlePerfectBadge').textContent = `🏆 全對額外 +${perfectBonus} 🪙`;
+          $('battlePerfectBadge').classList.remove('hidden');
+        } else {
+          $('battlePerfectBadge').classList.add('hidden');
+        }
+
+        $('mapView').classList.add('hidden');
+        $('notesView').classList.add('hidden');
+        $('battleView').classList.remove('hidden');
+        renderBattleQuestion();
       }
-    } else {
-      pool = shuffleArray(
-        subject ? scoped.filter((q) => q.subject === subject) : scoped.slice()
-      );
-    }
-  }
-
-  const selected = pool.slice(0, countLimit);
-  if (selected.length === 0) {
-    showToast('這個關卡目前沒有題目');
-    return;
-  }
-
-  const semPrefix = activeSem ? `(${activeSem}學期) ` : '';
-  state.battle = {
-    mode,
-    title: mode === 'revenge'
-      ? '🔥 錯題復仇關'
-      : preferredUnit
-        ? `🎯 ${semPrefix}${preferredUnit}`
-        : `📘 ${semPrefix}${subject || '綜合'} 闖關`,
-    questions: selected,
-    index: 0,
-    results: [],
-    answered: false,
-    selectedKeys: new Set()
-  };
-
-  const perfectBonus = Number(state.settings.全對加碼金幣 || 0);
-  if (perfectBonus > 0) {
-    $('battlePerfectBadge').textContent = `🏆 全對額外 +${perfectBonus} 🪙`;
-    $('battlePerfectBadge').classList.remove('hidden');
-  } else {
-    $('battlePerfectBadge').classList.add('hidden');
-  }
-
-  $('mapView').classList.add('hidden');
-  $('notesView').classList.add('hidden');
-  $('battleView').classList.remove('hidden');
-  renderBattleQuestion();
-}
 
       function shuffleArray(arr) {
         const copy = arr.slice();
@@ -2078,10 +2090,13 @@
         b.selectedKeys = new Set();
 
         const semText = normalizeSemester(q.semester) ? `${q.grade}${normalizeSemester(q.semester)}・` : '';
+        const wrongTimes = Number((state.wrongCounts && state.wrongCounts[q.q_id]) || 0);
+        const wrongTag = wrongTimes > 0 ? ` ・ ⚠️ 累計錯 ${wrongTimes} 次` : '';
+
         $('battleModeTag').textContent = b.mode === 'revenge' ? '復仇雙倍金幣' : '一般闖關';
         $('battleTitle').textContent = b.title;
         $('battleProgress').textContent = `第 ${b.index + 1} / ${b.questions.length} 題`;
-        $('questionMeta').textContent = `${semText}${q.subject || ''} ${q.unit ? '・' + q.unit : ''} ・ 題型：${q.type || '選擇'}`;
+        $('questionMeta').textContent = `${semText}${q.subject || ''} ${q.unit ? '・' + q.unit : ''} ・ 題型：${q.type || '選擇'}${wrongTag}`;
         $('multiChoiceBadge').classList.toggle('hidden', !isMulti);
         $('questionText').textContent = q.question;
         $('feedbackBox').classList.add('hidden');
@@ -2240,6 +2255,7 @@
             if (res.familyPlayers) state.players = res.familyPlayers;
             if (res.boss !== undefined) state.boss = res.boss;
             if (res.revengeIds) state.revengeIds = res.revengeIds;
+            if (res.wrongCounts) state.wrongCounts = res.wrongCounts;
 
             const s = res.summary || {};
             const bonusPart = s.isPerfect && Number(s.perfectBonus || 0) > 0
@@ -2485,6 +2501,7 @@
             state.questions = res.questions || [];
             state.notes = res.notes || [];
             state.revengeIds = res.revengeIds || [];
+            state.wrongCounts = res.wrongCounts || {};
             state.boss = res.boss || null;
             state.shop = res.shop || [];
             state.weeklyRedemptions = res.weeklyRedemptions || {};
@@ -2533,6 +2550,7 @@
             state.questions = res.questions || [];
             state.notes = res.notes || [];
             state.revengeIds = res.revengeIds || [];
+            state.wrongCounts = res.wrongCounts || {};
             state.boss = res.boss || null;
             state.shop = res.shop || [];
             if (res.settings) state.settings = Object.assign({}, state.settings, res.settings);
