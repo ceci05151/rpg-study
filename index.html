@@ -418,6 +418,11 @@
       border-bottom: none;
     }
 
+    .mistake-card {
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
     .boss-box {
       padding: 14px;
       border-radius: 10px;
@@ -764,7 +769,7 @@
         </svg>
         <div>
           <h1 class="brand-title">像素冒險複習學院</h1>
-          <div id="modeBadge" class="brand-sub">雲端連線模式・v2.9</div>
+          <div id="modeBadge" class="brand-sub">雲端連線模式・v3.0</div>
         </div>
       </div>
 
@@ -821,6 +826,7 @@
       <nav class="main-tabs" aria-label="主要功能切換">
         <button id="tabMapBtn" class="tab-btn active" type="button">🗺️ 闖關地圖</button>
         <button id="tabNotesBtn" class="tab-btn" type="button">📜 重點複習 (<span id="notesCountBadge">0</span>)</button>
+        <button id="tabMistakesBtn" class="tab-btn" type="button">📓 我的錯題本 (<span id="mistakeBookBadge">0</span>)</button>
       </nav>
 
       <!-- 分頁 1：闖關地圖 -->
@@ -898,6 +904,20 @@
         </div>
 
         <div id="notesGroupsContainer" class="unit-groups"></div>
+      </section>
+
+      <!-- 分頁 3：個人專屬錯題本 -->
+      <section id="mistakesView" class="pixel-box panel-section hidden">
+        <div class="section-title">
+          <span>📓 <span id="mistakeOwnerName">我</span>的專屬錯題本</span>
+          <button id="btnPracticeMistakeBook" class="btn btn-sm btn-gold" type="button">
+            ⚔️ 錯題本特訓
+          </button>
+        </div>
+        <div class="brand-sub" style="margin-bottom: 14px;">
+          依目前登入帳號自動彙整曾經答錯的題目與累計錯誤次數，不同學生彼此獨立。
+        </div>
+        <div id="mistakeBookContainer"></div>
       </section>
 
       <!-- 戰鬥關卡畫面 -->
@@ -1144,6 +1164,7 @@
         notes: [],
         revengeIds: [],
         wrongCounts: {},
+        mistakeBook: [],
         boss: null,
         shop: [],
         weeklyRedemptions: {},
@@ -1290,8 +1311,8 @@
           }
         ],
         logs: [
-          { user_id: 'U01', q_id: 'M602', correct: false, revenged: false },
-          { user_id: 'U01', q_id: 'M602', correct: false, revenged: false }
+          { user_id: 'U01', q_id: 'M602', correct: false, revenged: false, time: '2026/12/08 20:10' },
+          { user_id: 'U01', q_id: 'M602', correct: false, revenged: false, time: '2026/12/08 20:40' }
         ],
         bosses: [
           {
@@ -1417,8 +1438,8 @@
 
       function updateModeBadge() {
         $('modeBadge').textContent = state.offlineMode
-          ? '離線試玩模式・v2.9'
-          : '雲端連線模式・v2.9';
+          ? '離線試玩模式・v3.0'
+          : '雲端連線模式・v3.0';
       }
 
       function buildOfflineWrongCounts(userId) {
@@ -1429,6 +1450,28 @@
           }
         });
         return counts;
+      }
+
+      function buildOfflineMistakeBook(userId) {
+        const statsMap = {};
+        demoDb.logs.forEach((l) => {
+          if (l.user_id !== userId || l.correct) return;
+          if (!statsMap[l.q_id]) {
+            statsMap[l.q_id] = { wrong_count: 0, has_unrevenged: false, last_wrong_time: '' };
+          }
+          statsMap[l.q_id].wrong_count += 1;
+          statsMap[l.q_id].last_wrong_time = l.time || '2026/12/10 17:00';
+          if (!l.revenged) statsMap[l.q_id].has_unrevenged = true;
+        });
+        const qMap = new Map(demoDb.questions.map((q) => [q.q_id, q]));
+        return Object.keys(statsMap)
+          .map((qId) => {
+            const q = qMap.get(qId);
+            if (!q) return null;
+            return Object.assign({}, q, statsMap[qId]);
+          })
+          .filter(Boolean)
+          .sort((a, b) => b.wrong_count - a.wrong_count);
       }
 
       async function callApi(action, extraPayload = {}) {
@@ -1467,7 +1510,7 @@
 
       function handleOfflineApi(action, payload) {
         if (action === 'ping' || action === 'test') {
-          return { ok: true, version: '2.9-offline-demo', message: '離線試玩引擎正常' };
+          return { ok: true, version: '3.0-offline-demo', message: '離線試玩引擎正常' };
         }
         if (action === 'login') {
           const acc = String(payload.account || '').trim().toLowerCase();
@@ -1509,6 +1552,7 @@
             notes,
             revengeIds: revIds,
             wrongCounts: buildOfflineWrongCounts(u.user_id),
+            mistakeBook: buildOfflineMistakeBook(u.user_id),
             boss,
             shop,
             weeklyRedemptions: {},
@@ -1545,7 +1589,13 @@
                 }
               });
             } else {
-              demoDb.logs.push({ user_id: u.user_id, q_id: r.q_id, correct: false, revenged: false });
+              demoDb.logs.push({
+                user_id: u.user_id,
+                q_id: r.q_id,
+                correct: false,
+                revenged: false,
+                time: '2026/12/10 17:00'
+              });
             }
           });
 
@@ -1609,7 +1659,8 @@
             familyPlayers: famPlayers,
             boss: boss || null,
             revengeIds: revIds,
-            wrongCounts: buildOfflineWrongCounts(u.user_id)
+            wrongCounts: buildOfflineWrongCounts(u.user_id),
+            mistakeBook: buildOfflineMistakeBook(u.user_id)
           };
         }
         if (action === 'redeem_item') {
@@ -1625,7 +1676,7 @@
           demoDb.redemptions.unshift({
             id: Date.now(),
             row_index: Date.now(),
-            timestamp: '2026/12/10 12:45',
+            timestamp: '2026/12/10 17:00',
             family_id: famId,
             user_id: u.user_id,
             player_name: u.name,
@@ -1752,9 +1803,11 @@
         $('hudCoins').textContent = state.player.coins;
         $('hudStreak').textContent = state.player.streak_days;
         $('gradeBadge').textContent = `${state.player.grade} 年級`;
+        $('mistakeOwnerName').textContent = state.player.name;
 
         const filteredNotesCount = state.notes.filter((n) => matchesSemester(n.semester, state.selectedSemester)).length;
         $('notesCountBadge').textContent = filteredNotesCount;
+        $('mistakeBookBadge').textContent = (state.mistakeBook || []).length;
 
         const scopedQuestions = getFilteredQuestionsBySemester();
         const semLabel = state.selectedSemester ? `${state.selectedSemester}學期` : '全學期';
@@ -1769,6 +1822,7 @@
         renderBoss();
         renderTeammates();
         renderNotesFiltersAndCards();
+        renderMistakeBook();
       }
 
       function renderSubjects() {
@@ -1842,6 +1896,38 @@
           .join('');
       }
 
+      function renderMistakeBook() {
+        const wrap = $('mistakeBookContainer');
+        const list = state.mistakeBook || [];
+        $('mistakeBookBadge').textContent = list.length;
+        $('btnPracticeMistakeBook').disabled = list.length === 0;
+
+        if (list.length === 0) {
+          wrap.innerHTML = `<div class="brand-sub">目前還沒有錯題紀錄，繼續保持！</div>`;
+          return;
+        }
+
+        wrap.innerHTML = list
+          .map(
+            (m) => `
+          <article class="pixel-card mistake-card">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
+                <span class="tag">${escapeHtml(m.subject || '綜合')}</span>
+                <span class="tag tag-unit">${escapeHtml(m.unit || '一般')}</span>
+                <span class="tag tag-wrong">累計錯 ${Number(m.wrong_count || 1)} 次</span>
+                <span class="tag">${m.has_unrevenged ? '待復仇' : '已復仇'}</span>
+              </div>
+              <span class="brand-sub">最近答錯：${escapeHtml(m.last_wrong_time || '-')}</span>
+            </div>
+            <div style="font-weight: 800; font-size: 15px; margin-bottom: 6px;">${escapeHtml(m.question)}</div>
+            <div class="brand-sub">正確答案：<strong>${escapeHtml(m.answer || '-')}</strong>${m.explanation ? ' ・ ' + escapeHtml(m.explanation) : ''}</div>
+          </article>
+        `
+          )
+          .join('');
+      }
+
       function renderBoss() {
         const box = $('bossContainer');
         const b = state.boss;
@@ -1899,19 +1985,14 @@
       function switchMainTab(tabName) {
         state.activeTab = tabName;
         $('battleView').classList.add('hidden');
-        if (tabName === 'notes') {
-          $('tabMapBtn').classList.remove('active');
-          $('tabNotesBtn').classList.add('active');
-          $('mapView').classList.add('hidden');
-          $('notesView').classList.remove('hidden');
-          renderNotesFiltersAndCards();
-        } else {
-          $('tabNotesBtn').classList.remove('active');
-          $('tabMapBtn').classList.add('active');
-          $('notesView').classList.add('hidden');
-          $('mapView').classList.remove('hidden');
-          renderAll();
-        }
+        $('tabMapBtn').classList.toggle('active', tabName === 'map');
+        $('tabNotesBtn').classList.toggle('active', tabName === 'notes');
+        $('tabMistakesBtn').classList.toggle('active', tabName === 'mistakes');
+        $('mapView').classList.toggle('hidden', tabName !== 'map');
+        $('notesView').classList.toggle('hidden', tabName !== 'notes');
+        $('mistakesView').classList.toggle('hidden', tabName !== 'mistakes');
+        if (tabName === 'notes') renderNotesFiltersAndCards();
+        if (tabName === 'mistakes') renderMistakeBook();
       }
 
       function renderNotesFiltersAndCards() {
@@ -2007,12 +2088,15 @@
         });
       }
 
-      function startStageBattle({ mode = 'normal', subject = '', preferredUnit = '', semesterOverride = '' }) {
+      function startStageBattle({ mode = 'normal', subject = '', preferredUnit = '', semesterOverride = '', forceQuestionIds = null }) {
         const countLimit = Math.max(1, Number(state.settings.單關題數 || 6));
         const activeSem = semesterOverride || state.selectedSemester;
         let pool = [];
 
-        if (mode === 'revenge') {
+        if (Array.isArray(forceQuestionIds) && forceQuestionIds.length > 0) {
+          const idSet = new Set(forceQuestionIds.map(String));
+          pool = shuffleArray(state.questions.filter((q) => idSet.has(String(q.q_id))));
+        } else if (mode === 'revenge') {
           const revSet = new Set(state.revengeIds || []);
           pool = state.questions
             .filter((q) => revSet.has(q.q_id))
@@ -2024,7 +2108,6 @@
         } else {
           const scoped = state.questions.filter((q) => matchesSemester(q.semester, activeSem));
           if (preferredUnit) {
-            // 嚴格只抽該單元題目，不拿其他單元湊數
             pool = shuffleArray(scoped.filter((q) => q.unit === preferredUnit));
             if (pool.length === 0) {
               showToast(`「${preferredUnit}」目前題庫尚無對應題目`);
@@ -2046,16 +2129,19 @@
         const semPrefix = activeSem ? `(${activeSem}學期) ` : '';
         state.battle = {
           mode,
-          title: mode === 'revenge'
-            ? '🔥 錯題復仇關'
-            : preferredUnit
-              ? `🎯 ${semPrefix}${preferredUnit}`
-              : `📘 ${semPrefix}${subject || '綜合'} 闖關`,
+          title: Array.isArray(forceQuestionIds)
+            ? '📓 個人錯題本特訓'
+            : mode === 'revenge'
+              ? '🔥 錯題復仇關'
+              : preferredUnit
+                ? `🎯 ${semPrefix}${preferredUnit}`
+                : `📘 ${semPrefix}${subject || '綜合'} 闖關`,
           questions: selected,
           index: 0,
           results: [],
           answered: false,
-          selectedKeys: new Set()
+          selectedKeys: new Set(),
+          _submitting: false
         };
 
         const perfectBonus = Number(state.settings.全對加碼金幣 || 0);
@@ -2068,6 +2154,7 @@
 
         $('mapView').classList.add('hidden');
         $('notesView').classList.add('hidden');
+        $('mistakesView').classList.add('hidden');
         $('battleView').classList.remove('hidden');
         renderBattleQuestion();
       }
@@ -2241,39 +2328,41 @@
         $('btnNextQuestion').classList.remove('hidden');
       }
 
-     async function finishBattleStage() {
-  const b = state.battle;
-  if (!b || b._submitting) return;
-  b._submitting = true;
-  state.battle = null;
+      async function finishBattleStage() {
+        const b = state.battle;
+        if (!b || b._submitting) return;
+        b._submitting = true;
+        state.battle = null;
 
-  const btn = $('btnNextQuestion');
-  await withButtonLoading(btn, '⏳ 結算成績寫入中...', async () => {
-    try {
-      const res = await callApi('submit_stage', {
-        mode: b.mode,
-        results: b.results
-      });
-      if (res.player) state.player = res.player;
-      if (res.familyPlayers) state.players = res.familyPlayers;
-      if (res.boss !== undefined) state.boss = res.boss;
-      if (res.revengeIds) state.revengeIds = res.revengeIds;
-      if (res.wrongCounts) state.wrongCounts = res.wrongCounts;
+        const btn = $('btnNextQuestion');
+        await withButtonLoading(btn, '⏳ 結算成績寫入中...', async () => {
+          try {
+            const res = await callApi('submit_stage', {
+              mode: b.mode,
+              results: b.results
+            });
+            if (res.player) state.player = res.player;
+            if (res.familyPlayers) state.players = res.familyPlayers;
+            if (res.boss !== undefined) state.boss = res.boss;
+            if (res.revengeIds) state.revengeIds = res.revengeIds;
+            if (res.wrongCounts) state.wrongCounts = res.wrongCounts;
+            if (res.mistakeBook) state.mistakeBook = res.mistakeBook;
 
-      const s = res.summary || {};
-      const bonusPart = s.isPerfect && Number(s.perfectBonus || 0) > 0
-        ? `（含🌟全對加碼 +${s.perfectBonus}！）`
-        : '';
-      showToast(
-        `結算完成！答對 ${s.correctCount || 0}/${s.totalCount || b.results.length} 題，獲得 🪙 ${s.earnedCoins || 0} 金幣${bonusPart}、${s.earnedXp || 0} XP${s.leveledUp ? ' 🎉 升級了！' : ''}`
-      );
-    } catch (err) {
-      showToast('結算同步失敗：' + err.message);
-    } finally {
-      switchMainTab('map');
-    }
-  });
-}
+            const s = res.summary || {};
+            const bonusPart = s.isPerfect && Number(s.perfectBonus || 0) > 0
+              ? `（含🌟全對加碼 +${s.perfectBonus}！）`
+              : '';
+            showToast(
+              `結算完成！答對 ${s.correctCount || 0}/${s.totalCount || b.results.length} 題，獲得 🪙 ${s.earnedCoins || 0} 金幣${bonusPart}、${s.earnedXp || 0} XP${s.leveledUp ? ' 🎉 升級了！' : ''}`
+            );
+          } catch (err) {
+            showToast('結算同步失敗：' + err.message);
+          } finally {
+            renderAll();
+            switchMainTab('map');
+          }
+        });
+      }
 
       function openShopModal() {
         $('shopCoinsDisplay').textContent = state.player ? state.player.coins : 0;
@@ -2504,6 +2593,7 @@
             state.notes = res.notes || [];
             state.revengeIds = res.revengeIds || [];
             state.wrongCounts = res.wrongCounts || {};
+            state.mistakeBook = res.mistakeBook || [];
             state.boss = res.boss || null;
             state.shop = res.shop || [];
             state.weeklyRedemptions = res.weeklyRedemptions || {};
@@ -2533,6 +2623,7 @@
       $('btnLogout').addEventListener('click', () => {
         state.player = null;
         state.credentials = { account: '', password: '' };
+        state.mistakeBook = [];
         closeParentAdminModal();
         renderAll();
         showToast('已登出');
@@ -2553,6 +2644,7 @@
             state.notes = res.notes || [];
             state.revengeIds = res.revengeIds || [];
             state.wrongCounts = res.wrongCounts || {};
+            state.mistakeBook = res.mistakeBook || [];
             state.boss = res.boss || null;
             state.shop = res.shop || [];
             if (res.settings) state.settings = Object.assign({}, state.settings, res.settings);
@@ -2576,6 +2668,12 @@
 
       $('tabMapBtn').addEventListener('click', () => switchMainTab('map'));
       $('tabNotesBtn').addEventListener('click', () => switchMainTab('notes'));
+      $('tabMistakesBtn').addEventListener('click', () => switchMainTab('mistakes'));
+      $('btnPracticeMistakeBook').addEventListener('click', () => {
+        const ids = (state.mistakeBook || []).map((m) => m.q_id);
+        startStageBattle({ mode: 'normal', forceQuestionIds: ids });
+      });
+
       $('noteSubjectFilter').addEventListener('change', renderNotesFiltersAndCards);
       $('noteUnitFilter').addEventListener('change', renderNotesFiltersAndCards);
       $('btnResetNoteFilter').addEventListener('click', () => {
