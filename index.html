@@ -596,8 +596,32 @@
     .question-text {
       font-size: 18px;
       font-weight: 800;
-      margin: 12px 0 16px;
+      margin: 12px 0 14px;
       color: #fff;
+    }
+
+    .question-visual {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      margin-bottom: 16px;
+      border-radius: 10px;
+      background: rgba(9, 12, 24, 0.65);
+      border: 2px dashed rgba(145, 167, 255, 0.4);
+    }
+
+    .question-visual svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .question-visual-caption {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
     .options-grid {
@@ -769,7 +793,7 @@
         </svg>
         <div>
           <h1 class="brand-title">像素冒險複習學院</h1>
-          <div id="modeBadge" class="brand-sub">雲端連線模式・v3.0</div>
+          <div id="modeBadge" class="brand-sub">雲端連線模式・v3.1</div>
         </div>
       </div>
 
@@ -939,6 +963,7 @@
           <span id="multiChoiceBadge" class="tag tag-multi hidden">☑️ 複選題・可選多個（選完按送出）</span>
         </div>
         <div id="questionText" class="question-text"></div>
+        <div id="questionVisual" class="question-visual hidden"></div>
         <div id="optionsContainer" class="options-grid"></div>
 
         <div id="feedbackBox" class="feedback-box hidden">
@@ -1237,6 +1262,30 @@
         },
         questions: [
           {
+            q_id: 'M602',
+            grade: 6,
+            semester: '上',
+            subject: '數學',
+            unit: '6. 扇形的周長和面積',
+            type: '選擇',
+            question: '一個半徑 30 公分的半圓形，它的周長大約是多少公分？（圓周率以 3.14 計算）[圖:半圓,r=30cm]',
+            options: { A: '77.1 公分', B: '94.2 公分', C: '124.2 公分', D: '154.2 公分' },
+            answer: 'D',
+            explanation: '弧長＝30×2×3.14×(1/2)＝94.2 公分，再加上直徑 60 公分，周長＝94.2＋60＝154.2 公分。'
+          },
+          {
+            q_id: 'M603',
+            grade: 6,
+            semester: '上',
+            subject: '數學',
+            unit: '6. 扇形的周長和面積',
+            type: '選擇',
+            question: '一個半徑 18 公分、挖去 30° 圓心角的扇形，它的周長大約是多少公分？（圓周率以 3.14 計算）[圖:扇形,angle=330,cut=30,r=18cm]',
+            options: { A: '103.62 公分', B: '139.12 公分', C: '139.62 公分', D: '175.62 公分' },
+            answer: 'C',
+            explanation: '弧長＝18×2×3.14×(330/360)＝103.62 公分，再加上兩條半徑 36 公分，周長＝103.62＋36＝139.62 公分。'
+          },
+          {
             q_id: 'S601',
             grade: 6,
             semester: '上',
@@ -1254,18 +1303,6 @@
             explanation: '戰祭著重祈求神靈庇佑、凝聚團結與文化傳承；祈求農作物豐收多屬於收穫祭或豐年祭。'
           },
           {
-            q_id: 'M602',
-            grade: 6,
-            semester: '上',
-            subject: '數學',
-            unit: '圓面積',
-            type: '是非',
-            question: '半徑變成原來的 2 倍時，圓面積也會變成原來的 2 倍。',
-            options: { A: '對', B: '錯', C: '', D: '' },
-            answer: '錯',
-            explanation: '半徑變 2 倍，面積會變成 2 × 2 ＝ 4 倍喔！'
-          },
-          {
             q_id: 'S401',
             grade: 4,
             semester: '上',
@@ -1276,18 +1313,6 @@
             options: { A: '對', B: '錯', C: '', D: '' },
             answer: '對',
             explanation: '布農族利用木刻畫曆記錄生活與祭儀時序。'
-          },
-          {
-            q_id: 'S402',
-            grade: 4,
-            semester: '上',
-            subject: '社會',
-            unit: '家鄉的作息、節慶與節日',
-            type: '選擇',
-            question: '哪一個節日是在每年 4 月 22 日，目的是表達對環境保護的重視？',
-            options: { A: '世界閱讀日', B: '世界地球日', C: '勞動節', D: '兒童節' },
-            answer: 'B',
-            explanation: '4 月 22 日是世界地球日，喚起大眾重視環境保護。'
           }
         ],
         notes: [
@@ -1295,10 +1320,10 @@
             note_id: 'N001',
             grade: 6,
             semester: '上',
-            subject: '社會',
-            unit: '原住民族祭典',
-            title: '戰祭 vs. 收穫祭',
-            content: '戰祭主要是祈求神靈庇佑部落平安、凝聚團結與傳承文化，不是祈求農作物豐收（慶豐收多屬收穫祭／豐年祭）。'
+            subject: '數學',
+            unit: '6. 扇形的周長和面積',
+            title: '扇形周長公式提醒',
+            content: '扇形周長 ＝ 弧長 ＋ 半徑 × 2（半圓則為弧長 ＋ 直徑），算完弧長記得一定要加上兩條直邊！'
           },
           {
             note_id: 'N002',
@@ -1311,8 +1336,7 @@
           }
         ],
         logs: [
-          { user_id: 'U01', q_id: 'M602', correct: false, revenged: false, time: '2026/12/08 20:10' },
-          { user_id: 'U01', q_id: 'M602', correct: false, revenged: false, time: '2026/12/08 20:40' }
+          { user_id: 'U01', q_id: 'M602', correct: false, revenged: false, time: '2026/12/08 20:10' }
         ],
         bosses: [
           {
@@ -1398,6 +1422,183 @@
           .replace(/"/g, '&quot;');
       }
 
+      function stripVisualTag(rawQuestion) {
+        return String(rawQuestion || '').replace(/\s*\[(?:圖|svg)\s*[:：][^\]]+\]\s*/gi, '').trim();
+      }
+
+      function polarToCartesian(cx, cy, r, angleDeg) {
+        const rad = ((angleDeg - 90) * Math.PI) / 180.0;
+        return {
+          x: cx + r * Math.cos(rad),
+          y: cy + r * Math.sin(rad)
+        };
+      }
+
+      function buildSectorPath(cx, cy, r, startDeg, endDeg) {
+        const sweep = ((endDeg - startDeg) % 360 + 360) % 360;
+        if (sweep === 0) return '';
+        const start = polarToCartesian(cx, cy, r, startDeg);
+        const end = polarToCartesian(cx, cy, r, endDeg);
+        const largeArc = sweep > 180 ? 1 : 0;
+        return `M ${cx} ${cy} L ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)} Z`;
+      }
+
+      function parseVisualSpec(rawQuestion) {
+        const text = String(rawQuestion || '');
+        const match = text.match(/\[(?:圖|svg)\s*[:：]([^\]]+)\]/i);
+        if (!match) return null;
+
+        const parts = match[1].split(/[,，;；]+/).map((p) => p.trim()).filter(Boolean);
+        if (parts.length === 0) return null;
+
+        const shape = parts[0];
+        const params = {};
+        parts.slice(1).forEach((kv) => {
+          const idx = kv.indexOf('=');
+          if (idx > 0) {
+            const k = kv.slice(0, idx).trim().toLowerCase();
+            const v = kv.slice(idx + 1).trim();
+            params[k] = v;
+          }
+        });
+
+        return { shape, params };
+      }
+
+      function renderQuestionVisualSvg(rawQuestion) {
+        const spec = parseVisualSpec(rawQuestion);
+        if (!spec) return null;
+
+        const { shape, params } = spec;
+        const fillSector = 'rgba(77, 171, 247, 0.36)';
+        const strokeMain = '#74c0fc';
+        const strokeAccent = '#ffd43b';
+        const textColor = '#f8f9fa';
+
+        if (shape === '半圓' || shape === '半圓形') {
+          const rLabel = params.r || params.radius || '';
+          const dLabel = params.d || params.diameter || '';
+          const cx = 130;
+          const cy = 128;
+          const r = 82;
+          const path = `M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy} Z`;
+          const measureLine = dLabel
+            ? `<line x1="${cx - r}" y1="${cy + 14}" x2="${cx + r}" y2="${cy + 14}" stroke="${strokeAccent}" stroke-width="2" stroke-dasharray="4 3"/>
+               <text x="${cx}" y="${cy + 30}" fill="${strokeAccent}" font-size="13" font-weight="700" text-anchor="middle">直徑 ${escapeHtml(dLabel)}</text>`
+            : rLabel
+              ? `<line x1="${cx}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="${strokeAccent}" stroke-width="2.5"/>
+                 <text x="${cx + r / 2}" y="${cy + 18}" fill="${strokeAccent}" font-size="13" font-weight="700" text-anchor="middle">${escapeHtml(rLabel)}</text>`
+              : '';
+
+          return {
+            caption: '塗色部分為半圓形',
+            svg: `
+              <svg width="260" height="170" viewBox="0 0 260 170" role="img" aria-label="半圓形示意圖">
+                <path d="${path}" fill="${fillSector}" stroke="${strokeMain}" stroke-width="2.5"/>
+                <circle cx="${cx}" cy="${cy}" r="3.5" fill="${strokeAccent}"/>
+                ${measureLine}
+              </svg>
+            `
+          };
+        }
+
+        if (shape === '圓' || shape === '圓形') {
+          const rLabel = params.r || params.radius || '';
+          const dLabel = params.d || params.diameter || '';
+          const cx = 130;
+          const cy = 92;
+          const r = 68;
+          const measure = dLabel
+            ? `<line x1="${cx - r}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="${strokeAccent}" stroke-width="2" stroke-dasharray="4 3"/>
+               <text x="${cx}" y="${cy - 8}" fill="${strokeAccent}" font-size="13" font-weight="700" text-anchor="middle">直徑 ${escapeHtml(dLabel)}</text>`
+            : rLabel
+              ? `<line x1="${cx}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="${strokeAccent}" stroke-width="2.5"/>
+                 <text x="${cx + r / 2}" y="${cy - 8}" fill="${strokeAccent}" font-size="13" font-weight="700" text-anchor="middle">${escapeHtml(rLabel)}</text>`
+              : '';
+
+          return {
+            caption: '塗色部分為圓形',
+            svg: `
+              <svg width="260" height="184" viewBox="0 0 260 184" role="img" aria-label="圓形示意圖">
+                <circle cx="${cx}" cy="${cy}" r="${r}" fill="${fillSector}" stroke="${strokeMain}" stroke-width="2.5"/>
+                <circle cx="${cx}" cy="${cy}" r="3.5" fill="${strokeAccent}"/>
+                ${measure}
+              </svg>
+            `
+          };
+        }
+
+        if (shape === '扇形') {
+          const angle = Math.max(1, Math.min(359, Number(params.angle || params.deg || 120)));
+          const cutAngle = params.cut ? Number(params.cut) : 0;
+          const rLabel = params.r || params.radius || '';
+          const cx = 130;
+          const cy = 96;
+          const r = 72;
+
+          let startDeg = 0;
+          let endDeg = angle;
+          if (cutAngle > 0 && angle >= 180) {
+            // 挖角扇形（例如挖去右側 30°，塗色 330°）
+            startDeg = 90 + cutAngle / 2;
+            endDeg = startDeg + angle;
+          } else {
+            startDeg = 360 - angle / 2;
+            endDeg = angle / 2;
+          }
+
+          const sectorPath = buildSectorPath(cx, cy, r, startDeg, endDeg);
+          const pRadius = polarToCartesian(cx, cy, r, startDeg);
+          const pMidRadius = polarToCartesian(cx, cy, r * 0.52, startDeg);
+          const angleDisplay = cutAngle > 0 ? `挖空 ${cutAngle}°（塗色 ${angle}°）` : `${angle}°`;
+          const pAngleLabel = cutAngle > 0
+            ? polarToCartesian(cx, cy, 32, 90)
+            : polarToCartesian(cx, cy, 26, 0);
+
+          return {
+            caption: `塗色部分為扇形（${angleDisplay}）`,
+            svg: `
+              <svg width="280" height="196" viewBox="0 0 280 196" role="img" aria-label="扇形示意圖">
+                <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" stroke-dasharray="4 4"/>
+                <path d="${sectorPath}" fill="${fillSector}" stroke="${strokeMain}" stroke-width="2.5"/>
+                <line x1="${cx}" y1="${cy}" x2="${pRadius.x.toFixed(1)}" y2="${pRadius.y.toFixed(1)}" stroke="${strokeAccent}" stroke-width="2"/>
+                <circle cx="${cx}" cy="${cy}" r="3.5" fill="${strokeAccent}"/>
+                ${rLabel ? `<text x="${pMidRadius.x.toFixed(1)}" y="${(pMidRadius.y - 6).toFixed(1)}" fill="${strokeAccent}" font-size="13" font-weight="700" text-anchor="middle">${escapeHtml(rLabel)}</text>` : ''}
+                <text x="${pAngleLabel.x.toFixed(1)}" y="${pAngleLabel.y.toFixed(1)}" fill="${textColor}" font-size="12" font-weight="700" text-anchor="middle">${cutAngle > 0 ? cutAngle + '°' : angle + '°'}</text>
+              </svg>
+            `
+          };
+        }
+
+        if (shape === '牆角牛' || shape === '綁牛') {
+          const ropeLabel = params.rope || '15m';
+          const wallLabel = params.wall || '15m';
+          const sideLabel = params.side || '12m';
+          const restLabel = params.rest || '5m';
+          return {
+            caption: '灰色長方形為牆體，牛拴在右上牆角處，塗色區域為可活動範圍',
+            svg: `
+              <svg width="310" height="205" viewBox="0 0 310 205" role="img" aria-label="牆邊綁牛活動範圍示意圖">
+                <!-- 牆頂上方半圓（半徑 15m） -->
+                <path d="M 85 100 A 65 65 0 0 1 215 100 Z" fill="${fillSector}" stroke="${strokeMain}" stroke-width="2"/>
+                <!-- 右側轉角 1/4 圓（剩餘繩長 5m） -->
+                <path d="M 150 100 L 215 100 A 30 30 0 0 1 185 130 L 185 100 Z" fill="rgba(56, 217, 169, 0.35)" stroke="#38d9a9" stroke-width="2"/>
+                <!-- 建築牆體 -->
+                <rect x="85" y="100" width="100" height="58" fill="#343a40" stroke="#adb5bd" stroke-width="2"/>
+                <!-- 拴牛點 -->
+                <circle cx="150" cy="100" r="4.5" fill="${strokeAccent}"/>
+                <text x="150" y="90" fill="${strokeAccent}" font-size="12" font-weight="800" text-anchor="middle">牛（繩長 ${escapeHtml(ropeLabel)}）</text>
+                <text x="118" y="116" fill="#f8f9fa" font-size="11" text-anchor="middle">${escapeHtml(wallLabel)}</text>
+                <text x="168" y="116" fill="#f8f9fa" font-size="11" text-anchor="middle">${escapeHtml(restLabel)}</text>
+                <text x="72" y="133" fill="#adb5bd" font-size="11" text-anchor="end">${escapeHtml(sideLabel)}</text>
+              </svg>
+            `
+          };
+        }
+
+        return null;
+      }
+
       function normalizeSemester(raw) {
         const s = String(raw || '').trim();
         if (!s) return '';
@@ -1438,8 +1639,8 @@
 
       function updateModeBadge() {
         $('modeBadge').textContent = state.offlineMode
-          ? '離線試玩模式・v3.0'
-          : '雲端連線模式・v3.0';
+          ? '離線試玩模式・v3.1'
+          : '雲端連線模式・v3.1';
       }
 
       function buildOfflineWrongCounts(userId) {
@@ -1460,7 +1661,7 @@
             statsMap[l.q_id] = { wrong_count: 0, has_unrevenged: false, last_wrong_time: '' };
           }
           statsMap[l.q_id].wrong_count += 1;
-          statsMap[l.q_id].last_wrong_time = l.time || '2026/12/10 17:00';
+          statsMap[l.q_id].last_wrong_time = l.time || '2026/12/11 21:00';
           if (!l.revenged) statsMap[l.q_id].has_unrevenged = true;
         });
         const qMap = new Map(demoDb.questions.map((q) => [q.q_id, q]));
@@ -1510,7 +1711,7 @@
 
       function handleOfflineApi(action, payload) {
         if (action === 'ping' || action === 'test') {
-          return { ok: true, version: '3.0-offline-demo', message: '離線試玩引擎正常' };
+          return { ok: true, version: '3.1-offline-demo', message: '離線試玩引擎正常' };
         }
         if (action === 'login') {
           const acc = String(payload.account || '').trim().toLowerCase();
@@ -1594,7 +1795,7 @@
                 q_id: r.q_id,
                 correct: false,
                 revenged: false,
-                time: '2026/12/10 17:00'
+                time: '2026/12/11 21:00'
               });
             }
           });
@@ -1676,7 +1877,7 @@
           demoDb.redemptions.unshift({
             id: Date.now(),
             row_index: Date.now(),
-            timestamp: '2026/12/10 17:00',
+            timestamp: '2026/12/11 21:00',
             family_id: famId,
             user_id: u.user_id,
             player_name: u.name,
@@ -1884,7 +2085,7 @@
         wrap.innerHTML = entries
           .map((item) => {
             const label = item.q
-              ? `${escapeHtml(item.q.unit || item.q.subject || '')}：${escapeHtml(item.q.question)}`
+              ? `${escapeHtml(item.q.unit || item.q.subject || '')}：${escapeHtml(stripVisualTag(item.q.question))}`
               : `題號 ${escapeHtml(item.qId)}`;
             return `
               <div class="weakness-item">
@@ -1920,7 +2121,7 @@
               </div>
               <span class="brand-sub">最近答錯：${escapeHtml(m.last_wrong_time || '-')}</span>
             </div>
-            <div style="font-weight: 800; font-size: 15px; margin-bottom: 6px;">${escapeHtml(m.question)}</div>
+            <div style="font-weight: 800; font-size: 15px; margin-bottom: 6px;">${escapeHtml(stripVisualTag(m.question))}</div>
             <div class="brand-sub">正確答案：<strong>${escapeHtml(m.answer || '-')}</strong>${m.explanation ? ' ・ ' + escapeHtml(m.explanation) : ''}</div>
           </article>
         `
@@ -2185,7 +2386,18 @@
         $('battleProgress').textContent = `第 ${b.index + 1} / ${b.questions.length} 題`;
         $('questionMeta').textContent = `${semText}${q.subject || ''} ${q.unit ? '・' + q.unit : ''} ・ 題型：${q.type || '選擇'}${wrongTag}`;
         $('multiChoiceBadge').classList.toggle('hidden', !isMulti);
-        $('questionText').textContent = q.question;
+        $('questionText').textContent = stripVisualTag(q.question);
+
+        const visualWrap = $('questionVisual');
+        const renderedSvg = renderQuestionVisualSvg(q.question);
+        if (renderedSvg) {
+          visualWrap.innerHTML = `${renderedSvg.svg}<div class="question-visual-caption">${escapeHtml(renderedSvg.caption)}</div>`;
+          visualWrap.classList.remove('hidden');
+        } else {
+          visualWrap.innerHTML = '';
+          visualWrap.classList.add('hidden');
+        }
+
         $('feedbackBox').classList.add('hidden');
         $('btnNextQuestion').classList.add('hidden');
         $('btnSubmitMulti').classList.toggle('hidden', !isMulti);
