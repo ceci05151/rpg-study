@@ -2413,9 +2413,21 @@
             { key: '錯', label: '❌ 錯（X）' }
           ];
         } else {
-          ['A', 'B', 'C', 'D'].forEach((k) => {
-            const val = q.options && q.options[k];
-            if (val) choices.push({ key: k, label: `${k}. ${val}` });
+          const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+          const rawList = [];
+          letters.forEach((k) => {
+            const val = q.options && String(q.options[k] || '').trim();
+            if (!val) return;
+            // 若沒有獨立的選項E欄，但在選項D用 "|" 分隔多個選項，自動往後展開成 D、E、F...
+            if (k === 'D' && val.includes('|') && !(q.options && q.options.E)) {
+              val.split('|').map((s) => s.trim()).filter(Boolean).forEach((part) => rawList.push(part));
+            } else {
+              rawList.push(val);
+            }
+          });
+          rawList.forEach((text, idx) => {
+            const key = letters[idx] || String(idx + 1);
+            choices.push({ key, label: `${key}. ${text}` });
           });
         }
 
