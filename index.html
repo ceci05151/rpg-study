@@ -825,6 +825,92 @@
       max-width: 92vw;
       text-align: center;
     }
+  .note-image-wrap {
+      position: relative;
+      margin-top: 10px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: rgba(9, 12, 24, 0.65);
+      border: 1px solid rgba(145, 167, 255, 0.35);
+      text-align: center;
+      cursor: zoom-in;
+    }
+
+    .note-image-wrap img {
+      max-width: 100%;
+      max-height: 220px;
+      width: auto;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      transition: transform 0.15s ease;
+    }
+
+    .note-image-wrap:hover img {
+      transform: scale(1.02);
+    }
+
+    .note-zoom-hint {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(9, 12, 24, 0.78);
+      color: var(--accent-gold);
+      font-size: 11px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .question-image-box img {
+      cursor: zoom-in;
+    }
+
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 15, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 3000;
+      cursor: zoom-out;
+    }
+
+    .lightbox-inner {
+      position: relative;
+      max-width: 95vw;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      cursor: default;
+    }
+
+    .lightbox-inner img {
+      max-width: 92vw;
+      max-height: 80vh;
+      width: auto;
+      height: auto;
+      border-radius: 10px;
+      border: 3px solid var(--border-light);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.65);
+      background: #fff;
+    }
+
+    .lightbox-close {
+      align-self: flex-end;
+    }
+
+    .lightbox-caption {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -1225,7 +1311,14 @@
       </div>
     </div>
   </div>
-
+<!-- 彈窗 4：圖片點擊放大（燈箱） -->
+  <div id="imageLightbox" class="lightbox-backdrop hidden" role="dialog" aria-modal="true" aria-label="圖片放大檢視">
+    <div class="lightbox-inner">
+      <button id="btnCloseLightbox" class="btn btn-sm btn-red lightbox-close" type="button">✕ 關閉</button>
+      <img id="lightboxImg" src="" alt="放大圖片" />
+      <div id="lightboxCaption" class="lightbox-caption"></div>
+    </div>
+  </div>
   <div id="toast" class="toast hidden"></div>
 
   <script>
@@ -2435,14 +2528,26 @@
             </div>
             <div class="notes-grid">
               ${group.items
-                .map(
-                  (note) => `
-                <article class="pixel-card note-card">
-                  <h4 class="note-title">${escapeHtml(note.title)}</h4>
-                  <p class="note-content">${escapeHtml(note.content)}</p>
-                </article>
-              `
-                )
+                .map((note) => {
+                  const imgUrl = String(note.img_url || '').trim();
+                  const hasValidImg = isSafeImageUrl(imgUrl);
+                  const imgHtml = hasValidImg
+                    ? `<div class="note-image-wrap">
+                         <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(note.title || '重點圖卡')}" loading="lazy" data-zoom-src="${escapeHtml(imgUrl)}" data-zoom-caption="${escapeHtml(note.title || group.unit)}" />
+                         <div class="note-zoom-hint">🔍 點擊放大</div>
+                       </div>`
+                    : '';
+                  const contentHtml = note.content
+                    ? `<p class="note-content">${escapeHtml(note.content)}</p>`
+                    : '';
+                  return `
+                    <article class="pixel-card note-card">
+                      <h4 class="note-title">${escapeHtml(note.title)}</h4>
+                      ${contentHtml}
+                      ${imgHtml}
+                    </article>
+                  `;
+                })
                 .join('')}
             </div>
           `;
@@ -2601,7 +2706,7 @@
             imgUrl.startsWith('/') ||
             /^data:image\/[a-zA-Z0-9+.-]+;base64,/i.test(imgUrl))
         ) {
-          imgBox.innerHTML = `<img src="${escapeHtml(imgUrl)}" alt="題目附圖" loading="lazy" />`;
+          imgBox.innerHTML = `<img src="${escapeHtml(imgUrl)}" alt="題目附圖" loading="lazy" data-zoom-src="${escapeHtml(imgUrl)}" data-zoom-caption="${escapeHtml(q.unit || '題目附圖')}" />`;
           imgBox.classList.remove('hidden');
         } else {
           imgBox.innerHTML = '';
@@ -3334,7 +3439,47 @@
           }
         });
       });
+function isSafeImageUrl(url) {
+        const s = String(url || '').trim();
+        return Boolean(
+          s &&
+          (/^https?:\/\//i.test(s) ||
+            s.startsWith('/') ||
+            /^data:image\/[a-zA-Z0-9+.-]+;base64,/i.test(s))
+        );
+      }
 
+      function openImageLightbox(src, caption) {
+        if (!isSafeImageUrl(src)) return;
+        $('lightboxImg').src = src;
+        $('lightboxCaption').textContent = caption || '';
+        $('imageLightbox').classList.remove('hidden');
+      }
+
+      function closeImageLightbox() {
+        $('imageLightbox').classList.add('hidden');
+        $('lightboxImg').src = '';
+      }
+
+      document.addEventListener('click', (e) => {
+        const zoomImg = e.target.closest('img[data-zoom-src]');
+        if (zoomImg) {
+          openImageLightbox(
+            zoomImg.getAttribute('data-zoom-src'),
+            zoomImg.getAttribute('data-zoom-caption') || ''
+          );
+        }
+      });
+
+      $('btnCloseLightbox').addEventListener('click', closeImageLightbox);
+      $('imageLightbox').addEventListener('click', (e) => {
+        if (e.target === $('imageLightbox')) closeImageLightbox();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !$('imageLightbox').classList.contains('hidden')) {
+          closeImageLightbox();
+        }
+      });
       updateModeBadge();
       renderAll();
     })();
