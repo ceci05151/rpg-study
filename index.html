@@ -643,6 +643,32 @@
       border-radius: 6px;
       display: block;
     }
+    .fill-blank-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .fill-blank-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 2px solid rgba(145, 167, 255, 0.55);
+      background: #0d1224;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      user-select: text;
+    }
+
+    .fill-blank-input:focus {
+      outline: none;
+      border-color: var(--accent-gold);
+    }
     .options-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -985,6 +1011,16 @@
         <div id="questionVisual" class="question-visual hidden"></div>
         <div id="questionImageBox" class="question-image-box hidden"></div>
         <div id="optionsContainer" class="options-grid"></div>
+        <div id="fillBlankBox" class="fill-blank-box hidden">
+          <input
+            id="fillBlankInput"
+            class="fill-blank-input"
+            type="text"
+            placeholder="在這裡輸入你的答案（有多個答案可用空白或頓號分隔）..."
+            autocomplete="off"
+          />
+          <button id="btnSubmitFillBlank" class="btn btn-cyan" type="button">✅ 送出答案</button>
+        </div>
 
         <div id="feedbackBox" class="feedback-box hidden">
           <div id="feedbackTitle" style="font-weight: 900; margin-bottom: 4px;"></div>
