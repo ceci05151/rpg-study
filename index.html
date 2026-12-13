@@ -1369,6 +1369,18 @@
             options: { A: '對', B: '錯', C: '', D: '' },
             answer: '對',
             explanation: '布農族利用木刻畫曆記錄生活與祭儀時序。'
+          },
+          {
+            q_id: 'M604',
+            grade: 6,
+            semester: '上',
+            subject: '數學',
+            unit: '6. 扇形的周長和面積',
+            type: '填空',
+            question: '半徑 10 公分的圓形，它的直徑是多少公分？',
+            options: { A: '', B: '', C: '', D: '' },
+            answer: '20|20公分',
+            explanation: '直徑＝半徑×2＝10×2＝20 公分。'
           }
         ],
         notes: [
@@ -1685,6 +1697,60 @@
       function isMultiChoiceQuestion(q) {
         const t = String((q && q.type) || '').trim();
         return t === '多選' || t === '複選' || t === '多選題' || t === '複選題';
+      }
+      function isFillBlankQuestion(q) {
+        const t = String((q && q.type) || '').trim();
+        return t === '填空' || t === '填空題' || t === '簡答' || t === '問答';
+      }
+
+      function normalizeBlankAnswer(raw) {
+        return String(raw || '')
+          .trim()
+          .toLowerCase()
+          .replace(/\s+/g, '')
+          .replace(/[，,、；;／/]+/g, '、');
+      }
+
+      function submitFillBlankAnswer() {
+        const b = state.battle;
+        if (!b || b.answered) return;
+        const q = b.questions[b.index];
+        const inputEl = $('fillBlankInput');
+        const userRaw = String((inputEl && inputEl.value) || '').trim();
+        if (!userRaw) {
+          showToast('請先輸入答案再送出！');
+          return;
+        }
+
+        b.answered = true;
+        if (inputEl) inputEl.disabled = true;
+        $('btnSubmitFillBlank').classList.add('hidden');
+
+        // 支援「答案1|答案2」或「答案1/答案2」寫法作為同義答案
+        const expectedRaw = String(q.answer || '').trim();
+        const acceptableList = expectedRaw
+          .split(/[|｜]/)
+          .map((s) => normalizeBlankAnswer(s))
+          .filter(Boolean);
+
+        const normUser = normalizeBlankAnswer(userRaw);
+        const isCorrect = acceptableList.includes(normUser);
+
+        if (isCorrect) {
+          $('feedbackTitle').textContent = `🎉 答對了！（正確答案：${expectedRaw}）`;
+          $('feedbackTitle').style.color = 'var(--accent-cyan)';
+        } else {
+          $('feedbackTitle').textContent = `💥 答錯了！正確答案：${expectedRaw}（你填的是：${userRaw}）`;
+          $('feedbackTitle').style.color = 'var(--accent-red)';
+        }
+
+        $('feedbackExplain').textContent = q.explanation || '記住這個重點，下次一定能答對！';
+        $('feedbackBox').classList.remove('hidden');
+
+        b.results.push({ q_id: q.q_id, is_correct: isCorrect });
+        $('btnNextQuestion').textContent =
+          b.index + 1 >= b.questions.length ? '🏆 完成關卡結算' : '下一題 ▶';
+        $('btnNextQuestion').classList.remove('hidden');
       }
 
       function normalizeMultiKeys(raw) {
@@ -2426,10 +2492,11 @@
       }
 
       function renderBattleQuestion() {
-        const b = state.battle;
+       const b = state.battle;
         if (!b) return;
         const q = b.questions[b.index];
         const isMulti = isMultiChoiceQuestion(q);
+        const isBlank = isFillBlankQuestion(q);
         b.answered = false;
         b.selectedKeys = new Set();
 
@@ -2441,7 +2508,10 @@
         $('battleTitle').textContent = b.title;
         $('battleProgress').textContent = `第 ${b.index + 1} / ${b.questions.length} 題`;
         $('questionMeta').textContent = `${semText}${q.subject || ''} ${q.unit ? '・' + q.unit : ''} ・ 題型：${q.type || '選擇'}${wrongTag}`;
-        $('multiChoiceBadge').classList.toggle('hidden', !isMulti);
+        $('multiChoiceBadge').textContent = isBlank
+          ? '✏️ 填空題・輸入答案後按送出'
+          : '☑️ 複選題・可選多個（選完按送出）';
+        $('multiChoiceBadge').classList.toggle('hidden', !(isMulti || isBlank));
         $('questionText').textContent = stripVisualTag(q.question);
 
         const visualWrap = $('questionVisual');
@@ -2475,7 +2545,22 @@
         $('btnSubmitMulti').disabled = true;
 
         const optsWrap = $('optionsContainer');
+        const blankBox = $('fillBlankBox');
+        const blankInput = $('fillBlankInput');
         optsWrap.innerHTML = '';
+
+        if (isBlank) {
+          optsWrap.classList.add('hidden');
+          blankBox.classList.remove('hidden');
+          blankInput.value = '';
+          blankInput.disabled = false;
+          $('btnSubmitFillBlank').classList.remove('hidden');
+          setTimeout(() => blankInput.focus(), 30);
+          return;
+        }
+
+        optsWrap.classList.remove('hidden');
+        blankBox.classList.add('hidden');
 
         let choices = [];
         if (q.type === '是非') {
@@ -2982,7 +3067,13 @@
         state.battle = null;
         switchMainTab('map');
       });
-      $('btnSubmitMulti').addEventListener('click', submitMultiAnswer);
+      $('btnSubmitFillBlank').addEventListener('click', submitFillBlankAnswer);
+      $('fillBlankInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitFillBlankAnswer();
+        }
+      });
       $('btnNextQuestion').addEventListener('click', () => {
         const b = state.battle;
         if (!b) return;
