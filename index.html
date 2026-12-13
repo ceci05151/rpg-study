@@ -624,7 +624,8 @@
       font-size: 12px;
       color: var(--text-muted);
     }
-.question-image-box {
+
+    .question-image-box {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -644,6 +645,7 @@
       border-radius: 6px;
       display: block;
     }
+
     .fill-blank-box {
       display: flex;
       flex-wrap: wrap;
@@ -670,6 +672,7 @@
       outline: none;
       border-color: var(--accent-gold);
     }
+
     .options-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -839,7 +842,7 @@
         </svg>
         <div>
           <h1 class="brand-title">像素冒險複習學院</h1>
-          <div id="modeBadge" class="brand-sub">雲端連線模式・v3.1</div>
+          <div id="modeBadge" class="brand-sub">雲端連線模式・v3.2</div>
         </div>
       </div>
 
@@ -1247,6 +1250,8 @@
         revengeIds: [],
         wrongCounts: {},
         mistakeBook: [],
+        answeredIds: [],
+        todayCorrectIds: [],
         boss: null,
         shop: [],
         weeklyRedemptions: {},
@@ -1608,7 +1613,6 @@
           let startDeg = 0;
           let endDeg = angle;
           if (cutAngle > 0 && angle >= 180) {
-            // 挖角扇形（例如挖去右側 30°，塗色 330°）
             startDeg = 90 + cutAngle / 2;
             endDeg = startDeg + angle;
           } else {
@@ -1648,13 +1652,9 @@
             caption: '灰色長方形為牆體，牛拴在右上牆角處，塗色區域為可活動範圍',
             svg: `
               <svg width="310" height="205" viewBox="0 0 310 205" role="img" aria-label="牆邊綁牛活動範圍示意圖">
-                <!-- 牆頂上方半圓（半徑 15m） -->
                 <path d="M 85 100 A 65 65 0 0 1 215 100 Z" fill="${fillSector}" stroke="${strokeMain}" stroke-width="2"/>
-                <!-- 右側轉角 1/4 圓（剩餘繩長 5m） -->
                 <path d="M 150 100 L 215 100 A 30 30 0 0 1 185 130 L 185 100 Z" fill="rgba(56, 217, 169, 0.35)" stroke="#38d9a9" stroke-width="2"/>
-                <!-- 建築牆體 -->
                 <rect x="85" y="100" width="100" height="58" fill="#343a40" stroke="#adb5bd" stroke-width="2"/>
-                <!-- 拴牛點 -->
                 <circle cx="150" cy="100" r="4.5" fill="${strokeAccent}"/>
                 <text x="150" y="90" fill="${strokeAccent}" font-size="12" font-weight="800" text-anchor="middle">牛（繩長 ${escapeHtml(ropeLabel)}）</text>
                 <text x="118" y="116" fill="#f8f9fa" font-size="11" text-anchor="middle">${escapeHtml(wallLabel)}</text>
@@ -1699,6 +1699,7 @@
         const t = String((q && q.type) || '').trim();
         return t === '多選' || t === '複選' || t === '多選題' || t === '複選題';
       }
+
       function isFillBlankQuestion(q) {
         const t = String((q && q.type) || '').trim();
         return t === '填空' || t === '填空題' || t === '簡答' || t === '問答';
@@ -1727,7 +1728,6 @@
         if (inputEl) inputEl.disabled = true;
         $('btnSubmitFillBlank').classList.add('hidden');
 
-        // 支援「答案1|答案2」或「答案1/答案2」寫法作為同義答案
         const expectedRaw = String(q.answer || '').trim();
         const acceptableList = expectedRaw
           .split(/[|｜]/)
@@ -1762,8 +1762,16 @@
 
       function updateModeBadge() {
         $('modeBadge').textContent = state.offlineMode
-          ? '離線試玩模式・v3.1'
-          : '雲端連線模式・v3.1';
+          ? '離線試玩模式・v3.2'
+          : '雲端連線模式・v3.2';
+      }
+
+      function getTodayDateStringLocal() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}/${mm}/${dd}`;
       }
 
       function buildOfflineWrongCounts(userId) {
@@ -1776,6 +1784,21 @@
         return counts;
       }
 
+      function buildOfflineAnsweredIds(userId) {
+        return Array.from(new Set(demoDb.logs.filter((l) => l.user_id === userId).map((l) => l.q_id)));
+      }
+
+      function buildOfflineTodayCorrectIds(userId) {
+        const today = getTodayDateStringLocal();
+        return Array.from(
+          new Set(
+            demoDb.logs
+              .filter((l) => l.user_id === userId && l.correct && String(l.time || '').startsWith(today))
+              .map((l) => l.q_id)
+          )
+        );
+      }
+
       function buildOfflineMistakeBook(userId) {
         const statsMap = {};
         demoDb.logs.forEach((l) => {
@@ -1784,7 +1807,7 @@
             statsMap[l.q_id] = { wrong_count: 0, has_unrevenged: false, last_wrong_time: '' };
           }
           statsMap[l.q_id].wrong_count += 1;
-          statsMap[l.q_id].last_wrong_time = l.time || '2026/12/11 21:00';
+          statsMap[l.q_id].last_wrong_time = l.time || getTodayDateStringLocal() + ' 21:00';
           if (!l.revenged) statsMap[l.q_id].has_unrevenged = true;
         });
         const qMap = new Map(demoDb.questions.map((q) => [q.q_id, q]));
@@ -1834,7 +1857,7 @@
 
       function handleOfflineApi(action, payload) {
         if (action === 'ping' || action === 'test') {
-          return { ok: true, version: '3.1-offline-demo', message: '離線試玩引擎正常' };
+          return { ok: true, version: '3.2-offline-demo', message: '離線試玩引擎正常' };
         }
         if (action === 'login') {
           const acc = String(payload.account || '').trim().toLowerCase();
@@ -1877,6 +1900,8 @@
             revengeIds: revIds,
             wrongCounts: buildOfflineWrongCounts(u.user_id),
             mistakeBook: buildOfflineMistakeBook(u.user_id),
+            answeredIds: buildOfflineAnsweredIds(u.user_id),
+            todayCorrectIds: buildOfflineTodayCorrectIds(u.user_id),
             boss,
             shop,
             weeklyRedemptions: {},
@@ -1902,15 +1927,31 @@
           const xpNeed = Number(s.升級所需經驗值 || 100);
           const dmgUnit = Number(s.答對扣魔王血量 || 10);
 
+          const todayStr = getTodayDateStringLocal();
+          const nowTime = todayStr + ' 21:00';
+          const todayCorrectSet = new Set(buildOfflineTodayCorrectIds(u.user_id));
+
           const results = payload.results || [];
           let correctCount = 0;
+          let rewardableCorrectCount = 0;
           results.forEach((r) => {
             if (r.is_correct) {
               correctCount++;
+              if (!todayCorrectSet.has(r.q_id)) {
+                rewardableCorrectCount++;
+                todayCorrectSet.add(r.q_id);
+              }
               demoDb.logs.forEach((l) => {
                 if (l.user_id === u.user_id && l.q_id === r.q_id && !l.correct) {
                   l.revenged = true;
                 }
+              });
+              demoDb.logs.push({
+                user_id: u.user_id,
+                q_id: r.q_id,
+                correct: true,
+                revenged: true,
+                time: nowTime
               });
             } else {
               demoDb.logs.push({
@@ -1918,15 +1959,15 @@
                 q_id: r.q_id,
                 correct: false,
                 revenged: false,
-                time: '2026/12/11 21:00'
+                time: nowTime
               });
             }
           });
 
           const isPerfect = results.length > 0 && correctCount === results.length;
-          const perfectBonus = isPerfect ? perfectBonusSetting : 0;
-          const earnedCoins = correctCount * coinUnit + perfectBonus;
-          const earnedXp = correctCount * xpUnit;
+          const perfectBonus = (isPerfect && rewardableCorrectCount > 0) ? perfectBonusSetting : 0;
+          const earnedCoins = rewardableCorrectCount * coinUnit + perfectBonus;
+          const earnedXp = rewardableCorrectCount * xpUnit;
           u.coins += earnedCoins;
           u.xp += earnedXp;
           let leveledUp = false;
@@ -1937,7 +1978,7 @@
           }
 
           const boss = demoDb.bosses.find((b) => b.family_id === u.family_id && b.status === '進行中');
-          const bossDamage = correctCount * dmgUnit;
+          const bossDamage = rewardableCorrectCount * dmgUnit;
           let bossDefeatedNow = false;
           if (boss && bossDamage > 0) {
             const prevHp = boss.current_hp;
@@ -1970,6 +2011,8 @@
             summary: {
               mode: payload.mode,
               correctCount,
+              rewardableCorrectCount,
+              repeatCorrectCount: correctCount - rewardableCorrectCount,
               totalCount: results.length,
               isPerfect,
               perfectBonus,
@@ -1984,7 +2027,9 @@
             boss: boss || null,
             revengeIds: revIds,
             wrongCounts: buildOfflineWrongCounts(u.user_id),
-            mistakeBook: buildOfflineMistakeBook(u.user_id)
+            mistakeBook: buildOfflineMistakeBook(u.user_id),
+            answeredIds: buildOfflineAnsweredIds(u.user_id),
+            todayCorrectIds: buildOfflineTodayCorrectIds(u.user_id)
           };
         }
         if (action === 'redeem_item') {
@@ -2000,7 +2045,7 @@
           demoDb.redemptions.unshift({
             id: Date.now(),
             row_index: Date.now(),
-            timestamp: '2026/12/11 21:00',
+            timestamp: getTodayDateStringLocal() + ' 21:00',
             family_id: famId,
             user_id: u.user_id,
             player_name: u.name,
@@ -2431,17 +2476,40 @@
           }
         } else {
           const scoped = state.questions.filter((q) => matchesSemester(q.semester, activeSem));
+          let candidates = [];
           if (preferredUnit) {
-            pool = shuffleArray(scoped.filter((q) => q.unit === preferredUnit));
-            if (pool.length === 0) {
+            candidates = scoped.filter((q) => q.unit === preferredUnit);
+            if (candidates.length === 0) {
               showToast(`「${preferredUnit}」目前題庫尚無對應題目`);
               return;
             }
           } else {
-            pool = shuffleArray(
-              subject ? scoped.filter((q) => q.subject === subject) : scoped.slice()
-            );
+            candidates = subject ? scoped.filter((q) => q.subject === subject) : scoped.slice();
           }
+
+          const answeredSet = new Set((state.answeredIds || []).map(String));
+          const todayCorrectSet = new Set((state.todayCorrectIds || []).map(String));
+
+          const unseen = [];
+          const seenNotToday = [];
+          const doneToday = [];
+
+          candidates.forEach((q) => {
+            const id = String(q.q_id);
+            if (!answeredSet.has(id)) {
+              unseen.push(q);
+            } else if (!todayCorrectSet.has(id)) {
+              seenNotToday.push(q);
+            } else {
+              doneToday.push(q);
+            }
+          });
+
+          pool = [
+            ...shuffleArray(unseen),
+            ...shuffleArray(seenNotToday),
+            ...shuffleArray(doneToday)
+          ];
         }
 
         const selected = pool.slice(0, countLimit);
@@ -2493,7 +2561,7 @@
       }
 
       function renderBattleQuestion() {
-       const b = state.battle;
+        const b = state.battle;
         if (!b) return;
         const q = b.questions[b.index];
         const isMulti = isMultiChoiceQuestion(q);
@@ -2575,7 +2643,6 @@
           letters.forEach((k) => {
             const val = q.options && String(q.options[k] || '').trim();
             if (!val) return;
-            // 若沒有獨立的選項E欄，但在選項D用 "|" 分隔多個選項，自動往後展開成 D、E、F...
             if (k === 'D' && val.includes('|') && !(q.options && q.options.E)) {
               val.split('|').map((s) => s.trim()).filter(Boolean).forEach((part) => rawList.push(part));
             } else {
@@ -2727,13 +2794,18 @@
             if (res.revengeIds) state.revengeIds = res.revengeIds;
             if (res.wrongCounts) state.wrongCounts = res.wrongCounts;
             if (res.mistakeBook) state.mistakeBook = res.mistakeBook;
+            if (res.answeredIds) state.answeredIds = res.answeredIds;
+            if (res.todayCorrectIds) state.todayCorrectIds = res.todayCorrectIds;
 
             const s = res.summary || {};
             const bonusPart = s.isPerfect && Number(s.perfectBonus || 0) > 0
               ? `（含🌟全對加碼 +${s.perfectBonus}！）`
               : '';
+            const repeatPart = Number(s.repeatCorrectCount || 0) > 0
+              ? `（其中 ${s.repeatCorrectCount} 題今日已領過獎勵）`
+              : '';
             showToast(
-              `結算完成！答對 ${s.correctCount || 0}/${s.totalCount || b.results.length} 題，獲得 🪙 ${s.earnedCoins || 0} 金幣${bonusPart}、${s.earnedXp || 0} XP${s.leveledUp ? ' 🎉 升級了！' : ''}`
+              `結算完成！答對 ${s.correctCount || 0}/${s.totalCount || b.results.length} 題${repeatPart}，獲得 🪙 ${s.earnedCoins || 0} 金幣${bonusPart}、${s.earnedXp || 0} XP${s.leveledUp ? ' 🎉 升級了！' : ''}`
             );
           } catch (err) {
             showToast('結算同步失敗：' + err.message);
@@ -2974,6 +3046,8 @@
             state.revengeIds = res.revengeIds || [];
             state.wrongCounts = res.wrongCounts || {};
             state.mistakeBook = res.mistakeBook || [];
+            state.answeredIds = res.answeredIds || [];
+            state.todayCorrectIds = res.todayCorrectIds || [];
             state.boss = res.boss || null;
             state.shop = res.shop || [];
             state.weeklyRedemptions = res.weeklyRedemptions || {};
@@ -3004,6 +3078,8 @@
         state.player = null;
         state.credentials = { account: '', password: '' };
         state.mistakeBook = [];
+        state.answeredIds = [];
+        state.todayCorrectIds = [];
         closeParentAdminModal();
         renderAll();
         showToast('已登出');
@@ -3025,6 +3101,8 @@
             state.revengeIds = res.revengeIds || [];
             state.wrongCounts = res.wrongCounts || {};
             state.mistakeBook = res.mistakeBook || [];
+            state.answeredIds = res.answeredIds || [];
+            state.todayCorrectIds = res.todayCorrectIds || [];
             state.boss = res.boss || null;
             state.shop = res.shop || [];
             if (res.settings) state.settings = Object.assign({}, state.settings, res.settings);
@@ -3068,6 +3146,7 @@
         state.battle = null;
         switchMainTab('map');
       });
+      $('btnSubmitMulti').addEventListener('click', submitMultiAnswer);
       $('btnSubmitFillBlank').addEventListener('click', submitFillBlankAnswer);
       $('fillBlankInput').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
