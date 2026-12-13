@@ -1690,7 +1690,7 @@
       function parseAllowedUnitsList(raw) {
         if (!raw) return [];
         return String(raw)
-          .split(/[,，、;；\/|\n]+/)
+          .split(/[,，;；\/|\n]+/)
           .map((x) => x.trim())
           .filter(Boolean);
       }
