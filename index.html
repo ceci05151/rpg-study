@@ -2058,7 +2058,7 @@
           });
 
           const isPerfect = results.length > 0 && correctCount === results.length;
-          const perfectBonus = (isPerfect && rewardableCorrectCount > 0) ? perfectBonusSetting : 0;
+          const perfectBonus = (!isRev && isPerfect && rewardableCorrectCount > 0) ? perfectBonusSetting : 0;
           const earnedCoins = rewardableCorrectCount * coinUnit + perfectBonus;
           const earnedXp = rewardableCorrectCount * xpUnit;
           u.coins += earnedCoins;
