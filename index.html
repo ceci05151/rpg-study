@@ -2642,7 +2642,7 @@
         };
 
         const perfectBonus = Number(state.settings.全對加碼金幣 || 0);
-        if (perfectBonus > 0) {
+        if (mode !== 'revenge' && perfectBonus > 0) {
           $('battlePerfectBadge').textContent = `🏆 全對額外 +${perfectBonus} 🪙`;
           $('battlePerfectBadge').classList.remove('hidden');
         } else {
