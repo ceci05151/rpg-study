@@ -1600,9 +1600,14 @@
       </div>
       <div id="dailyRewardChestBox" class="reward-chest-box hidden"></div>
       <div id="dailyRewardBreakdown" class="reward-breakdown"></div>
-      <button id="btnCloseDailyReward" class="btn btn-gold" style="width: 100%; padding: 12px; font-size: 15px;" type="button">
-        🎉 太棒了！收下獎勵
-      </button>
+     <div style="display: flex; flex-direction: column; gap: 8px;">
+        <button id="btnRetryDailyNow" class="btn btn-orange hidden" style="width: 100%; padding: 12px; font-size: 15px;" type="button">
+          🔥 立刻再次挑戰每日首勝
+        </button>
+        <button id="btnCloseDailyReward" class="btn btn-gold" style="width: 100%; padding: 12px; font-size: 15px;" type="button">
+          🎉 太棒了！收下獎勵
+        </button>
+      </div>
     </div>
   </div>
 
@@ -2492,10 +2497,17 @@
           let chestBonus = 0;
           let effectiveRewardCount = rewardableCorrectCount;
 
-          if (mode === 'daily') {
+         if (mode === 'daily') {
+            const allowedList = parseAllowedUnitsList(u.allowed_units);
+            const allowedSet = allowedList.length ? new Set(allowedList) : null;
+            const availableCount = demoDb.questions.filter(
+              (q) => q.grade === u.grade && (!allowedSet || allowedSet.has(q.unit))
+            ).length;
+            const requiredCount = Math.min(dailyTarget, Math.max(1, availableCount));
             const cappedCorrect = Math.min(correctCount, dailyTarget);
             effectiveRewardCount = cappedCorrect;
-            if (cappedCorrect >= 1) {
+
+            if (isPerfect && cappedCorrect >= requiredCount) {
               dailyClaimed = true;
               const prevDaily = String(u.last_daily_date || '');
               u.daily_streak = prevDaily === yesterdayStr ? Number(u.daily_streak || 0) + 1 : 1;
@@ -2503,7 +2515,7 @@
               u.last_daily_date = todayStr;
 
               dailyPackBonus = dailyPackSetting;
-              perfectBonus = isPerfect ? dailyPerfectSetting : 0;
+              perfectBonus = dailyPerfectSetting;
               if (u.daily_streak > 0 && u.daily_streak % chestCycle === 0) {
                 unlockedChest = true;
                 chestBonus = chestRewardSetting;
@@ -2514,6 +2526,7 @@
               bossDamage = cappedCorrect * dmgUnit;
             } else {
               dailyRetryNeeded = true;
+              effectiveRewardCount = 0;
             }
           } else {
             const coinUnit = mode === 'revenge' ? revCoin : normalCoin;
@@ -2774,8 +2787,8 @@
           btn.disabled = false;
           hint.textContent =
             info.rewardInfo.perfectBonus > 0
-              ? `答對至少 1 題即點亮火焰・全對再加 +${info.rewardInfo.perfectBonus} 🪙`
-              : '答對至少 1 題即可點亮今日火焰';
+              ? `需 ${info.targetCount} 題全對才點亮火焰（含全對加碼 +${info.rewardInfo.perfectBonus} 🪙），沒全對可繼續挑戰`
+              : `需 ${info.targetCount} 題全對才點亮火焰，沒全對可繼續挑戰`;
         }
 
         // 繪製連勝寶箱進度格（支援 1~14 格視覺顯示）
@@ -3531,18 +3544,25 @@
         const dailyInfo = getDailyDisplayInfo();
 
         if (s.dailyRetryNeeded) {
+          const total = s.totalCount || dailyInfo.targetCount;
+          const got = s.correctCount || 0;
           $('dailyRewardIcon').textContent = '💪';
-          $('dailyRewardTitle').textContent = '差一點就成功了！';
-          $('dailyRewardSubtitle').textContent = '這次 0 題答對，今日首勝機會已為你保留，再挑戰一次就能點亮火焰！';
+          $('dailyRewardTitle').textContent = '差一點就全對了！';
+          $('dailyRewardSubtitle').textContent = `每日首勝需要 ${total} 題全對才能點亮火焰，今日機會已為你保留！`;
           $('dailyRewardChestBox').classList.add('hidden');
           $('dailyRewardBreakdown').innerHTML = `
-            <div class="reward-line"><span>答對題數</span><strong>0 / ${s.totalCount || dailyInfo.targetCount} 題</strong></div>
-            <div class="reward-line"><span>首勝機會</span><strong style="color: var(--accent-cyan);">保留中（可立即重試）</strong></div>
+            <div class="reward-line"><span>本次答對題數</span><strong>${got} / ${total} 題（未全對）</strong></div>
+            <div class="reward-line"><span>首勝機會</span><strong style="color: var(--accent-cyan);">保留中・可立刻再挑戰</strong></div>
           `;
-          $('btnCloseDailyReward').textContent = '🔄 沒問題，等下再挑戰！';
+          $('btnRetryDailyNow').classList.remove('hidden');
+          $('btnCloseDailyReward').textContent = '先返回地圖';
+          $('btnCloseDailyReward').className = 'btn btn-ghost';
           $('dailyRewardModal').classList.remove('hidden');
           return;
         }
+
+        $('btnRetryDailyNow').classList.add('hidden');
+        $('btnCloseDailyReward').className = 'btn btn-gold';
 
         const unlockedChest = Boolean(s.unlockedChest);
         $('dailyRewardIcon').textContent = unlockedChest ? '🎁✨' : '🔥';
@@ -3955,6 +3975,10 @@
       $('btnStartDaily').addEventListener('click', startDailyPatrolBattle);
       $('btnCloseDailyReward').addEventListener('click', () => {
         $('dailyRewardModal').classList.add('hidden');
+      });
+      $('btnRetryDailyNow').addEventListener('click', () => {
+        $('dailyRewardModal').classList.add('hidden');
+        startDailyPatrolBattle();
       });
 
       $('mapSemesterFilter').addEventListener('change', (e) => {
