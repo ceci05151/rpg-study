@@ -1314,9 +1314,14 @@
       <section id="mistakesView" class="pixel-box panel-section hidden">
         <div class="section-title">
           <span>📓 <span id="mistakeOwnerName">我</span>的專屬錯題本</span>
-          <button id="btnPracticeMistakeBook" class="btn btn-sm btn-gold" type="button">
-            ⚔️ 錯題本特訓
-          </button>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <button id="btnCopyAiDiagnosis" class="btn btn-sm btn-cyan" type="button">
+              🤖 一鍵複製 AI 診斷資料
+            </button>
+            <button id="btnPracticeMistakeBook" class="btn btn-sm btn-gold" type="button">
+              ⚔️ 錯題本特訓
+            </button>
+          </div>
         </div>
         <div class="brand-sub" style="margin-bottom: 14px;">
           依目前登入帳號自動彙整曾經答錯的題目與累計錯誤次數，不同學生彼此獨立。
@@ -2945,20 +2950,108 @@
           .join('');
       }
 
+    function formatMistakeCorrectAnswer(m, qObj) {
+        if (m.answer_full) return m.answer_full;
+        const rawAns = String(m.answer || '').trim();
+        if (!qObj || !qObj.options) return rawAns;
+        const t = String(m.type || qObj.type || '選擇').trim();
+        if (t === '是非' || isFillBlankQuestion(qObj)) return rawAns;
+        const keys = rawAns.toUpperCase().replace(/[^A-H]/g, '').split('');
+        if (!keys.length) return rawAns;
+        return keys
+          .map((k) => {
+            const opt = String(qObj.options[k] || '').trim();
+            return opt ? `${k}. ${opt}` : k;
+          })
+          .join(' / ');
+      }
+
+      function buildAiDiagnosisText() {
+        const player = state.player || {};
+        const list = state.mistakeBook || [];
+        const qMap = new Map((state.questions || []).map((q) => [String(q.q_id), q]));
+
+        const header = [
+          '請扮演專業且有耐心的台灣國小老師，根據以下孩子的錯題紀錄進行觀念診斷：',
+          '1. 歸納孩子最常卡關的 2～3 個核心觀念盲點（若有學生誤選紀錄，請分析他的錯誤思考路徑）。',
+          '2. 用小學生聽得懂的白話方式，針對每個盲點給出記憶口訣或解題檢查步驟。',
+          '3. 針對最弱的觀念，出 3～5 題類題特訓（並附上可直接貼入 Google 試算表「題庫總表」的 TSV 格式）。',
+          '',
+          '=== 學生資訊 ===',
+          `姓名：${player.name || '學生'}（${player.grade || '-'} 年級）`,
+          `匯出日期：${getTodayDateStringLocal()}`,
+          `累計錯題數：共 ${list.length} 題（依錯誤次數由高到低排序）`,
+          '',
+          '=== 錯題明細 ==='
+        ];
+
+        const items = list.map((m, idx) => {
+          const qObj = qMap.get(String(m.q_id));
+          const ansText = formatMistakeCorrectAnswer(m, qObj);
+          const statusText = m.has_unrevenged ? '待復仇' : '已復仇';
+          const wrongHistory =
+            Array.isArray(m.wrong_answers) && m.wrong_answers.length
+              ? m.wrong_answers.join('；')
+              : (m.last_wrong_answer || '');
+
+          const lines = [
+            `【第 ${idx + 1} 題】${m.subject || '綜合'}｜${m.unit || '一般'}｜錯 ${Number(m.wrong_count || 1)} 次（${statusText}）`,
+            `題目：${stripVisualTag(m.question)}`
+          ];
+          if (wrongHistory) {
+            lines.push(`學生曾誤選：${wrongHistory}`);
+          }
+          lines.push(`正確答案：${ansText || '-'}`);
+          if (m.explanation) {
+            lines.push(`詳解：${m.explanation}`);
+          }
+          return lines.join('\n');
+        });
+
+        return header.concat(items.join('\n\n')).join('\n');
+      }
+
+      async function copyTextToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (!ok) throw new Error('瀏覽器不允許自動複製');
+      }
+
       function renderMistakeBook() {
         const wrap = $('mistakeBookContainer');
         const list = state.mistakeBook || [];
         $('mistakeBookBadge').textContent = list.length;
         $('btnPracticeMistakeBook').disabled = list.length === 0;
+        if ($('btnCopyAiDiagnosis')) {
+          $('btnCopyAiDiagnosis').disabled = list.length === 0;
+        }
 
         if (list.length === 0) {
           wrap.innerHTML = `<div class="brand-sub">目前還沒有錯題紀錄，繼續保持！</div>`;
           return;
         }
 
+        const qMap = new Map((state.questions || []).map((q) => [String(q.q_id), q]));
+
         wrap.innerHTML = list
-          .map(
-            (m) => `
+          .map((m) => {
+            const ansText = formatMistakeCorrectAnswer(m, qMap.get(String(m.q_id)));
+            const wrongAnsHtml = m.last_wrong_answer
+              ? `<div class="brand-sub" style="color: #ffa8a8; margin-bottom: 4px;">最近誤選：${escapeHtml(m.last_wrong_answer)}</div>`
+              : '';
+            return `
           <article class="pixel-card mistake-card">
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
               <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
@@ -2970,13 +3063,13 @@
               <span class="brand-sub">最近答錯：${escapeHtml(m.last_wrong_time || '-')}</span>
             </div>
             <div style="font-weight: 800; font-size: 15px; margin-bottom: 6px;">${escapeHtml(stripVisualTag(m.question))}</div>
-            <div class="brand-sub">正確答案：<strong>${escapeHtml(m.answer || '-')}</strong>${m.explanation ? ' ・ ' + escapeHtml(m.explanation) : ''}</div>
+            ${wrongAnsHtml}
+            <div class="brand-sub">正確答案：<strong>${escapeHtml(ansText || '-')}</strong>${m.explanation ? ' ・ ' + escapeHtml(m.explanation) : ''}</div>
           </article>
-        `
-          )
+        `;
+          })
           .join('');
       }
-
       function renderBoss() {
         const box = $('bossContainer');
         const b = state.boss;
@@ -4023,6 +4116,20 @@
       $('btnPracticeMistakeBook').addEventListener('click', () => {
         const ids = (state.mistakeBook || []).map((m) => m.q_id);
         startStageBattle({ mode: 'normal', forceQuestionIds: ids });
+      });
+      $('btnCopyAiDiagnosis').addEventListener('click', async () => {
+        const list = state.mistakeBook || [];
+        if (list.length === 0) {
+          showToast('目前沒有錯題紀錄可以複製！');
+          return;
+        }
+        try {
+          const text = buildAiDiagnosisText();
+          await copyTextToClipboard(text);
+          showToast(`已複製 ${list.length} 題 AI 診斷資料！直接貼給 AI 即可分析`);
+        } catch (err) {
+          showToast('複製失敗：' + err.message);
+        }
       });
 
       $('noteSubjectFilter').addEventListener('change', renderNotesFiltersAndCards);
