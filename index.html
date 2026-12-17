@@ -2902,9 +2902,7 @@
         if (descEl) {
           const normalCoin = Number(state.settings.答對金幣 || 10);
           const revCoin = Number(state.settings.復仇答對金幣 || normalCoin);
-          descEl.textContent = revCoin > normalCoin
-            ? `依累計錯題次數由高到低出題，答對獲得 ${revCoin} 金幣並清除待復仇！`
-            : `依累計錯題次數由高到低出題，答對獲得 ${revCoin} 金幣並清除待復仇（不另加倍）！`;
+          descEl.textContent = `依累計錯題次數由高到低出題，答對可獲得 ${revCoin} 金幣並清除待復仇！`;
         }
       }
 
