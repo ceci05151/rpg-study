@@ -2198,7 +2198,11 @@
         $('feedbackExplain').textContent = q.explanation || '記住這個重點，下次一定能答對！';
         $('feedbackBox').classList.remove('hidden');
 
-        b.results.push({ q_id: q.q_id, is_correct: isCorrect });
+        b.results.push({
+          q_id: q.q_id,
+          is_correct: isCorrect,
+          user_answer: userRaw
+        });
         $('btnNextQuestion').textContent =
           b.index + 1 >= b.questions.length ? '🏆 完成關卡結算' : '下一題 ▶';
         $('btnNextQuestion').classList.remove('hidden');
@@ -3478,6 +3482,12 @@
 
         const correctSet = new Set(correctKeys);
         const allBtns = Array.from($('optionsContainer').querySelectorAll('.option-btn'));
+        const chosenLabels = chosenKeys.map((k) => {
+          const btn = allBtns.find((el) => el.getAttribute('data-choice-key') === k);
+          const textSpan = btn ? btn.querySelector('span:last-child') : null;
+          return textSpan ? textSpan.textContent.trim() : k;
+        });
+
         allBtns.forEach((btn) => {
           btn.disabled = true;
           btn.classList.remove('selected');
@@ -3503,12 +3513,15 @@
         $('feedbackExplain').textContent = q.explanation || '複選題需要把所有正確選項都選齊才算全對喔！';
         $('feedbackBox').classList.remove('hidden');
 
-        b.results.push({ q_id: q.q_id, is_correct: isCorrect });
+        b.results.push({
+          q_id: q.q_id,
+          is_correct: isCorrect,
+          user_answer: chosenLabels.join(' / ')
+        });
         $('btnNextQuestion').textContent =
           b.index + 1 >= b.questions.length ? '🏆 完成關卡結算' : '下一題 ▶';
         $('btnNextQuestion').classList.remove('hidden');
       }
-
       function handleSingleAnswerOption(clickedBtn, chosenKey, q) {
         const b = state.battle;
         if (!b || b.answered) return;
@@ -3542,12 +3555,16 @@
         $('feedbackExplain').textContent = q.explanation || '記住這個觀念，下次一定能攻克！';
         $('feedbackBox').classList.remove('hidden');
 
-        b.results.push({ q_id: q.q_id, is_correct: isCorrect });
+        const userAnsText = q.type === '是非' ? chosenKey : clickedBtn.textContent.trim();
+        b.results.push({
+          q_id: q.q_id,
+          is_correct: isCorrect,
+          user_answer: userAnsText
+        });
         $('btnNextQuestion').textContent =
           b.index + 1 >= b.questions.length ? '🏆 完成關卡結算' : '下一題 ▶';
         $('btnNextQuestion').classList.remove('hidden');
       }
-
       function openDailyRewardModal(summary) {
         const s = summary || {};
         const dailyInfo = getDailyDisplayInfo();
