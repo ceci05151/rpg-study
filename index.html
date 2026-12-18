@@ -1146,7 +1146,7 @@
         </svg>
         <div>
           <h1 class="brand-title">像素冒險複習學院</h1>
-          <div id="modeBadge" class="brand-sub">雲端連線模式・v3.3</div>
+          <div id="modeBadge" class="brand-sub">雲端連線模式・v3.4</div>
         </div>
       </div>
 
@@ -1686,6 +1686,41 @@
         return getDateOffsetStringLocal(-1);
       }
 
+      function getLocalDayNumber() {
+        const d = new Date();
+        const utcMs = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+        return Math.floor(utcMs / 86400000);
+      }
+
+      function getOfflineDailySubjectSchedule(questions, minCount) {
+        const preferredOrder = ['數學', '自然', '社會', '國語', '英文'];
+        const required = Math.max(1, Number(minCount || 3));
+        const counts = {};
+        (questions || []).forEach((q) => {
+          const subj = String((q && q.subject) || '').trim();
+          if (subj) counts[subj] = (counts[subj] || 0) + 1;
+        });
+        const subjects = Object.keys(counts)
+          .filter((subj) => counts[subj] >= required)
+          .sort((a, b) => {
+            const ia = preferredOrder.indexOf(a);
+            const ib = preferredOrder.indexOf(b);
+            if (ia !== -1 && ib !== -1) return ia - ib;
+            if (ia !== -1) return -1;
+            if (ib !== -1) return 1;
+            return a.localeCompare(b);
+          });
+        if (subjects.length === 0) {
+          return { subjects: [], todaySubject: '', nextSubject: '' };
+        }
+        const dayNum = getLocalDayNumber();
+        return {
+          subjects,
+          todaySubject: subjects[dayNum % subjects.length],
+          nextSubject: subjects[(dayNum + 1) % subjects.length]
+        };
+      }
+
       const demoDb = {
         users: [
           {
@@ -2221,8 +2256,8 @@
 
       function updateModeBadge() {
         $('modeBadge').textContent = state.offlineMode
-          ? '離線試玩模式・v3.3'
-          : '雲端連線模式・v3.3';
+          ? '離線試玩模式・v3.4'
+          : '雲端連線模式・v3.4';
       }
 
       function formatOfflinePlayer(u, settings) {
@@ -2262,10 +2297,15 @@
         const qs = demoDb.questions.filter(
           (q) => q.grade === u.grade && (!allowedSet || allowedSet.has(q.unit))
         );
+        const schedule = getOfflineDailySubjectSchedule(qs, targetCount);
+        const subjectPool = schedule.todaySubject
+          ? qs.filter((q) => String(q.subject || '').trim() === schedule.todaySubject)
+          : qs;
+        const effectivePool = subjectPool.length > 0 ? subjectPool : qs;
 
         const selected = safePlayer.daily_completed_today
           ? []
-          : shuffleArray(qs).slice(0, targetCount);
+          : shuffleArray(effectivePool).slice(0, targetCount);
 
         return {
           isCompletedToday: safePlayer.daily_completed_today,
@@ -2275,6 +2315,8 @@
           chestCycle,
           nextChestIn: safePlayer.next_chest_in,
           targetCount,
+          todaySubject: schedule.todaySubject,
+          nextSubject: schedule.nextSubject,
           rewardInfo: {
             multiplier,
             coinPerCorrect: normalCoin * multiplier,
@@ -2316,10 +2358,22 @@
         demoDb.logs.forEach((l) => {
           if (l.user_id !== userId || l.correct) return;
           if (!statsMap[l.q_id]) {
-            statsMap[l.q_id] = { wrong_count: 0, has_unrevenged: false, last_wrong_time: '' };
+            statsMap[l.q_id] = {
+              wrong_count: 0,
+              has_unrevenged: false,
+              last_wrong_time: '',
+              last_wrong_answer: '',
+              wrong_answers: []
+            };
           }
           statsMap[l.q_id].wrong_count += 1;
           statsMap[l.q_id].last_wrong_time = l.time || getTodayDateStringLocal() + ' 21:00';
+          if (l.user_answer) {
+            statsMap[l.q_id].last_wrong_answer = l.user_answer;
+            if (!statsMap[l.q_id].wrong_answers.includes(l.user_answer)) {
+              statsMap[l.q_id].wrong_answers.push(l.user_answer);
+            }
+          }
           if (!l.revenged) statsMap[l.q_id].has_unrevenged = true;
         });
         const qMap = new Map(demoDb.questions.map((q) => [q.q_id, q]));
@@ -2369,7 +2423,7 @@
 
       function handleOfflineApi(action, payload) {
         if (action === 'ping' || action === 'test') {
-          return { ok: true, version: '3.3-offline-demo', message: '離線試玩引擎正常（含每日連勝）' };
+          return { ok: true, version: '3.4-offline-demo', message: '離線試玩引擎正常（含每日科目輪流）' };
         }
         if (action === 'login') {
           const acc = String(payload.account || '').trim().toLowerCase();
@@ -2481,6 +2535,7 @@
                 q_id: r.q_id,
                 correct: true,
                 revenged: true,
+                user_answer: r.user_answer || '',
                 time: nowTime
               });
             } else {
@@ -2489,6 +2544,7 @@
                 q_id: r.q_id,
                 correct: false,
                 revenged: false,
+                user_answer: r.user_answer || '',
                 time: nowTime
               });
             }
@@ -2509,9 +2565,14 @@
           if (mode === 'daily') {
             const allowedList = parseAllowedUnitsList(u.allowed_units);
             const allowedSet = allowedList.length ? new Set(allowedList) : null;
-            const availableCount = demoDb.questions.filter(
+            const gradeQs = demoDb.questions.filter(
               (q) => q.grade === u.grade && (!allowedSet || allowedSet.has(q.unit))
-            ).length;
+            );
+            const schedule = getOfflineDailySubjectSchedule(gradeQs, dailyTarget);
+            const subjectPool = schedule.todaySubject
+              ? gradeQs.filter((q) => String(q.subject || '').trim() === schedule.todaySubject)
+              : gradeQs;
+            const availableCount = subjectPool.length > 0 ? subjectPool.length : gradeQs.length;
             const requiredCount = Math.min(dailyTarget, Math.max(1, availableCount));
             const cappedCorrect = Math.min(correctCount, dailyTarget);
             effectiveRewardCount = cappedCorrect;
@@ -2757,6 +2818,8 @@
           chestCount,
           isCompletedToday,
           nextChestIn,
+          todaySubject: dm.todaySubject || '',
+          nextSubject: dm.nextSubject || '',
           rewardInfo,
           questions: Array.isArray(dm.questions) ? dm.questions : []
         };
@@ -2776,23 +2839,28 @@
         banner.classList.toggle('completed', info.isCompletedToday);
         pill.classList.toggle('done', info.isCompletedToday);
 
+        const subjTag = info.todaySubject ? `【${escapeHtml(info.todaySubject)}】` : '';
         if (info.isCompletedToday) {
-          pill.textContent = '✅ 今日首勝已領取';
+          pill.textContent = info.todaySubject ? `✅ 今日${info.todaySubject}首勝已領` : '✅ 今日首勝已領取';
           $('dailyMissionDesc').innerHTML =
             `太棒了！今日火焰已點亮，再連勝 <strong>${info.nextChestIn}</strong> 天就能開啟黃金寶箱（+<strong>${info.rewardInfo.chestBonus}</strong> 🪙）🎁`;
           btn.textContent = '✅ 今日已完成・明天再戰 🔥';
           btn.disabled = true;
-          hint.textContent = '明天記得回來延續連勝火焰喔！';
+          hint.textContent = info.nextSubject
+            ? `明天輪到「${info.nextSubject}」，記得回來延續火焰喔！`
+            : '明天記得回來延續連勝火焰喔！';
         } else {
-          pill.textContent = '⏳ 今日首勝未領';
+          pill.textContent = info.todaySubject ? `📘 今日輪值：${info.todaySubject}` : '⏳ 今日首勝未領';
           const chestHint =
             info.nextChestIn === 1
               ? `<strong>今天完成就開啟黃金寶箱（+${info.rewardInfo.chestBonus} 🪙）🎁！</strong>`
               : `再連勝 <strong>${info.nextChestIn}</strong> 天開啟黃金寶箱（+${info.rewardInfo.chestBonus} 🪙）🎁`;
           const packPart = info.rewardInfo.packBonus > 0 ? `＋<strong>${info.rewardInfo.packBonus}</strong> 首勝禮包` : '';
           $('dailyMissionDesc').innerHTML =
-            `完成今日 <strong>${info.targetCount} 題巡邏</strong>享 <strong>${info.rewardInfo.multiplier} 倍金幣</strong>${packPart}！${chestHint}`;
-          btn.textContent = `⚡ 開始每日 ${info.targetCount} 題首勝`;
+            `完成今日 <strong>${subjTag}${info.targetCount} 題巡邏</strong>享 <strong>${info.rewardInfo.multiplier} 倍金幣</strong>${packPart}！${chestHint}`;
+          btn.textContent = info.todaySubject
+            ? `⚡ 開始今日「${info.todaySubject}」${info.targetCount} 題`
+            : `⚡ 開始每日 ${info.targetCount} 題首勝`;
           btn.disabled = false;
           hint.textContent =
             info.rewardInfo.perfectBonus > 0
@@ -2950,7 +3018,7 @@
           .join('');
       }
 
-    function formatMistakeCorrectAnswer(m, qObj) {
+      function formatMistakeCorrectAnswer(m, qObj) {
         if (m.answer_full) return m.answer_full;
         const rawAns = String(m.answer || '').trim();
         if (!qObj || !qObj.options) return rawAns;
@@ -3070,6 +3138,7 @@
           })
           .join('');
       }
+
       function renderBoss() {
         const box = $('bossContainer');
         const b = state.boss;
@@ -3278,8 +3347,14 @@
         }
 
         if (!dailyQuestions || dailyQuestions.length === 0) {
-          // 若後端尚未更新或暫無回傳題目，退回由本機題庫抽題
-          dailyQuestions = shuffleArray(state.questions || []).slice(0, info.targetCount);
+          // 若後端尚未更新或暫無回傳題目，退回由本機題庫抽題（優先符合今日輪值科目）
+          const latestInfo = getDailyDisplayInfo();
+          const allQs = state.questions || [];
+          const subjQs = latestInfo.todaySubject
+            ? allQs.filter((q) => String(q.subject || '').trim() === latestInfo.todaySubject)
+            : allQs;
+          const fallbackPool = subjQs.length > 0 ? subjQs : allQs;
+          dailyQuestions = shuffleArray(fallbackPool).slice(0, latestInfo.targetCount);
         }
 
         if (dailyQuestions.length === 0) {
@@ -3372,7 +3447,7 @@
           mode,
           title:
             mode === 'daily'
-              ? `⚡ 每日 ${selected.length} 題巡邏首勝`
+              ? `⚡ 每日${dailyInfo.todaySubject ? '【' + dailyInfo.todaySubject + '】' : ''}${selected.length} 題巡邏首勝`
               : Array.isArray(forceQuestionIds)
                 ? '📓 個人錯題本特訓'
                 : mode === 'revenge'
@@ -3444,7 +3519,7 @@
         modeTagEl.className = b.mode === 'daily' ? 'tag tag-daily' : 'tag tag-unit';
         modeTagEl.textContent =
           b.mode === 'daily'
-            ? `🔥 每日首勝（${dailyInfo.rewardInfo.multiplier}倍金幣）`
+            ? `🔥 每日${dailyInfo.todaySubject || ''}首勝（${dailyInfo.rewardInfo.multiplier}倍金幣）`
             : b.mode === 'revenge'
               ? (revCoin > normalCoin ? `🔥 錯題復仇（+${revCoin}🪙）` : '🔥 錯題復仇關')
               : '一般闖關';
@@ -3615,6 +3690,7 @@
           b.index + 1 >= b.questions.length ? '🏆 完成關卡結算' : '下一題 ▶';
         $('btnNextQuestion').classList.remove('hidden');
       }
+
       function handleSingleAnswerOption(clickedBtn, chosenKey, q) {
         const b = state.battle;
         if (!b || b.answered) return;
@@ -3658,6 +3734,7 @@
           b.index + 1 >= b.questions.length ? '🏆 完成關卡結算' : '下一題 ▶';
         $('btnNextQuestion').classList.remove('hidden');
       }
+
       function openDailyRewardModal(summary) {
         const s = summary || {};
         const dailyInfo = getDailyDisplayInfo();
