@@ -325,27 +325,6 @@
       border-color: var(--accent-gold);
     }
 
-    .demo-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .demo-chip {
-      padding: 6px 10px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px dashed rgba(255, 212, 59, 0.5);
-      color: var(--accent-gold);
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .demo-chip:hover {
-      background: rgba(255, 212, 59, 0.14);
-    }
-
     .map-grid {
       display: grid;
       grid-template-columns: 1.35fr 1fr;
@@ -1146,7 +1125,7 @@
         </svg>
         <div>
           <h1 class="brand-title">像素冒險複習學院</h1>
-          <div id="modeBadge" class="brand-sub">雲端連線模式・v3.4</div>
+          <div id="modeBadge" class="brand-sub">雲端連線模式・v3.5</div>
         </div>
       </div>
 
@@ -1171,13 +1150,13 @@
       <div class="login-header">
         <div style="font-size: 36px;">⚔️🛡️📜</div>
         <h2>冒險者登入</h2>
-        <div class="brand-sub">輸入帳號密碼開始闖關複習，或切換離線試玩體驗</div>
+        <div class="brand-sub">輸入帳號密碼開始闖關複習</div>
       </div>
 
       <form id="loginForm">
         <div class="form-group">
           <label for="loginAccount">登入帳號</label>
-          <input id="loginAccount" class="input" type="text" placeholder="例如：bro1" autocomplete="username" required />
+          <input id="loginAccount" class="input" type="text" placeholder="請輸入登入帳號" autocomplete="username" required />
         </div>
         <div class="form-group">
           <label for="loginPassword">登入密碼</label>
@@ -1187,15 +1166,6 @@
           🚀 進入冒險世界
         </button>
       </form>
-
-      <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12);">
-        <div class="brand-sub">快速填入測試帳號（點擊自動填入）：</div>
-        <div class="demo-chips">
-          <button type="button" class="demo-chip" data-acc="bro1" data-pwd="1111">bro1 / 1111（F01・6年級）</button>
-          <button type="button" class="demo-chip" data-acc="bro2" data-pwd="1111">bro2 / 1111（F01・4年級）</button>
-          <button type="button" class="demo-chip" data-acc="friend1" data-pwd="2222">friend1 / 2222（F02・6年級）</button>
-        </div>
-      </div>
     </section>
 
     <!-- 登入後主畫面 -->
@@ -1379,21 +1349,13 @@
   <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
     <div class="modal-panel pixel-box">
       <div class="modal-head">
-        <h3 id="settingsModalTitle">⚙️ 連線與模式設定</h3>
+        <h3 id="settingsModalTitle">⚙️ 雲端連線設定</h3>
         <button class="btn btn-sm btn-ghost" data-close-modal="settingsModal" type="button">✕</button>
       </div>
 
       <div class="form-group">
         <label for="cfgApiUrl">Google Apps Script Web App 網址（/exec）</label>
         <input id="cfgApiUrl" class="input" type="text" placeholder="https://script.google.com/macros/s/.../exec" />
-      </div>
-
-      <div class="form-group">
-        <label for="cfgOfflineMode">運作模式</label>
-        <select id="cfgOfflineMode" class="select">
-          <option value="false">☁️ 雲端連線模式（連接 Google 試算表）</option>
-          <option value="true">🎮 離線試玩模式（本機模擬資料，免連網）</option>
-        </select>
       </div>
 
       <div id="pingResultBox" class="unit-banner hidden" style="margin-bottom: 14px;"></div>
@@ -1429,7 +1391,7 @@
 
       <div id="parentAuthBox">
         <p class="brand-sub" style="margin-top: 0;">
-          請輸入貴府的「家長核銷密碼」（預設多為 <code>1234</code>；離線試玩 F01 為 <code>1234</code>、F02 為 <code>5678</code>）。
+          請輸入貴府的「家長核銷密碼」（預設多為 <code>1234</code>）。
         </p>
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
           <input id="parentPinInput" class="input" type="password" placeholder="輸入 4～12 碼家長核銷密碼" style="max-width: 240px;" />
@@ -1625,13 +1587,14 @@
       const DEFAULT_API_URL =
         'https://script.google.com/macros/s/AKfycbzZQUom2nB7xzEgs24qvzbPqW-omL1rBdaha4xoeA3mNoG3JMoIcuwJSKf3m23S39Ff/exec';
       const STORAGE_KEYS = {
-        API_URL: 'pixel_academy_api_url_v1',
-        OFFLINE_MODE: 'pixel_academy_offline_mode_v1'
+        API_URL: 'pixel_academy_api_url_v1'
       };
+
+      // 自動清除舊版可能殘留的離線模式設定
+      localStorage.removeItem('pixel_academy_offline_mode_v1');
 
       const state = {
         apiUrl: localStorage.getItem(STORAGE_KEYS.API_URL) || DEFAULT_API_URL,
-        offlineMode: localStorage.getItem(STORAGE_KEYS.OFFLINE_MODE) === 'true',
         credentials: { account: '', password: '' },
         player: null,
         players: [],
@@ -1670,265 +1633,13 @@
         pendingRequests: 0
       };
 
-      function getDateOffsetStringLocal(daysOffset) {
-        const d = new Date(Date.now() + daysOffset * 24 * 60 * 60 * 1000);
+      function getTodayDateStringLocal() {
+        const d = new Date();
         const yyyy = d.getFullYear();
         const mm = String(d.getMonth() + 1).padStart(2, '0');
         const dd = String(d.getDate()).padStart(2, '0');
         return `${yyyy}/${mm}/${dd}`;
       }
-
-      function getTodayDateStringLocal() {
-        return getDateOffsetStringLocal(0);
-      }
-
-      function getYesterdayDateStringLocal() {
-        return getDateOffsetStringLocal(-1);
-      }
-
-      function getLocalDayNumber() {
-        const d = new Date();
-        const utcMs = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-        return Math.floor(utcMs / 86400000);
-      }
-
-      function getOfflineDailySubjectSchedule(questions, minCount) {
-        const preferredOrder = ['數學', '自然', '社會', '國語', '英文'];
-        const required = Math.max(1, Number(minCount || 3));
-        const counts = {};
-        (questions || []).forEach((q) => {
-          const subj = String((q && q.subject) || '').trim();
-          if (subj) counts[subj] = (counts[subj] || 0) + 1;
-        });
-        const subjects = Object.keys(counts)
-          .filter((subj) => counts[subj] >= required)
-          .sort((a, b) => {
-            const ia = preferredOrder.indexOf(a);
-            const ib = preferredOrder.indexOf(b);
-            if (ia !== -1 && ib !== -1) return ia - ib;
-            if (ia !== -1) return -1;
-            if (ib !== -1) return 1;
-            return a.localeCompare(b);
-          });
-        if (subjects.length === 0) {
-          return { subjects: [], todaySubject: '', nextSubject: '' };
-        }
-        const dayNum = getLocalDayNumber();
-        return {
-          subjects,
-          todaySubject: subjects[dayNum % subjects.length],
-          nextSubject: subjects[(dayNum + 1) % subjects.length]
-        };
-      }
-
-      const demoDb = {
-        users: [
-          {
-            user_id: 'U01',
-            family_id: 'F01',
-            account: 'bro1',
-            password_raw: '1111',
-            name: '哥哥阿哲',
-            grade: 6,
-            level: 3,
-            xp: 45,
-            coins: 120,
-            streak_days: 6,
-            last_play_date: getYesterdayDateStringLocal(),
-            allowed_units: '',
-            daily_streak: 6,
-            last_daily_date: getYesterdayDateStringLocal(),
-            max_daily_streak: 6,
-            chest_count: 0
-          },
-          {
-            user_id: 'U02',
-            family_id: 'F01',
-            account: 'bro2',
-            password_raw: '1111',
-            name: '弟弟阿睿',
-            grade: 4,
-            level: 2,
-            xp: 20,
-            coins: 80,
-            streak_days: 2,
-            last_play_date: getYesterdayDateStringLocal(),
-            allowed_units: '',
-            daily_streak: 2,
-            last_daily_date: getYesterdayDateStringLocal(),
-            max_daily_streak: 3,
-            chest_count: 0
-          },
-          {
-            user_id: 'U03',
-            family_id: 'F02',
-            account: 'friend1',
-            password_raw: '2222',
-            name: '小宇',
-            grade: 6,
-            level: 2,
-            xp: 10,
-            coins: 90,
-            streak_days: 1,
-            last_play_date: '',
-            allowed_units: '',
-            daily_streak: 0,
-            last_daily_date: '',
-            max_daily_streak: 0,
-            chest_count: 0
-          }
-        ],
-        pins: {
-          F01: '1234',
-          F02: '5678'
-        },
-        questions: [
-          {
-            q_id: 'M602',
-            grade: 6,
-            semester: '上',
-            subject: '數學',
-            unit: '6. 扇形的周長和面積',
-            type: '選擇',
-            question: '一個半徑 30 公分的半圓形，它的周長大約是多少公分？（圓周率以 3.14 計算）[圖:半圓,r=30cm]',
-            options: { A: '77.1 公分', B: '94.2 公分', C: '124.2 公分', D: '154.2 公分' },
-            answer: 'D',
-            explanation: '弧長＝30×2×3.14×(1/2)＝94.2 公分，再加上直徑 60 公分，周長＝94.2＋60＝154.2 公分。'
-          },
-          {
-            q_id: 'M603',
-            grade: 6,
-            semester: '上',
-            subject: '數學',
-            unit: '6. 扇形的周長和面積',
-            type: '選擇',
-            question: '一個半徑 18 公分、挖去 30° 圓心角的扇形，它的周長大約是多少公分？（圓周率以 3.14 計算）[圖:扇形,angle=330,cut=30,r=18cm]',
-            options: { A: '103.62 公分', B: '139.12 公分', C: '139.62 公分', D: '175.62 公分' },
-            answer: 'C',
-            explanation: '弧長＝18×2×3.14×(330/360)＝103.62 公分，再加上兩條半徑 36 公分，周長＝103.62＋36＝139.62 公分。'
-          },
-          {
-            q_id: 'S601',
-            grade: 6,
-            semester: '上',
-            subject: '社會',
-            unit: '原住民族祭典',
-            type: '選擇',
-            question: '仕隆是原住民族，他和家人回家鄉參加重要的祭典「戰季」，下列何者不是這個祭典的意義？',
-            options: {
-              A: '祈求神靈庇佑部落安全',
-              B: '凝聚族人團結與傳承文化',
-              C: '祈求今年稻作與小米大豐收',
-              D: '感恩與緬懷祖先英勇事蹟'
-            },
-            answer: 'C',
-            explanation: '戰祭著重祈求神靈庇佑、凝聚團結與文化傳承；祈求農作物豐收多屬於收穫祭或豐年祭。'
-          },
-          {
-            q_id: 'S401',
-            grade: 4,
-            semester: '上',
-            subject: '社會',
-            unit: '家鄉的作息、節慶與節日',
-            type: '是非',
-            question: '布農族祖先會把行事曆刻畫在木板上，稱為木刻畫曆。',
-            options: { A: '對', B: '錯', C: '', D: '' },
-            answer: '對',
-            explanation: '布農族利用木刻畫曆記錄生活與祭儀時序。'
-          },
-          {
-            q_id: 'M401',
-            grade: 4,
-            semester: '上',
-            subject: '數學',
-            unit: '8. 整數四則',
-            type: '選擇',
-            question: '下列哪一個算式的答案和「120 ÷ 5 ÷ 12」一樣？',
-            options: { A: '120 ÷ (5 × 12)', B: '120 ÷ (5 ÷ 12)', C: '120 × 5 ÷ 12', D: '120 ÷ 12 × 5' },
-            answer: 'A',
-            explanation: '連除兩數等於除以這兩數的積：120÷5÷12＝2，120÷(5×12)＝2。'
-          },
-          {
-            q_id: 'N401',
-            grade: 4,
-            semester: '上',
-            subject: '自然',
-            unit: '4-2 光的直進與反射',
-            type: '是非',
-            question: '月球本身不會發光，我們看到的月光是月球反射太陽光而來的。',
-            options: { A: '對', B: '錯', C: '', D: '' },
-            answer: '對',
-            explanation: '月球本身不是光源，月光是反射太陽光。'
-          },
-          {
-            q_id: 'M604',
-            grade: 6,
-            semester: '上',
-            subject: '數學',
-            unit: '6. 扇形的周長和面積',
-            type: '填空',
-            question: '半徑 10 公分的圓形，它的直徑是多少公分？',
-            options: { A: '', B: '', C: '', D: '' },
-            answer: '20|20公分',
-            explanation: '直徑＝半徑×2＝10×2＝20 公分。'
-          }
-        ],
-        notes: [
-          {
-            note_id: 'N001',
-            grade: 6,
-            semester: '上',
-            subject: '數學',
-            unit: '6. 扇形的周長和面積',
-            title: '扇形周長公式提醒',
-            content: '扇形周長 ＝ 弧長 ＋ 半徑 × 2（半圓則為弧長 ＋ 直徑），算完弧長記得一定要加上兩條直邊！'
-          },
-          {
-            note_id: 'N002',
-            grade: 4,
-            semester: '上',
-            subject: '社會',
-            unit: '家鄉的作息、節慶與節日',
-            title: '第1課：生活的作息',
-            content: '傳統作息日出而作、日入而息並隨季節農耕、捕撈、狩獵；原住民族靠口耳相傳或畫圖（如布農族木刻畫曆），漢人依自然發明農民曆。'
-          }
-        ],
-        logs: [
-          { user_id: 'U01', q_id: 'M602', correct: false, revenged: false, time: getYesterdayDateStringLocal() + ' 20:10' }
-        ],
-        bosses: [
-          {
-            family_id: 'F01',
-            boss_id: 'F01-B01',
-            name: '粗心大意史萊姆王',
-            max_hp: 200,
-            current_hp: 140,
-            reward_text: '週末全家吃冰＋額外 50 獎勵金幣',
-            status: '進行中'
-          }
-        ],
-        shop: [
-          { family_id: 'F01', item_id: 'F01-S01', name: '看卡通 20 分鐘', cost: 60, weekly_limit: 3, active: true }
-        ],
-        redemptions: [],
-        settingsByFamily: {
-          F01: {
-            單關題數: 6,
-            答對金幣: 10,
-            復仇答對金幣: 10,
-            全對加碼金幣: 20,
-            答對經驗值: 15,
-            升級所需經驗值: 100,
-            答對扣魔王血量: 10,
-            每日巡邏題數: 3,
-            每日首勝倍數: 3,
-            每日首勝禮包金幣: 50,
-            每日全對加碼金幣: 20,
-            連勝寶箱天數: 7,
-            連勝寶箱金幣: 200
-          }
-        }
-      };
 
       const $ = (id) => document.getElementById(id);
 
@@ -2255,142 +1966,10 @@
       }
 
       function updateModeBadge() {
-        $('modeBadge').textContent = state.offlineMode
-          ? '離線試玩模式・v3.4'
-          : '雲端連線模式・v3.4';
-      }
-
-      function formatOfflinePlayer(u, settings) {
-        const todayStr = getTodayDateStringLocal();
-        const yesterdayStr = getYesterdayDateStringLocal();
-        const chestCycle = Math.max(1, Number((settings && settings.連勝寶箱天數) || 7));
-        const lastDaily = String(u.last_daily_date || '');
-        const dailyCompletedToday = lastDaily === todayStr;
-        const effectiveDailyStreak =
-          dailyCompletedToday || lastDaily === yesterdayStr ? Number(u.daily_streak || 0) : 0;
-
-        const safe = Object.assign({}, u, {
-          daily_streak: effectiveDailyStreak,
-          raw_daily_streak: Number(u.daily_streak || 0),
-          last_daily_date: lastDaily,
-          max_daily_streak: Number(u.max_daily_streak || 0),
-          chest_count: Number(u.chest_count || 0),
-          daily_completed_today: dailyCompletedToday,
-          next_chest_in: chestCycle - (effectiveDailyStreak % chestCycle)
-        });
-        delete safe.password_raw;
-        return safe;
-      }
-
-      function buildOfflineDailyMission(u, settings) {
-        const safePlayer = formatOfflinePlayer(u, settings);
-        const targetCount = Math.max(1, Number(settings.每日巡邏題數 || 3));
-        const multiplier = Math.max(1, Number(settings.每日首勝倍數 || 3));
-        const normalCoin = Math.max(1, Number(settings.答對金幣 || 10));
-        const packBonus = Math.max(0, Number(settings.每日首勝禮包金幣 !== undefined ? settings.每日首勝禮包金幣 : 50));
-        const perfectBonus = Math.max(0, Number(settings.每日全對加碼金幣 !== undefined ? settings.每日全對加碼金幣 : 20));
-        const chestCycle = Math.max(1, Number(settings.連勝寶箱天數 || 7));
-        const chestBonus = Math.max(0, Number(settings.連勝寶箱金幣 !== undefined ? settings.連勝寶箱金幣 : 200));
-
-        const allowedList = parseAllowedUnitsList(u.allowed_units);
-        const allowedSet = allowedList.length ? new Set(allowedList) : null;
-        const qs = demoDb.questions.filter(
-          (q) => q.grade === u.grade && (!allowedSet || allowedSet.has(q.unit))
-        );
-        const schedule = getOfflineDailySubjectSchedule(qs, targetCount);
-        const subjectPool = schedule.todaySubject
-          ? qs.filter((q) => String(q.subject || '').trim() === schedule.todaySubject)
-          : qs;
-        const effectivePool = subjectPool.length > 0 ? subjectPool : qs;
-
-        const selected = safePlayer.daily_completed_today
-          ? []
-          : shuffleArray(effectivePool).slice(0, targetCount);
-
-        return {
-          isCompletedToday: safePlayer.daily_completed_today,
-          streak: safePlayer.daily_streak,
-          maxStreak: safePlayer.max_daily_streak,
-          chestCount: safePlayer.chest_count,
-          chestCycle,
-          nextChestIn: safePlayer.next_chest_in,
-          targetCount,
-          todaySubject: schedule.todaySubject,
-          nextSubject: schedule.nextSubject,
-          rewardInfo: {
-            multiplier,
-            coinPerCorrect: normalCoin * multiplier,
-            packBonus,
-            perfectBonus,
-            chestBonus
-          },
-          questions: selected
-        };
-      }
-
-      function buildOfflineWrongCounts(userId) {
-        const counts = {};
-        demoDb.logs.forEach((l) => {
-          if (l.user_id === userId && !l.correct) {
-            counts[l.q_id] = (counts[l.q_id] || 0) + 1;
-          }
-        });
-        return counts;
-      }
-
-      function buildOfflineAnsweredIds(userId) {
-        return Array.from(new Set(demoDb.logs.filter((l) => l.user_id === userId).map((l) => l.q_id)));
-      }
-
-      function buildOfflineTodayCorrectIds(userId) {
-        const today = getTodayDateStringLocal();
-        return Array.from(
-          new Set(
-            demoDb.logs
-              .filter((l) => l.user_id === userId && l.correct && String(l.time || '').startsWith(today))
-              .map((l) => l.q_id)
-          )
-        );
-      }
-
-      function buildOfflineMistakeBook(userId) {
-        const statsMap = {};
-        demoDb.logs.forEach((l) => {
-          if (l.user_id !== userId || l.correct) return;
-          if (!statsMap[l.q_id]) {
-            statsMap[l.q_id] = {
-              wrong_count: 0,
-              has_unrevenged: false,
-              last_wrong_time: '',
-              last_wrong_answer: '',
-              wrong_answers: []
-            };
-          }
-          statsMap[l.q_id].wrong_count += 1;
-          statsMap[l.q_id].last_wrong_time = l.time || getTodayDateStringLocal() + ' 21:00';
-          if (l.user_answer) {
-            statsMap[l.q_id].last_wrong_answer = l.user_answer;
-            if (!statsMap[l.q_id].wrong_answers.includes(l.user_answer)) {
-              statsMap[l.q_id].wrong_answers.push(l.user_answer);
-            }
-          }
-          if (!l.revenged) statsMap[l.q_id].has_unrevenged = true;
-        });
-        const qMap = new Map(demoDb.questions.map((q) => [q.q_id, q]));
-        return Object.keys(statsMap)
-          .map((qId) => {
-            const q = qMap.get(qId);
-            if (!q) return null;
-            return Object.assign({}, q, statsMap[qId]);
-          })
-          .filter(Boolean)
-          .sort((a, b) => b.wrong_count - a.wrong_count);
+        $('modeBadge').textContent = '雲端連線模式・v3.5';
       }
 
       async function callApi(action, extraPayload = {}) {
-        if (state.offlineMode) {
-          return handleOfflineApi(action, extraPayload);
-        }
         const url = String(state.apiUrl || '').trim();
         if (!url) {
           throw new Error('尚未設定 Google Apps Script 網址');
@@ -2419,367 +1998,6 @@
           throw new Error(data.error || '操作失敗');
         }
         return data;
-      }
-
-      function handleOfflineApi(action, payload) {
-        if (action === 'ping' || action === 'test') {
-          return { ok: true, version: '3.4-offline-demo', message: '離線試玩引擎正常（含每日科目輪流）' };
-        }
-        if (action === 'login') {
-          const acc = String(payload.account || '').trim().toLowerCase();
-          const pwd = String(payload.password || '').trim();
-          const u = demoDb.users.find((x) => x.account === acc && x.password_raw === pwd);
-          if (!u) return { ok: false, error: '試玩帳號或密碼錯誤（可點下方快速填入）' };
-          const settings = Object.assign({}, state.settings, demoDb.settingsByFamily[u.family_id] || {});
-          const safePlayer = formatOfflinePlayer(u, settings);
-          const famPlayers = demoDb.users
-            .filter((x) => x.family_id === u.family_id)
-            .map((x) => formatOfflinePlayer(x, settings));
-          const allowedList = parseAllowedUnitsList(u.allowed_units);
-          const allowedSet = allowedList.length ? new Set(allowedList) : null;
-          const qs = demoDb.questions.filter(
-            (q) => q.grade === u.grade && (!allowedSet || allowedSet.has(q.unit))
-          );
-          const notes = demoDb.notes.filter(
-            (n) => n.grade === u.grade && (!allowedSet || !n.unit || allowedSet.has(n.unit))
-          );
-          const revIds = Array.from(
-            new Set(
-              demoDb.logs
-                .filter((l) => l.user_id === u.user_id && !l.correct && !l.revenged)
-                .map((l) => l.q_id)
-            )
-          );
-          const boss = demoDb.bosses.find((b) => b.family_id === u.family_id && b.status === '進行中') || null;
-          const shop = demoDb.shop.filter((s) => s.family_id === u.family_id && s.active);
-          return {
-            ok: true,
-            player: safePlayer,
-            familyPlayers: famPlayers,
-            questions: qs,
-            notes,
-            dailyMission: buildOfflineDailyMission(u, settings),
-            revengeIds: revIds,
-            wrongCounts: buildOfflineWrongCounts(u.user_id),
-            mistakeBook: buildOfflineMistakeBook(u.user_id),
-            answeredIds: buildOfflineAnsweredIds(u.user_id),
-            todayCorrectIds: buildOfflineTodayCorrectIds(u.user_id),
-            boss,
-            shop,
-            weeklyRedemptions: {},
-            settings
-          };
-        }
-        if (action === 'get_daily_mission') {
-          const u = demoDb.users.find((x) => x.user_id === state.player.user_id);
-          const settings = Object.assign({}, state.settings, demoDb.settingsByFamily[u.family_id] || {});
-          return {
-            ok: true,
-            player: formatOfflinePlayer(u, settings),
-            dailyMission: buildOfflineDailyMission(u, settings)
-          };
-        }
-        if (action === 'get_notes') {
-          const u = demoDb.users.find((x) => x.user_id === state.player.user_id);
-          const allowedList = parseAllowedUnitsList(u.allowed_units);
-          const allowedSet = allowedList.length ? new Set(allowedList) : null;
-          const notes = demoDb.notes.filter(
-            (n) => n.grade === u.grade && (!allowedSet || !n.unit || allowedSet.has(n.unit))
-          );
-          return { ok: true, notes };
-        }
-        if (action === 'submit_stage') {
-          const u = demoDb.users.find((x) => x.user_id === state.player.user_id);
-          const s = Object.assign({}, state.settings, demoDb.settingsByFamily[u.family_id] || {});
-          const mode = payload.mode === 'revenge' ? 'revenge' : payload.mode === 'daily' ? 'daily' : 'normal';
-          const todayStr = getTodayDateStringLocal();
-          const yesterdayStr = getYesterdayDateStringLocal();
-          const nowTime = todayStr + ' 21:00';
-
-          if (mode === 'daily' && String(u.last_daily_date || '') === todayStr) {
-            return { ok: false, alreadyClaimed: true, error: '今天已經領過每日首勝獎勵囉！' };
-          }
-
-          const normalCoin = Number(s.答對金幣 || 10);
-          const revCoin = Number(s.復仇答對金幣 || normalCoin);
-          const perfectBonusSetting = Math.max(0, Number(s.全對加碼金幣 !== undefined ? s.全對加碼金幣 : 20));
-          const xpUnit = Number(s.答對經驗值 || 15);
-          const xpNeed = Number(s.升級所需經驗值 || 100);
-          const dmgUnit = Number(s.答對扣魔王血量 || 10);
-
-          const dailyTarget = Math.max(1, Number(s.每日巡邏題數 || 3));
-          const dailyMultiplier = Math.max(1, Number(s.每日首勝倍數 || 3));
-          const dailyPackSetting = Math.max(0, Number(s.每日首勝禮包金幣 !== undefined ? s.每日首勝禮包金幣 : 50));
-          const dailyPerfectSetting = Math.max(0, Number(s.每日全對加碼金幣 !== undefined ? s.每日全對加碼金幣 : 20));
-          const chestCycle = Math.max(1, Number(s.連勝寶箱天數 || 7));
-          const chestRewardSetting = Math.max(0, Number(s.連勝寶箱金幣 !== undefined ? s.連勝寶箱金幣 : 200));
-
-          const todayCorrectSet = new Set(buildOfflineTodayCorrectIds(u.user_id));
-          const results = payload.results || [];
-          let correctCount = 0;
-          let rewardableCorrectCount = 0;
-          results.forEach((r) => {
-            if (r.is_correct) {
-              correctCount++;
-              if (!todayCorrectSet.has(r.q_id)) {
-                rewardableCorrectCount++;
-                todayCorrectSet.add(r.q_id);
-              }
-              demoDb.logs.forEach((l) => {
-                if (l.user_id === u.user_id && l.q_id === r.q_id && !l.correct) {
-                  l.revenged = true;
-                }
-              });
-              demoDb.logs.push({
-                user_id: u.user_id,
-                q_id: r.q_id,
-                correct: true,
-                revenged: true,
-                user_answer: r.user_answer || '',
-                time: nowTime
-              });
-            } else {
-              demoDb.logs.push({
-                user_id: u.user_id,
-                q_id: r.q_id,
-                correct: false,
-                revenged: false,
-                user_answer: r.user_answer || '',
-                time: nowTime
-              });
-            }
-          });
-
-          const isPerfect = results.length > 0 && correctCount === results.length;
-          let earnedCoins = 0;
-          let earnedXp = 0;
-          let perfectBonus = 0;
-          let bossDamage = 0;
-          let dailyClaimed = false;
-          let dailyRetryNeeded = false;
-          let dailyPackBonus = 0;
-          let unlockedChest = false;
-          let chestBonus = 0;
-          let effectiveRewardCount = rewardableCorrectCount;
-
-          if (mode === 'daily') {
-            const allowedList = parseAllowedUnitsList(u.allowed_units);
-            const allowedSet = allowedList.length ? new Set(allowedList) : null;
-            const gradeQs = demoDb.questions.filter(
-              (q) => q.grade === u.grade && (!allowedSet || allowedSet.has(q.unit))
-            );
-            const schedule = getOfflineDailySubjectSchedule(gradeQs, dailyTarget);
-            const subjectPool = schedule.todaySubject
-              ? gradeQs.filter((q) => String(q.subject || '').trim() === schedule.todaySubject)
-              : gradeQs;
-            const availableCount = subjectPool.length > 0 ? subjectPool.length : gradeQs.length;
-            const requiredCount = Math.min(dailyTarget, Math.max(1, availableCount));
-            const cappedCorrect = Math.min(correctCount, dailyTarget);
-            effectiveRewardCount = cappedCorrect;
-
-            if (isPerfect && cappedCorrect >= requiredCount) {
-              dailyClaimed = true;
-              const prevDaily = String(u.last_daily_date || '');
-              u.daily_streak = prevDaily === yesterdayStr ? Number(u.daily_streak || 0) + 1 : 1;
-              u.max_daily_streak = Math.max(Number(u.max_daily_streak || 0), u.daily_streak);
-              u.last_daily_date = todayStr;
-
-              dailyPackBonus = dailyPackSetting;
-              perfectBonus = dailyPerfectSetting;
-              if (u.daily_streak > 0 && u.daily_streak % chestCycle === 0) {
-                unlockedChest = true;
-                chestBonus = chestRewardSetting;
-                u.chest_count = Number(u.chest_count || 0) + 1;
-              }
-              earnedCoins = cappedCorrect * (normalCoin * dailyMultiplier) + dailyPackBonus + perfectBonus + chestBonus;
-              earnedXp = cappedCorrect * xpUnit;
-              bossDamage = cappedCorrect * dmgUnit;
-            } else {
-              dailyRetryNeeded = true;
-              effectiveRewardCount = 0;
-            }
-          } else {
-            const coinUnit = mode === 'revenge' ? revCoin : normalCoin;
-            perfectBonus = mode !== 'revenge' && isPerfect && rewardableCorrectCount > 0 ? perfectBonusSetting : 0;
-            earnedCoins = rewardableCorrectCount * coinUnit + perfectBonus;
-            earnedXp = rewardableCorrectCount * xpUnit;
-            bossDamage = rewardableCorrectCount * dmgUnit;
-          }
-
-          u.coins += earnedCoins;
-          u.xp += earnedXp;
-          let leveledUp = false;
-          while (u.xp >= xpNeed) {
-            u.xp -= xpNeed;
-            u.level += 1;
-            leveledUp = true;
-          }
-
-          const boss = demoDb.bosses.find((b) => b.family_id === u.family_id && b.status === '進行中');
-          let bossDefeatedNow = false;
-          if (boss && bossDamage > 0) {
-            const prevHp = boss.current_hp;
-            boss.current_hp = Math.max(0, boss.current_hp - bossDamage);
-            if (boss.current_hp === 0) {
-              boss.status = '已擊敗';
-              if (prevHp > 0) bossDefeatedNow = true;
-            }
-          }
-
-          const safePlayer = formatOfflinePlayer(u, s);
-          const famPlayers = demoDb.users
-            .filter((x) => x.family_id === u.family_id)
-            .map((x) => formatOfflinePlayer(x, s));
-          const revIds = Array.from(
-            new Set(
-              demoDb.logs
-                .filter((l) => l.user_id === u.user_id && !l.correct && !l.revenged)
-                .map((l) => l.q_id)
-            )
-          );
-
-          return {
-            ok: true,
-            summary: {
-              mode,
-              correctCount,
-              rewardableCorrectCount: effectiveRewardCount,
-              repeatCorrectCount: Math.max(0, correctCount - effectiveRewardCount),
-              totalCount: results.length,
-              isPerfect,
-              perfectBonus,
-              dailyClaimed,
-              dailyRetryNeeded,
-              dailyPackBonus,
-              dailyStreak: safePlayer.daily_streak,
-              maxDailyStreak: safePlayer.max_daily_streak,
-              unlockedChest,
-              chestBonus,
-              chestCount: safePlayer.chest_count,
-              earnedCoins,
-              earnedXp,
-              leveledUp,
-              bossDamage,
-              bossDefeatedNow
-            },
-            player: safePlayer,
-            familyPlayers: famPlayers,
-            dailyMission: buildOfflineDailyMission(u, s),
-            boss: boss || null,
-            revengeIds: revIds,
-            wrongCounts: buildOfflineWrongCounts(u.user_id),
-            mistakeBook: buildOfflineMistakeBook(u.user_id),
-            answeredIds: buildOfflineAnsweredIds(u.user_id),
-            todayCorrectIds: buildOfflineTodayCorrectIds(u.user_id)
-          };
-        }
-        if (action === 'redeem_item') {
-          const famId = state.player.family_id;
-          if (String(payload.pin || '') !== String(demoDb.pins[famId] || '1234')) {
-            return { ok: false, error: '家長核銷密碼錯誤！' };
-          }
-          const item = demoDb.shop.find((x) => x.family_id === famId && x.item_id === payload.item_id && x.active);
-          if (!item) return { ok: false, error: '找不到該獎勵' };
-          const u = demoDb.users.find((x) => x.user_id === state.player.user_id);
-          if (u.coins < item.cost) return { ok: false, error: '金幣不足' };
-          u.coins -= item.cost;
-          demoDb.redemptions.unshift({
-            id: Date.now(),
-            row_index: Date.now(),
-            timestamp: getTodayDateStringLocal() + ' 21:00',
-            family_id: famId,
-            user_id: u.user_id,
-            player_name: u.name,
-            item_name: item.name,
-            cost: item.cost,
-            delivered: false
-          });
-          const settings = Object.assign({}, state.settings, demoDb.settingsByFamily[famId] || {});
-          return { ok: true, message: '兌換成功！', player: formatOfflinePlayer(u, settings), weeklyRedemptions: {} };
-        }
-        if (action.startsWith('parent_')) {
-          const famId = state.player.family_id;
-          const pin = String(payload.pin || '');
-          if (pin !== String(demoDb.pins[famId] || '1234')) {
-            return { ok: false, error: '家長核銷密碼錯誤！' };
-          }
-          if (action === 'parent_save_shop_item') {
-            const it = payload.item || {};
-            const existing = demoDb.shop.find((x) => x.family_id === famId && x.item_id === it.item_id);
-            if (existing) {
-              if (it.name) existing.name = it.name;
-              if (it.cost !== undefined) existing.cost = Number(it.cost);
-              if (it.weekly_limit !== undefined) existing.weekly_limit = Number(it.weekly_limit);
-              if (it.active !== undefined) existing.active = Boolean(it.active);
-            } else {
-              demoDb.shop.push({
-                family_id: famId,
-                item_id: famId + '-S' + String(demoDb.shop.length + 1).padStart(2, '0'),
-                name: it.name,
-                cost: Number(it.cost || 100),
-                weekly_limit: Number(it.weekly_limit || 1),
-                active: it.active !== undefined ? Boolean(it.active) : true
-              });
-            }
-            state.shop = demoDb.shop.filter((x) => x.family_id === famId && x.active);
-          } else if (action === 'parent_toggle_redemption') {
-            const row = demoDb.redemptions.find(
-              (r) => String(r.row_index) === String(payload.row_index) && r.family_id === famId
-            );
-            if (row) row.delivered = !row.delivered;
-          } else if (action === 'parent_save_boss') {
-            const b = payload.boss || {};
-            if (b.mode === 'new' || !b.boss_id) {
-              demoDb.bosses.forEach((x) => {
-                if (x.family_id === famId && x.status === '進行中') x.status = '已結束';
-              });
-              const created = {
-                family_id: famId,
-                boss_id: famId + '-B' + String(demoDb.bosses.length + 1).padStart(2, '0'),
-                name: b.name,
-                max_hp: Number(b.max_hp || 200),
-                current_hp: Number(b.max_hp || 200),
-                reward_text: b.reward_text || '',
-                status: '進行中'
-              };
-              demoDb.bosses.push(created);
-              state.boss = created;
-            } else {
-              const target = demoDb.bosses.find((x) => x.family_id === famId && x.boss_id === b.boss_id);
-              if (target) {
-                target.name = b.name;
-                target.max_hp = Number(b.max_hp || target.max_hp);
-                target.current_hp = Math.min(target.current_hp, target.max_hp);
-                target.reward_text = b.reward_text || '';
-                state.boss = target;
-              }
-            }
-          } else if (action === 'parent_save_settings') {
-            const s = payload.settings || {};
-            demoDb.settingsByFamily[famId] = Object.assign(
-              {},
-              demoDb.settingsByFamily[famId] || state.settings,
-              s
-            );
-            state.settings = demoDb.settingsByFamily[famId];
-            if (payload.new_pin) {
-              demoDb.pins[famId] = String(payload.new_pin);
-              state.parentPin = String(payload.new_pin);
-            }
-          }
-          const allShop = demoDb.shop.filter((x) => x.family_id === famId);
-          const activeBoss = demoDb.bosses.find((x) => x.family_id === famId && x.status === '進行中') || null;
-          return {
-            ok: true,
-            message: '已更新（離線試玩）',
-            allShop,
-            shop: allShop.filter((x) => x.active),
-            redemptions: demoDb.redemptions.filter((r) => r.family_id === famId),
-            boss: activeBoss,
-            settings: demoDb.settingsByFamily[famId] || state.settings
-          };
-        }
-        return { ok: false, error: '離線模式不支援此指令' };
       }
 
       function syncSemesterSelectors(semValue) {
@@ -3347,7 +2565,6 @@
         }
 
         if (!dailyQuestions || dailyQuestions.length === 0) {
-          // 若後端尚未更新或暫無回傳題目，退回由本機題庫抽題（優先符合今日輪值科目）
           const latestInfo = getDailyDisplayInfo();
           const allQs = state.questions || [];
           const subjQs = latestInfo.todaySubject
@@ -4113,19 +3330,6 @@
         });
       });
 
-      document.querySelectorAll('.demo-chip').forEach((chip) => {
-        chip.addEventListener('click', () => {
-          $('loginAccount').value = chip.getAttribute('data-acc') || '';
-          $('loginPassword').value = chip.getAttribute('data-pwd') || '';
-          if (!state.offlineMode) {
-            state.offlineMode = true;
-            localStorage.setItem(STORAGE_KEYS.OFFLINE_MODE, 'true');
-            updateModeBadge();
-            showToast('已自動切換為「離線試玩模式」方便測試');
-          }
-        });
-      });
-
       $('btnLogout').addEventListener('click', () => {
         state.player = null;
         state.credentials = { account: '', password: '' };
@@ -4244,7 +3448,6 @@
 
       $('btnOpenSettings').addEventListener('click', () => {
         $('cfgApiUrl').value = state.apiUrl;
-        $('cfgOfflineMode').value = String(state.offlineMode);
         $('pingResultBox').classList.add('hidden');
         $('settingsModal').classList.remove('hidden');
       });
@@ -4252,9 +3455,7 @@
       $('btnPingApi').addEventListener('click', async () => {
         const btn = $('btnPingApi');
         const prevUrl = state.apiUrl;
-        const prevOff = state.offlineMode;
         state.apiUrl = $('cfgApiUrl').value.trim();
-        state.offlineMode = $('cfgOfflineMode').value === 'true';
         await withButtonLoading(btn, '⏳ 測試連線中...', async () => {
           try {
             const res = await callApi('ping');
@@ -4265,16 +3466,13 @@
             $('pingResultBox').classList.remove('hidden');
           } finally {
             state.apiUrl = prevUrl;
-            state.offlineMode = prevOff;
           }
         });
       });
 
       $('btnSaveSettings').addEventListener('click', () => {
         state.apiUrl = $('cfgApiUrl').value.trim() || DEFAULT_API_URL;
-        state.offlineMode = $('cfgOfflineMode').value === 'true';
         localStorage.setItem(STORAGE_KEYS.API_URL, state.apiUrl);
-        localStorage.setItem(STORAGE_KEYS.OFFLINE_MODE, String(state.offlineMode));
         updateModeBadge();
         $('settingsModal').classList.add('hidden');
         showToast('連線設定已儲存');
