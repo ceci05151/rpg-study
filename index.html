@@ -555,9 +555,172 @@
       border-bottom: none;
     }
 
+    /* 分科錯題本與科目弱點儀表板 */
+    .mistake-summary-section {
+      margin-bottom: 16px;
+    }
+
+    .mistake-summary-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent-gold);
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mistake-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .mistake-summary-card {
+      padding: 12px 14px;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mistake-summary-card.weakest {
+      border-color: rgba(255, 107, 107, 0.78);
+      background: linear-gradient(135deg, rgba(255, 107, 107, 0.14), rgba(35, 44, 82, 0.96));
+    }
+
+    .mistake-summary-card.active {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 2px rgba(255, 212, 59, 0.4), 0 3px 0 var(--border-dark);
+      background: var(--bg-card-hover);
+    }
+
+    .mistake-summary-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mistake-summary-subj {
+      font-size: 16px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .mistake-rate-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(9, 12, 24, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .mistake-rate-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffa94d, #ff6b6b);
+      transition: width 0.25s ease;
+    }
+
+    .mistake-rate-fill.good {
+      background: linear-gradient(90deg, #38d9a9, #4dabf7);
+    }
+
+    .mistake-summary-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: #dbe4ff;
+    }
+
+    .mistake-weak-unit {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mistake-tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(9, 12, 24, 0.52);
+      border: 1px solid rgba(145, 167, 255, 0.25);
+    }
+
+    .mistake-subject-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mistake-sub-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.06);
+      color: #dee2e6;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .mistake-sub-tab:hover {
+      border-color: var(--accent-gold);
+      color: #fff;
+    }
+
+    .mistake-sub-tab.active {
+      background: var(--accent-gold);
+      color: #18191a;
+      border-color: var(--accent-gold);
+    }
+
+    .mistake-subject-group {
+      padding: 14px;
+      border-radius: 10px;
+      background: rgba(9, 12, 24, 0.46);
+      border: 2px solid rgba(145, 167, 255, 0.25);
+      margin-bottom: 16px;
+    }
+
+    .mistake-subject-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .mistake-subject-group-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
     .mistake-card {
       padding: 14px;
       margin-bottom: 10px;
+    }
+
+    .mistake-card:last-child {
+      margin-bottom: 0;
     }
 
     .boss-box {
@@ -1125,7 +1288,7 @@
         </svg>
         <div>
           <h1 class="brand-title">像素冒險複習學院</h1>
-          <div id="modeBadge" class="brand-sub">雲端連線模式・v3.5</div>
+          <div id="modeBadge" class="brand-sub">雲端連線模式・v3.6 分科錯題本</div>
         </div>
       </div>
 
@@ -1280,7 +1443,7 @@
         <div id="notesGroupsContainer" class="unit-groups"></div>
       </section>
 
-      <!-- 分頁 3：個人專屬錯題本 -->
+      <!-- 分頁 3：個人專屬錯題本（分科目弱點分析＋分科檢視） -->
       <section id="mistakesView" class="pixel-box panel-section hidden">
         <div class="section-title">
           <span>📓 <span id="mistakeOwnerName">我</span>的專屬錯題本</span>
@@ -1294,8 +1457,29 @@
           </div>
         </div>
         <div class="brand-sub" style="margin-bottom: 14px;">
-          依目前登入帳號自動彙整曾經答錯的題目與累計錯誤次數，不同學生彼此獨立。
+          依目前登入帳號自動分科彙整錯題與弱點排行，點選科目卡片或頁籤即可聚焦複習。
         </div>
+
+        <!-- 科目弱點總覽儀表板 -->
+        <div id="mistakeSummarySection" class="mistake-summary-section hidden">
+          <div class="mistake-summary-label">
+            <span>📊 各科熟悉度與弱點排行（最不熟的排前面・點擊卡片可篩選）</span>
+            <span id="mistakeSummaryHint" class="brand-sub"></span>
+          </div>
+          <div id="mistakeSummaryGrid" class="mistake-summary-grid"></div>
+        </div>
+
+        <!-- 分科切換頁籤＋狀態篩選 -->
+        <div id="mistakeTabsBar" class="mistake-tabs-bar hidden">
+          <div id="mistakeSubjectTabs" class="mistake-subject-tabs" role="tablist" aria-label="錯題科目切換"></div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <select id="mistakeStatusFilter" class="select select-compact" aria-label="篩選復仇狀態">
+              <option value="all">全部狀態</option>
+              <option value="unrevenged">只看待復仇</option>
+            </select>
+          </div>
+        </div>
+
         <div id="mistakeBookContainer"></div>
       </section>
 
@@ -1604,6 +1788,9 @@
         revengeIds: [],
         wrongCounts: {},
         mistakeBook: [],
+        mistakeSummary: [],
+        mistakeSubjectFilter: '',
+        mistakeStatusFilter: 'all',
         answeredIds: [],
         todayCorrectIds: [],
         boss: null,
@@ -1966,7 +2153,7 @@
       }
 
       function updateModeBadge() {
-        $('modeBadge').textContent = '雲端連線模式・v3.5';
+        $('modeBadge').textContent = '雲端連線模式・v3.6 分科錯題本';
       }
 
       async function callApi(action, extraPayload = {}) {
@@ -2086,7 +2273,6 @@
               : `需 ${info.targetCount} 題全對才點亮火焰，沒全對可繼續挑戰`;
         }
 
-        // 繪製連勝寶箱進度格（支援 1~14 格視覺顯示）
         const stepsWrap = $('dailyStreakSteps');
         const cycle = Math.min(14, info.chestCycle);
         let filled = info.streak % info.chestCycle;
@@ -2223,12 +2409,18 @@
 
         wrap.innerHTML = entries
           .map((item) => {
+            const subjBadge = item.q && item.q.subject
+              ? `<span class="tag" style="margin-right: 6px; flex-shrink: 0;">${escapeHtml(item.q.subject)}</span>`
+              : '';
             const label = item.q
-              ? `${escapeHtml(item.q.unit || item.q.subject || '')}：${escapeHtml(stripVisualTag(item.q.question))}`
+              ? `${escapeHtml(item.q.unit || '')}${item.q.unit ? '：' : ''}${escapeHtml(stripVisualTag(item.q.question))}`
               : `題號 ${escapeHtml(item.qId)}`;
             return `
               <div class="weakness-item">
-                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${label}</span>
+                <span style="display: flex; align-items: center; overflow: hidden; min-width: 0;">
+                  ${subjBadge}
+                  <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${label}</span>
+                </span>
                 <span class="tag tag-wrong" style="flex-shrink: 0;">錯 ${item.times} 次</span>
               </div>
             `;
@@ -2252,10 +2444,121 @@
           .join(' / ');
       }
 
-      function buildAiDiagnosisText() {
-        const player = state.player || {};
+      // 取得分科弱點統計（優先使用升級後 Code.gs 回傳的 mistakeSummary；若尚未升級則自動由 mistakeBook 計算）
+      function getEffectiveMistakeSummary() {
+        const serverSummary = Array.isArray(state.mistakeSummary) ? state.mistakeSummary : [];
+        if (serverSummary.length > 0) {
+          return {
+            hasAttemptStats: true,
+            items: serverSummary
+              .map((s) => ({
+                subject: s.subject || '未分類',
+                total_attempts: Number(s.total_attempts || 0),
+                correct_attempts: Number(s.correct_attempts || 0),
+                wrong_attempts: Number(s.wrong_attempts || 0),
+                accuracy_rate: Number(s.accuracy_rate || 0),
+                error_rate: Number(s.error_rate || 0),
+                wrong_question_count: Number(s.wrong_question_count || 0),
+                unrevenged_count: Number(s.unrevenged_count || 0),
+                units: Array.isArray(s.units) ? s.units : []
+              }))
+              .sort(
+                (a, b) =>
+                  b.unrevenged_count - a.unrevenged_count ||
+                  b.error_rate - a.error_rate ||
+                  b.wrong_attempts - a.wrong_attempts
+              )
+          };
+        }
+
         const list = state.mistakeBook || [];
+        const map = {};
+        let totalWrongAttempts = 0;
+
+        list.forEach((m) => {
+          const subj = m.subject || '未分類';
+          const unit = m.unit || '一般';
+          const wc = Number(m.wrong_count || 1);
+          totalWrongAttempts += wc;
+
+          if (!map[subj]) {
+            map[subj] = {
+              subject: subj,
+              total_attempts: 0,
+              correct_attempts: 0,
+              wrong_attempts: 0,
+              accuracy_rate: 0,
+              error_rate: 0,
+              wrong_question_count: 0,
+              unrevenged_count: 0,
+              unitMap: {}
+            };
+          }
+          const s = map[subj];
+          s.wrong_question_count += 1;
+          s.wrong_attempts += wc;
+          if (m.has_unrevenged) s.unrevenged_count += 1;
+
+          if (!s.unitMap[unit]) {
+            s.unitMap[unit] = {
+              unit,
+              wrong_attempts: 0,
+              wrong_question_count: 0,
+              unrevenged_count: 0
+            };
+          }
+          s.unitMap[unit].wrong_question_count += 1;
+          s.unitMap[unit].wrong_attempts += wc;
+          if (m.has_unrevenged) s.unitMap[unit].unrevenged_count += 1;
+        });
+
+        const items = Object.keys(map)
+          .map((subj) => {
+            const s = map[subj];
+            const units = Object.keys(s.unitMap)
+              .map((u) => s.unitMap[u])
+              .sort((a, b) => b.unrevenged_count - a.unrevenged_count || b.wrong_attempts - a.wrong_attempts);
+            const shareRate = totalWrongAttempts > 0 ? Math.round((s.wrong_attempts / totalWrongAttempts) * 100) : 0;
+            return {
+              subject: s.subject,
+              total_attempts: 0,
+              correct_attempts: 0,
+              wrong_attempts: s.wrong_attempts,
+              accuracy_rate: 0,
+              error_rate: shareRate,
+              wrong_question_count: s.wrong_question_count,
+              unrevenged_count: s.unrevenged_count,
+              units
+            };
+          })
+          .sort(
+            (a, b) =>
+              b.unrevenged_count - a.unrevenged_count ||
+              b.wrong_attempts - a.wrong_attempts ||
+              b.wrong_question_count - a.wrong_question_count
+          );
+
+        return {
+          hasAttemptStats: false,
+          items
+        };
+      }
+
+      function getFilteredMistakeList() {
+        const list = state.mistakeBook || [];
+        return list.filter((m) => {
+          const subj = m.subject || '未分類';
+          if (state.mistakeSubjectFilter && subj !== state.mistakeSubjectFilter) return false;
+          if (state.mistakeStatusFilter === 'unrevenged' && !m.has_unrevenged) return false;
+          return true;
+        });
+      }
+
+      function buildAiDiagnosisText(targetList, subjectLabel) {
+        const player = state.player || {};
+        const list = Array.isArray(targetList) ? targetList : (state.mistakeBook || []);
         const qMap = new Map((state.questions || []).map((q) => [String(q.q_id), q]));
+        const scopeText = subjectLabel ? `【${subjectLabel}】` : '全科目';
 
         const header = [
           '請扮演專業且有耐心的台灣國小老師，根據以下孩子的錯題紀錄進行觀念診斷：',
@@ -2265,6 +2568,7 @@
           '',
           '=== 學生資訊 ===',
           `姓名：${player.name || '學生'}（${player.grade || '-'} 年級）`,
+          `診斷範圍：${scopeText}`,
           `匯出日期：${getTodayDateStringLocal()}`,
           `累計錯題數：共 ${list.length} 題（依錯誤次數由高到低排序）`,
           '',
@@ -2315,36 +2619,20 @@
         if (!ok) throw new Error('瀏覽器不允許自動複製');
       }
 
-      function renderMistakeBook() {
-        const wrap = $('mistakeBookContainer');
-        const list = state.mistakeBook || [];
-        $('mistakeBookBadge').textContent = list.length;
-        $('btnPracticeMistakeBook').disabled = list.length === 0;
-        if ($('btnCopyAiDiagnosis')) {
-          $('btnCopyAiDiagnosis').disabled = list.length === 0;
-        }
-
-        if (list.length === 0) {
-          wrap.innerHTML = `<div class="brand-sub">目前還沒有錯題紀錄，繼續保持！</div>`;
-          return;
-        }
-
-        const qMap = new Map((state.questions || []).map((q) => [String(q.q_id), q]));
-
-        wrap.innerHTML = list
-          .map((m) => {
-            const ansText = formatMistakeCorrectAnswer(m, qMap.get(String(m.q_id)));
-            const wrongAnsHtml = m.last_wrong_answer
-              ? `<div class="brand-sub" style="color: #ffa8a8; margin-bottom: 4px;">最近誤選：${escapeHtml(m.last_wrong_answer)}</div>`
-              : '';
-            return `
+      function renderSingleMistakeCardHtml(m, qMap) {
+        const ansText = formatMistakeCorrectAnswer(m, qMap.get(String(m.q_id)));
+        const wrongAnsHtml = m.last_wrong_answer
+          ? `<div class="brand-sub" style="color: #ffa8a8; margin-bottom: 4px;">最近誤選：${escapeHtml(m.last_wrong_answer)}</div>`
+          : '';
+        const statusClass = m.has_unrevenged ? 'tag tag-wrong' : 'tag tag-perfect';
+        return `
           <article class="pixel-card mistake-card">
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
               <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
-                <span class="tag">${escapeHtml(m.subject || '綜合')}</span>
+                <span class="tag">${escapeHtml(m.subject || '未分類')}</span>
                 <span class="tag tag-unit">${escapeHtml(m.unit || '一般')}</span>
                 <span class="tag tag-wrong">累計錯 ${Number(m.wrong_count || 1)} 次</span>
-                <span class="tag">${m.has_unrevenged ? '待復仇' : '已復仇'}</span>
+                <span class="${statusClass}">${m.has_unrevenged ? '待復仇' : '已復仇'}</span>
               </div>
               <span class="brand-sub">最近答錯：${escapeHtml(m.last_wrong_time || '-')}</span>
             </div>
@@ -2353,8 +2641,215 @@
             <div class="brand-sub">正確答案：<strong>${escapeHtml(ansText || '-')}</strong>${m.explanation ? ' ・ ' + escapeHtml(m.explanation) : ''}</div>
           </article>
         `;
-          })
-          .join('');
+      }
+
+      function renderMistakeBook() {
+        const wrap = $('mistakeBookContainer');
+        const summarySection = $('mistakeSummarySection');
+        const summaryGrid = $('mistakeSummaryGrid');
+        const tabsBar = $('mistakeTabsBar');
+        const tabsWrap = $('mistakeSubjectTabs');
+        const statusSel = $('mistakeStatusFilter');
+
+        const allList = state.mistakeBook || [];
+        const { hasAttemptStats, items: summaryItems } = getEffectiveMistakeSummary();
+
+        $('mistakeBookBadge').textContent = allList.length;
+
+        const subjectOrder = [];
+        summaryItems.forEach((s) => {
+          if (!subjectOrder.includes(s.subject)) subjectOrder.push(s.subject);
+        });
+        allList.forEach((m) => {
+          const subj = m.subject || '未分類';
+          if (!subjectOrder.includes(subj)) subjectOrder.push(subj);
+        });
+
+        if (state.mistakeSubjectFilter && !subjectOrder.includes(state.mistakeSubjectFilter)) {
+          state.mistakeSubjectFilter = '';
+        }
+
+        if (statusSel) {
+          statusSel.value = state.mistakeStatusFilter;
+        }
+
+        // 1. 渲染「科目弱點總覽」卡片
+        if (summaryItems.length > 0) {
+          summarySection.classList.remove('hidden');
+          $('mistakeSummaryHint').textContent = hasAttemptStats
+            ? '依作答錯誤率與待復仇題數排序'
+            : '依累計錯題次數與待復仇題數排序';
+
+          const weakestSubject =
+            summaryItems[0] && (summaryItems[0].wrong_question_count > 0 || summaryItems[0].wrong_attempts > 0)
+              ? summaryItems[0].subject
+              : '';
+
+          summaryGrid.innerHTML = summaryItems
+            .map((s) => {
+              const isWeakest = s.subject === weakestSubject;
+              const isActive = state.mistakeSubjectFilter === s.subject;
+              const topUnit = s.units && s.units.length > 0 ? s.units[0] : null;
+              const isAllClear = s.wrong_question_count === 0 && s.wrong_attempts === 0;
+              const barPct = Math.min(100, Math.max(isAllClear ? 0 : 8, Number(s.error_rate || 0)));
+
+              const badgeHtml = isAllClear
+                ? '<span class="tag tag-perfect">✨ 目前全對</span>'
+                : isWeakest
+                  ? '<span class="tag tag-wrong">⚠️ 最需加強</span>'
+                  : s.unrevenged_count > 0
+                    ? `<span class="tag tag-daily">待復仇 ${s.unrevenged_count} 題</span>`
+                    : '<span class="tag tag-perfect">已全數復仇</span>';
+
+              const rateLine = hasAttemptStats
+                ? `<span>錯誤率 <strong style="color: ${s.error_rate >= 30 ? '#ff8787' : '#ffd43b'};">${s.error_rate}%</strong>（錯 ${s.wrong_attempts}/${s.total_attempts} 次）</span>`
+                : `<span>錯題佔比 <strong>${s.error_rate}%</strong>（共錯 ${s.wrong_attempts} 次）</span>`;
+
+              const weakUnitLine = topUnit
+                ? `<div class="mistake-weak-unit" title="${escapeHtml(topUnit.unit)}">🎯 最易錯單元：${escapeHtml(topUnit.unit)}（錯 ${topUnit.wrong_attempts || topUnit.wrong_question_count} 次）</div>`
+                : '<div class="mistake-weak-unit">🎯 目前無錯題單元，保持得很好！</div>';
+
+              return `
+                <div class="pixel-card interactive mistake-summary-card ${isWeakest ? 'weakest' : ''} ${isActive ? 'active' : ''}" data-summary-subject="${escapeHtml(s.subject)}">
+                  <div class="mistake-summary-top">
+                    <span class="mistake-summary-subj">📘 ${escapeHtml(s.subject)}</span>
+                    ${badgeHtml}
+                  </div>
+                  <div class="mistake-rate-bar">
+                    <div class="mistake-rate-fill ${isAllClear ? 'good' : ''}" style="width: ${isAllClear ? 100 : barPct}%;"></div>
+                  </div>
+                  <div class="mistake-summary-stats">
+                    ${rateLine}
+                    <span>錯題 <strong>${s.wrong_question_count}</strong> 題・待復仇 <strong style="color: #ffa8a8;">${s.unrevenged_count}</strong> 題</span>
+                  </div>
+                  ${weakUnitLine}
+                </div>
+              `;
+            })
+            .join('');
+
+          summaryGrid.querySelectorAll('[data-summary-subject]').forEach((card) => {
+            card.addEventListener('click', () => {
+              const subj = card.getAttribute('data-summary-subject') || '';
+              state.mistakeSubjectFilter = state.mistakeSubjectFilter === subj ? '' : subj;
+              renderMistakeBook();
+            });
+          });
+        } else {
+          summarySection.classList.add('hidden');
+          summaryGrid.innerHTML = '';
+        }
+
+        // 2. 渲染「分科頁籤」
+        if (allList.length > 0) {
+          tabsBar.classList.remove('hidden');
+          const countBySubject = {};
+          const unrevengedBySubject = {};
+          allList.forEach((m) => {
+            const subj = m.subject || '未分類';
+            countBySubject[subj] = (countBySubject[subj] || 0) + 1;
+            if (m.has_unrevenged) {
+              unrevengedBySubject[subj] = (unrevengedBySubject[subj] || 0) + 1;
+            }
+          });
+
+          const tabSubjects = subjectOrder.filter((s) => (countBySubject[s] || 0) > 0);
+          const tabsHtml = [
+            `<button type="button" class="mistake-sub-tab ${state.mistakeSubjectFilter === '' ? 'active' : ''}" data-mistake-tab="">全部科目 (${allList.length})</button>`
+          ]
+            .concat(
+              tabSubjects.map((subj) => {
+                const cnt = countBySubject[subj] || 0;
+                const unrev = unrevengedBySubject[subj] || 0;
+                const unrevText = unrev > 0 ? `・💢${unrev}` : '';
+                return `<button type="button" class="mistake-sub-tab ${state.mistakeSubjectFilter === subj ? 'active' : ''}" data-mistake-tab="${escapeHtml(subj)}">${escapeHtml(subj)} (${cnt}${unrevText})</button>`;
+              })
+            )
+            .join('');
+
+          tabsWrap.innerHTML = tabsHtml;
+          tabsWrap.querySelectorAll('[data-mistake-tab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.mistakeSubjectFilter = btn.getAttribute('data-mistake-tab') || '';
+              renderMistakeBook();
+            });
+          });
+        } else {
+          tabsBar.classList.add('hidden');
+          tabsWrap.innerHTML = '';
+        }
+
+        // 3. 更新上方按鈕文字與啟用狀態
+        const filteredList = getFilteredMistakeList();
+        const activeSubjLabel = state.mistakeSubjectFilter;
+        $('btnPracticeMistakeBook').disabled = filteredList.length === 0;
+        $('btnPracticeMistakeBook').textContent = activeSubjLabel
+          ? `⚔️ 「${activeSubjLabel}」錯題特訓 (${filteredList.length})`
+          : `⚔️ 錯題本特訓 (${filteredList.length})`;
+
+        if ($('btnCopyAiDiagnosis')) {
+          $('btnCopyAiDiagnosis').disabled = filteredList.length === 0;
+          $('btnCopyAiDiagnosis').textContent = activeSubjLabel
+            ? `🤖 複製「${activeSubjLabel}」AI 診斷`
+            : '🤖 一鍵複製 AI 診斷資料';
+        }
+
+        // 4. 渲染錯題列表（選全部時按科目分組；選單科時直接列出）
+        if (allList.length === 0) {
+          wrap.innerHTML = `<div class="brand-sub">目前還沒有錯題紀錄，繼續保持！</div>`;
+          return;
+        }
+
+        if (filteredList.length === 0) {
+          wrap.innerHTML = `<div class="brand-sub">目前篩選條件下沒有錯題（${activeSubjLabel ? `「${escapeHtml(activeSubjLabel)}」` : '所有科目'}暫無符合項目）。</div>`;
+          return;
+        }
+
+        const qMap = new Map((state.questions || []).map((q) => [String(q.q_id), q]));
+
+        if (state.mistakeSubjectFilter) {
+          wrap.innerHTML = filteredList.map((m) => renderSingleMistakeCardHtml(m, qMap)).join('');
+          return;
+        }
+
+        const groupedMap = new Map();
+        subjectOrder.forEach((subj) => groupedMap.set(subj, []));
+        filteredList.forEach((m) => {
+          const subj = m.subject || '未分類';
+          if (!groupedMap.has(subj)) groupedMap.set(subj, []);
+          groupedMap.get(subj).push(m);
+        });
+
+        wrap.innerHTML = '';
+        groupedMap.forEach((items, subj) => {
+          if (!items.length) return;
+          const unrevCnt = items.filter((x) => x.has_unrevenged).length;
+          const totalWrongTimes = items.reduce((acc, x) => acc + Number(x.wrong_count || 1), 0);
+          const groupEl = document.createElement('section');
+          groupEl.className = 'mistake-subject-group';
+          groupEl.innerHTML = `
+            <div class="mistake-subject-group-head">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+                <strong style="font-size: 16px; color: var(--accent-gold);">📘 ${escapeHtml(subj)}</strong>
+                <span class="tag">${items.length} 題錯題</span>
+                <span class="tag tag-wrong">共錯 ${totalWrongTimes} 次</span>
+                ${unrevCnt > 0 ? `<span class="tag tag-daily">待復仇 ${unrevCnt} 題</span>` : '<span class="tag tag-perfect">已全數復仇</span>'}
+              </div>
+              <button class="btn btn-sm btn-gold btn-practice-subject-mistakes" type="button">
+                ⚔️ 特訓「${escapeHtml(subj)}」錯題
+              </button>
+            </div>
+            <div>${items.map((m) => renderSingleMistakeCardHtml(m, qMap)).join('')}</div>
+          `;
+          groupEl.querySelector('.btn-practice-subject-mistakes').addEventListener('click', () => {
+            startStageBattle({
+              mode: 'normal',
+              forceQuestionIds: items.map((x) => x.q_id),
+              customTitle: `📓 「${subj}」錯題本特訓`
+            });
+          });
+          wrap.appendChild(groupEl);
+        });
       }
 
       function renderBoss() {
@@ -2591,7 +3086,8 @@
         preferredUnit = '',
         semesterOverride = '',
         forceQuestionIds = null,
-        presetQuestions = null
+        presetQuestions = null,
+        customTitle = ''
       }) {
         const countLimit = Math.max(1, Number(state.settings.單關題數 || 6));
         const activeSem = semesterOverride || state.selectedSemester;
@@ -2663,7 +3159,8 @@
         state.battle = {
           mode,
           title:
-            mode === 'daily'
+            customTitle ||
+            (mode === 'daily'
               ? `⚡ 每日${dailyInfo.todaySubject ? '【' + dailyInfo.todaySubject + '】' : ''}${selected.length} 題巡邏首勝`
               : Array.isArray(forceQuestionIds)
                 ? '📓 個人錯題本特訓'
@@ -2671,7 +3168,7 @@
                   ? '🔥 錯題復仇關'
                   : preferredUnit
                     ? `🎯 ${semPrefix}${preferredUnit}`
-                    : `📘 ${semPrefix}${subject || '綜合'} 闖關`,
+                    : `📘 ${semPrefix}${subject || '綜合'} 闖關`),
           questions: selected,
           index: 0,
           results: [],
@@ -3048,6 +3545,7 @@
             if (res.revengeIds) state.revengeIds = res.revengeIds;
             if (res.wrongCounts) state.wrongCounts = res.wrongCounts;
             if (res.mistakeBook) state.mistakeBook = res.mistakeBook;
+            if (Array.isArray(res.mistakeSummary)) state.mistakeSummary = res.mistakeSummary;
             if (res.answeredIds) state.answeredIds = res.answeredIds;
             if (res.todayCorrectIds) state.todayCorrectIds = res.todayCorrectIds;
 
@@ -3315,6 +3813,9 @@
             state.revengeIds = res.revengeIds || [];
             state.wrongCounts = res.wrongCounts || {};
             state.mistakeBook = res.mistakeBook || [];
+            state.mistakeSummary = Array.isArray(res.mistakeSummary) ? res.mistakeSummary : [];
+            state.mistakeSubjectFilter = '';
+            state.mistakeStatusFilter = 'all';
             state.answeredIds = res.answeredIds || [];
             state.todayCorrectIds = res.todayCorrectIds || [];
             state.boss = res.boss || null;
@@ -3335,6 +3836,9 @@
         state.credentials = { account: '', password: '' };
         state.dailyMission = null;
         state.mistakeBook = [];
+        state.mistakeSummary = [];
+        state.mistakeSubjectFilter = '';
+        state.mistakeStatusFilter = 'all';
         state.answeredIds = [];
         state.todayCorrectIds = [];
         closeParentAdminModal();
@@ -3359,6 +3863,7 @@
             state.revengeIds = res.revengeIds || [];
             state.wrongCounts = res.wrongCounts || {};
             state.mistakeBook = res.mistakeBook || [];
+            state.mistakeSummary = Array.isArray(res.mistakeSummary) ? res.mistakeSummary : [];
             state.answeredIds = res.answeredIds || [];
             state.todayCorrectIds = res.todayCorrectIds || [];
             state.boss = res.boss || null;
@@ -3394,20 +3899,35 @@
       $('tabMapBtn').addEventListener('click', () => switchMainTab('map'));
       $('tabNotesBtn').addEventListener('click', () => switchMainTab('notes'));
       $('tabMistakesBtn').addEventListener('click', () => switchMainTab('mistakes'));
-      $('btnPracticeMistakeBook').addEventListener('click', () => {
-        const ids = (state.mistakeBook || []).map((m) => m.q_id);
-        startStageBattle({ mode: 'normal', forceQuestionIds: ids });
+
+      $('mistakeStatusFilter').addEventListener('change', (e) => {
+        state.mistakeStatusFilter = e.target.value || 'all';
+        renderMistakeBook();
       });
+
+      $('btnPracticeMistakeBook').addEventListener('click', () => {
+        const filtered = getFilteredMistakeList();
+        const ids = filtered.map((m) => m.q_id);
+        const subj = state.mistakeSubjectFilter;
+        startStageBattle({
+          mode: 'normal',
+          forceQuestionIds: ids,
+          customTitle: subj ? `📓 「${subj}」錯題本特訓` : '📓 個人錯題本特訓'
+        });
+      });
+
       $('btnCopyAiDiagnosis').addEventListener('click', async () => {
-        const list = state.mistakeBook || [];
+        const list = getFilteredMistakeList();
+        const subj = state.mistakeSubjectFilter;
         if (list.length === 0) {
-          showToast('目前沒有錯題紀錄可以複製！');
+          showToast('目前沒有符合條件的錯題紀錄可以複製！');
           return;
         }
         try {
-          const text = buildAiDiagnosisText();
+          const text = buildAiDiagnosisText(list, subj);
           await copyTextToClipboard(text);
-          showToast(`已複製 ${list.length} 題 AI 診斷資料！直接貼給 AI 即可分析`);
+          const scopeText = subj ? `「${subj}」` : '';
+          showToast(`已複製 ${scopeText}${list.length} 題 AI 診斷資料！直接貼給 AI 即可分析`);
         } catch (err) {
           showToast('複製失敗：' + err.message);
         }
