@@ -2428,20 +2428,47 @@
           .join('');
       }
 
+      function getExpandedOptions(optionsObj) {
+        const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+        const expanded = {};
+        if (!optionsObj) return expanded;
+
+        const hasSeparateE = Boolean(String(optionsObj.E || '').trim());
+        const rawList = [];
+
+        letters.forEach((k) => {
+          const val = String(optionsObj[k] || '').trim();
+          if (!val) return;
+          if (k === 'D' && val.includes('|') && !hasSeparateE) {
+            val.split('|').map((s) => s.trim()).filter(Boolean).forEach((part) => rawList.push(part));
+          } else {
+            rawList.push(val);
+          }
+        });
+
+        rawList.forEach((text, idx) => {
+          if (letters[idx]) expanded[letters[idx]] = text;
+        });
+
+        return expanded;
+      }
+
       function formatMistakeCorrectAnswer(m, qObj) {
-        if (m.answer_full) return m.answer_full;
         const rawAns = String(m.answer || '').trim();
-        if (!qObj || !qObj.options) return rawAns;
-        const t = String(m.type || qObj.type || '選擇').trim();
-        if (t === '是非' || isFillBlankQuestion(qObj)) return rawAns;
-        const keys = rawAns.toUpperCase().replace(/[^A-H]/g, '').split('');
-        if (!keys.length) return rawAns;
-        return keys
-          .map((k) => {
-            const opt = String(qObj.options[k] || '').trim();
-            return opt ? `${k}. ${opt}` : k;
-          })
-          .join(' / ');
+        const t = String(m.type || (qObj && qObj.type) || '選擇').trim();
+        if (t === '是非' || isFillBlankQuestion({ type: t })) {
+          return m.answer_full || rawAns;
+        }
+        if (qObj && qObj.options) {
+          const keys = rawAns.toUpperCase().replace(/[^A-H]/g, '').split('');
+          if (keys.length) {
+            const expanded = getExpandedOptions(qObj.options);
+            return keys
+              .map((k) => (expanded[k] ? `${k}. ${expanded[k]}` : k))
+              .join(' / ');
+          }
+        }
+        return m.answer_full || rawAns;
       }
 
       // 取得分科弱點統計（優先使用升級後 Code.gs 回傳的 mistakeSummary；若尚未升級則自動由 mistakeBook 計算）
@@ -3298,19 +3325,11 @@
           ];
         } else {
           const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
-          const rawList = [];
-          letters.forEach((k) => {
-            const val = q.options && String(q.options[k] || '').trim();
-            if (!val) return;
-            if (k === 'D' && val.includes('|') && !(q.options && q.options.E)) {
-              val.split('|').map((s) => s.trim()).filter(Boolean).forEach((part) => rawList.push(part));
-            } else {
-              rawList.push(val);
+          const expanded = getExpandedOptions(q.options);
+          letters.forEach((key) => {
+            if (expanded[key]) {
+              choices.push({ key, label: `${key}. ${expanded[key]}` });
             }
-          });
-          rawList.forEach((text, idx) => {
-            const key = letters[idx] || String(idx + 1);
-            choices.push({ key, label: `${key}. ${text}` });
           });
         }
         choices.forEach((ch) => {
