@@ -559,6 +559,123 @@
       border-bottom: none;
     }
 
+    /* 每日分數與進步趨勢看板 */
+    .score-trend-box {
+      padding: 14px;
+      border-radius: 10px;
+      background: rgba(9, 12, 24, 0.58);
+      border: 1px solid rgba(56, 217, 169, 0.35);
+      margin-bottom: 14px;
+    }
+
+    .score-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .score-big-num {
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .score-delta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .score-delta-up {
+      background: rgba(56, 217, 169, 0.2);
+      color: #96f2d7;
+      border: 1px solid var(--accent-cyan);
+    }
+
+    .score-delta-down {
+      background: rgba(255, 107, 107, 0.2);
+      color: #ffa8a8;
+      border: 1px solid var(--accent-red);
+    }
+
+    .score-delta-flat {
+      background: rgba(255, 212, 59, 0.16);
+      color: var(--accent-gold);
+      border: 1px solid rgba(255, 212, 59, 0.5);
+    }
+
+    .score-bars-wrap {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(46px, 1fr));
+      gap: 8px;
+      align-items: end;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.1);
+    }
+
+    .score-bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+    }
+
+    .score-bar-val {
+      font-weight: 800;
+      color: #f8f9fa;
+    }
+
+    .score-bar-track {
+      width: 100%;
+      max-width: 34px;
+      height: 68px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .score-bar-col.is-today .score-bar-track {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 8px rgba(255, 212, 59, 0.3);
+    }
+
+    .score-bar-fill {
+      width: 100%;
+      border-radius: 4px 4px 0 0;
+      transition: height 0.25s ease;
+    }
+
+    .score-bar-fill.high {
+      background: linear-gradient(180deg, #63e6be, #20c997);
+    }
+
+    .score-bar-fill.mid {
+      background: linear-gradient(180deg, #ffe066, #fab005);
+    }
+
+    .score-bar-fill.low {
+      background: linear-gradient(180deg, #ff8787, #fa5252);
+    }
+
+    .mistake-today-group {
+      padding: 14px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(247, 103, 7, 0.16), rgba(9, 12, 24, 0.58));
+      border: 2px solid var(--accent-orange);
+      margin-bottom: 16px;
+    }
+
     /* 分科錯題本與科目弱點儀表板 */
     .mistake-summary-section {
       margin-bottom: 16px;
@@ -1401,6 +1518,14 @@
             <button id="btnStartRevenge" class="btn btn-red" type="button">🔥 開始復仇</button>
           </div>
 
+          <div class="score-trend-box">
+            <div style="font-weight: 800; font-size: 14px; color: var(--accent-cyan); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+              <span>📈 每日作答分數與進步趨勢（滿分 100 分）</span>
+              <span id="dailyScoreAvgBadge" class="tag">近 7 次平均：-</span>
+            </div>
+            <div id="dailyScoreContainer" class="brand-sub">尚無作答紀錄，完成一關後就會顯示每日得分與進步趨勢！</div>
+          </div>
+
           <div class="weakness-box">
             <div style="font-weight: 800; font-size: 14px; color: var(--accent-gold); margin-bottom: 6px;">
               📊 累計常錯題目紀錄（找出最不熟的題目）
@@ -1476,7 +1601,11 @@
         <!-- 分科切換頁籤＋狀態篩選 -->
         <div id="mistakeTabsBar" class="mistake-tabs-bar hidden">
           <div id="mistakeSubjectTabs" class="mistake-subject-tabs" role="tablist" aria-label="錯題科目切換"></div>
-          <div style="display: flex; align-items: center; gap: 8px;">
+         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+            <select id="mistakeSortFilter" class="select select-compact" aria-label="錯題排序方式">
+              <option value="latest">🕒 最新答錯（今日優先）</option>
+              <option value="count">🔥 錯誤次數由多到少</option>
+            </select>
             <select id="mistakeStatusFilter" class="select select-compact" aria-label="篩選復仇狀態">
               <option value="all">全部狀態</option>
               <option value="unrevenged">只看待復仇</option>
@@ -1796,6 +1925,8 @@
         mistakeSummary: [],
         mistakeSubjectFilter: '',
         mistakeStatusFilter: 'all',
+        mistakeSortMode: 'latest',
+        dailyScores: null,
         answeredIds: [],
         todayCorrectIds: [],
         sessionSeenIds: [],
@@ -2411,6 +2542,7 @@
         renderDailyStreakBanner();
         renderSubjects();
         renderRevengeBox();
+        renderDailyScoreBoard();
         renderWeaknessList();
         renderBoss();
         renderTeammates();
@@ -2466,6 +2598,87 @@
         }
       }
 
+      function renderDailyScoreBoard() {
+        const wrap = $('dailyScoreContainer');
+        const avgBadge = $('dailyScoreAvgBadge');
+        if (!wrap) return;
+
+        const ds = state.dailyScores;
+        const history = ds && Array.isArray(ds.history) ? ds.history : [];
+        if (history.length === 0) {
+          if (avgBadge) avgBadge.textContent = '近 7 次平均：-';
+          wrap.innerHTML = '尚無作答紀錄，完成一關後就會顯示每日得分與進步趨勢！';
+          return;
+        }
+
+        if (avgBadge) {
+          avgBadge.textContent =
+            ds.avg_score_7d !== null && ds.avg_score_7d !== undefined
+              ? `近 7 次平均：${ds.avg_score_7d} 分`
+              : '近 7 次平均：-';
+        }
+
+        const focus = ds.today || ds.latest || history[history.length - 1];
+        const focusLabel = focus.is_today
+          ? `今日得分（${focus.short_date}）`
+          : `最近作答日（${focus.short_date}，今日尚未作答）`;
+        const scoreColor =
+          focus.score >= 85 ? 'var(--accent-cyan)' : focus.score >= 70 ? 'var(--accent-gold)' : 'var(--accent-red)';
+
+        let deltaHtml = '<span class="score-delta-pill score-delta-flat">🌱 首日紀錄起跑</span>';
+        if (focus.delta !== null && focus.delta !== undefined) {
+          if (focus.delta > 0) {
+            deltaHtml = `<span class="score-delta-pill score-delta-up">📈 較前次進步 +${focus.delta} 分</span>`;
+          } else if (focus.delta < 0) {
+            deltaHtml = `<span class="score-delta-pill score-delta-down">📉 較前次退步 ${Math.abs(focus.delta)} 分</span>`;
+          } else {
+            deltaHtml = `<span class="score-delta-pill score-delta-flat">➡️ 與前次持平</span>`;
+          }
+        }
+
+        const secText =
+          focus.avg_seconds !== null && focus.avg_seconds !== undefined
+            ? ` ・ ⏱️ 平均 ${focus.avg_seconds} 秒／題`
+            : '';
+
+        const recentBars = history.slice(-7);
+        const barsHtml = recentBars
+          .map((d) => {
+            const tier = d.score >= 85 ? 'high' : d.score >= 70 ? 'mid' : 'low';
+            const barH = Math.max(8, Math.min(100, Number(d.score || 0)));
+            const dateLabel = d.is_today ? '今日' : d.short_date;
+            const titleText = `${d.date}：${d.score} 分（答對 ${d.correct}/${d.total} 題${d.avg_seconds ? `，平均 ${d.avg_seconds} 秒` : ''}）`;
+            return `
+              <div class="score-bar-col ${d.is_today ? 'is-today' : ''}" title="${escapeHtml(titleText)}">
+                <span class="score-bar-val">${d.score}</span>
+                <div class="score-bar-track">
+                  <div class="score-bar-fill ${tier}" style="height: ${barH}%;"></div>
+                </div>
+                <span style="color: ${d.is_today ? 'var(--accent-gold)' : 'var(--text-muted)'}; font-weight: ${d.is_today ? '800' : '600'};">${escapeHtml(dateLabel)}</span>
+                <span style="font-size: 10px; color: var(--text-muted);">${d.total}題</span>
+              </div>
+            `;
+          })
+          .join('');
+
+        wrap.innerHTML = `
+          <div class="score-head-row">
+            <div>
+              <div class="brand-sub">${escapeHtml(focusLabel)}</div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 2px;">
+                <span class="score-big-num" style="color: ${scoreColor};">${focus.score} 分</span>
+                ${deltaHtml}
+              </div>
+            </div>
+            <div class="brand-sub" style="text-align: right;">
+              答對 <strong style="color: #fff;">${focus.correct} / ${focus.total}</strong> 題${secText}
+            </div>
+          </div>
+          <div class="score-bars-wrap" aria-label="近期每日分數長條圖">${barsHtml}</div>
+        `;
+      }
+
+      function renderWeaknessList() {
       function renderWeaknessList() {
         const wrap = $('weaknessListContainer');
         const counts = state.wrongCounts || {};
@@ -2650,13 +2863,50 @@
         };
       }
 
+      function getMistakeTimestampMs(m) {
+        if (m && Number(m.last_wrong_ts) > 0) return Number(m.last_wrong_ts);
+        const s = String((m && m.last_wrong_time) || '').trim().replace(/-/g, '/');
+        const match = s.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+        if (match) {
+          return new Date(
+            Number(match[1]),
+            Number(match[2]) - 1,
+            Number(match[3]),
+            Number(match[4] || 0),
+            Number(match[5] || 0),
+            Number(match[6] || 0)
+          ).getTime();
+        }
+        return 0;
+      }
+
+      function isMistakeFromToday(m) {
+        if (!m) return false;
+        if (typeof m.is_wrong_today === 'boolean') return m.is_wrong_today;
+        const today = getTodayDateStringLocal();
+        const rawDate = String(m.last_wrong_date || m.last_wrong_time || '').trim().replace(/-/g, '/');
+        const match = rawDate.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})/);
+        if (!match) return false;
+        const norm = `${match[1]}/${match[2].padStart(2, '0')}/${match[3].padStart(2, '0')}`;
+        return norm === today;
+      }
+
       function getFilteredMistakeList() {
-        const list = state.mistakeBook || [];
-        return list.filter((m) => {
+        const list = (state.mistakeBook || []).filter((m) => {
           const subj = m.subject || '未分類';
           if (state.mistakeSubjectFilter && subj !== state.mistakeSubjectFilter) return false;
           if (state.mistakeStatusFilter === 'unrevenged' && !m.has_unrevenged) return false;
           return true;
+        });
+
+        return list.sort((a, b) => {
+          if (state.mistakeSortMode === 'count') {
+            return (Number(b.wrong_count || 0) - Number(a.wrong_count || 0)) ||
+              (getMistakeTimestampMs(b) - getMistakeTimestampMs(a));
+          }
+          return (Number(isMistakeFromToday(b)) - Number(isMistakeFromToday(a))) ||
+            (getMistakeTimestampMs(b) - getMistakeTimestampMs(a)) ||
+            (Number(b.wrong_count || 0) - Number(a.wrong_count || 0));
         });
       }
 
@@ -2730,11 +2980,13 @@
         const wrongAnsHtml = m.last_wrong_answer
           ? `<div class="brand-sub" style="color: #ffa8a8; margin-bottom: 4px;">最近誤選：${escapeHtml(m.last_wrong_answer)}</div>`
           : '';
-        const statusClass = m.has_unrevenged ? 'tag tag-wrong' : 'tag tag-perfect';
+       const statusClass = m.has_unrevenged ? 'tag tag-wrong' : 'tag tag-perfect';
+        const todayBadgeHtml = isMistakeFromToday(m) ? '<span class="tag tag-daily">🔥 今日新錯</span>' : '';
         return `
           <article class="pixel-card mistake-card">
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
               <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
+                ${todayBadgeHtml}
                 <span class="tag">${escapeHtml(m.subject || '未分類')}</span>
                 <span class="tag tag-unit">${escapeHtml(m.unit || '一般')}</span>
                 <span class="tag tag-wrong">累計錯 ${Number(m.wrong_count || 1)} 次</span>
@@ -2777,6 +3029,9 @@
 
         if (statusSel) {
           statusSel.value = state.mistakeStatusFilter;
+        }
+        if ($('mistakeSortFilter')) {
+          $('mistakeSortFilter').value = state.mistakeSortMode;
         }
 
         // 1. 渲染「科目弱點總覽」卡片
@@ -2912,6 +3167,58 @@
         }
 
         const qMap = new Map((state.questions || []).map((q) => [String(q.q_id), q]));
+
+        if (state.mistakeSortMode === 'latest') {
+          const todayItems = filteredList.filter((m) => isMistakeFromToday(m));
+          const earlierItems = filteredList.filter((m) => !isMistakeFromToday(m));
+          wrap.innerHTML = '';
+
+          if (todayItems.length > 0) {
+            const todaySec = document.createElement('section');
+            todaySec.className = 'mistake-today-group';
+            todaySec.innerHTML = `
+              <div class="mistake-subject-group-head">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+                  <strong style="font-size: 16px; color: #ffa94d;">🔥 今日錯題（${escapeHtml(getTodayDateStringLocal())}）</strong>
+                  <span class="tag tag-daily">${todayItems.length} 題</span>
+                </div>
+                <button class="btn btn-sm btn-orange btn-practice-today-mistakes" type="button">
+                  ⚔️ 立刻特訓今日錯題 (${todayItems.length})
+                </button>
+              </div>
+              <div>${todayItems.map((m) => renderSingleMistakeCardHtml(m, qMap)).join('')}</div>
+            `;
+            todaySec.querySelector('.btn-practice-today-mistakes').addEventListener('click', () => {
+              startStageBattle({
+                mode: 'normal',
+                forceQuestionIds: todayItems.map((x) => x.q_id),
+                customTitle: activeSubjLabel ? `🔥 今日「${activeSubjLabel}」錯題特訓` : '🔥 今日錯題即時特訓'
+              });
+            });
+            wrap.appendChild(todaySec);
+          } else {
+            const emptyToday = document.createElement('div');
+            emptyToday.className = 'unit-banner';
+            emptyToday.textContent = `✨ 今日（${getTodayDateStringLocal()}）目前沒有新的錯題，表現很穩喔！`;
+            wrap.appendChild(emptyToday);
+          }
+
+          if (earlierItems.length > 0) {
+            const oldSec = document.createElement('section');
+            oldSec.className = 'mistake-subject-group';
+            oldSec.innerHTML = `
+              <div class="mistake-subject-group-head">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+                  <strong style="font-size: 15px; color: var(--accent-gold);">📅 過往錯題（依最近答錯時間由新到舊）</strong>
+                  <span class="tag">${earlierItems.length} 題</span>
+                </div>
+              </div>
+              <div>${earlierItems.map((m) => renderSingleMistakeCardHtml(m, qMap)).join('')}</div>
+            `;
+            wrap.appendChild(oldSec);
+          }
+          return;
+        }
 
         if (state.mistakeSubjectFilter) {
           wrap.innerHTML = filteredList.map((m) => renderSingleMistakeCardHtml(m, qMap)).join('');
@@ -3739,6 +4046,7 @@
             if (res.wrongCounts) state.wrongCounts = res.wrongCounts;
             if (res.mistakeBook) state.mistakeBook = res.mistakeBook;
             if (Array.isArray(res.mistakeSummary)) state.mistakeSummary = res.mistakeSummary;
+            if (res.dailyScores !== undefined) state.dailyScores = res.dailyScores;
             if (res.answeredIds) {
               state.answeredIds = res.answeredIds;
             } else {
@@ -3758,8 +4066,10 @@
               const repeatPart = Number(s.repeatCorrectCount || 0) > 0
                 ? `（其中 ${s.repeatCorrectCount} 題今日已領過獎勵）`
                 : '';
+              const totalCnt = Number(s.totalCount || b.results.length || 0);
+              const stageScore = totalCnt > 0 ? Math.round((Number(s.correctCount || 0) / totalCnt) * 100) : 0;
               showToast(
-                `結算完成！答對 ${s.correctCount || 0}/${s.totalCount || b.results.length} 題${repeatPart}，獲得 🪙 ${s.earnedCoins || 0} 金幣${bonusPart}、${s.earnedXp || 0} XP${s.leveledUp ? ' 🎉 升級了！' : ''}`
+                `結算完成！本次得分 ${stageScore} 分（答對 ${s.correctCount || 0}/${totalCnt} 題${repeatPart}），獲得 🪙 ${s.earnedCoins || 0} 金幣${bonusPart}、${s.earnedXp || 0} XP${s.leveledUp ? ' 🎉 升級了！' : ''}`
               );
             }
           } catch (err) {
@@ -4015,6 +4325,8 @@
             state.mistakeSummary = Array.isArray(res.mistakeSummary) ? res.mistakeSummary : [];
             state.mistakeSubjectFilter = '';
             state.mistakeStatusFilter = 'all';
+            state.mistakeSortMode = 'latest';
+            state.dailyScores = res.dailyScores || null;
             state.answeredIds = res.answeredIds || [];
             state.todayCorrectIds = res.todayCorrectIds || [];
             state.sessionSeenIds = [];
@@ -4039,6 +4351,8 @@
         state.mistakeSummary = [];
         state.mistakeSubjectFilter = '';
         state.mistakeStatusFilter = 'all';
+        state.mistakeSortMode = 'latest';
+        state.dailyScores = null;
         state.answeredIds = [];
         state.todayCorrectIds = [];
         state.sessionSeenIds = [];
@@ -4065,6 +4379,7 @@
             state.wrongCounts = res.wrongCounts || {};
             state.mistakeBook = res.mistakeBook || [];
             state.mistakeSummary = Array.isArray(res.mistakeSummary) ? res.mistakeSummary : [];
+            state.dailyScores = res.dailyScores || null;
             state.answeredIds = res.answeredIds || [];
             state.todayCorrectIds = res.todayCorrectIds || [];
             state.boss = res.boss || null;
@@ -4103,6 +4418,11 @@
 
       $('mistakeStatusFilter').addEventListener('change', (e) => {
         state.mistakeStatusFilter = e.target.value || 'all';
+        renderMistakeBook();
+      });
+
+      $('mistakeSortFilter').addEventListener('change', (e) => {
+        state.mistakeSortMode = e.target.value || 'latest';
         renderMistakeBook();
       });
 
