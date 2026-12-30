@@ -206,6 +206,71 @@
       100% { transform: scale(1); opacity: 1; }
     }
 
+    @keyframes battleShake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-6px, -3px); }
+      30% { transform: translate(6px, 3px); }
+      45% { transform: translate(-5px, 2px); }
+      60% { transform: translate(5px, -2px); }
+      75% { transform: translate(-3px, 1px); }
+    }
+
+    @keyframes critFloatUp {
+      0% { transform: translate(-50%, 12px) scale(0.75); opacity: 0; }
+      18% { transform: translate(-50%, -4px) scale(1.12); opacity: 1; }
+      75% { transform: translate(-50%, -34px) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -56px) scale(0.95); opacity: 0; }
+    }
+
+    .battle-box {
+      position: relative;
+    }
+
+    .battle-box.crit-shake {
+      animation: battleShake 0.42s ease-out;
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 22px rgba(255, 212, 59, 0.55), var(--pixel-shadow), inset 0 0 0 2px var(--border-dark);
+    }
+
+    .crit-fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    .crit-float-text {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      transform: translateX(-50%);
+      padding: 8px 16px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(247, 103, 7, 0.94), rgba(255, 212, 59, 0.94));
+      border: 2px solid #fff9db;
+      box-shadow: 0 4px 0 #090c18, 0 0 18px rgba(255, 212, 59, 0.75);
+      color: #18191a;
+      font-size: 16px;
+      font-weight: 900;
+      white-space: nowrap;
+      text-align: center;
+      animation: critFloatUp 1.15s ease-out forwards;
+    }
+
+    .combo-pill {
+      background: rgba(255, 146, 43, 0.22);
+      color: #ffd8a8;
+      border: 1px solid var(--accent-orange);
+    }
+
+    .combo-pill.crit-ready {
+      background: linear-gradient(135deg, #ffa94d, #ffd43b);
+      color: #18191a;
+      border-color: #fff9db;
+      box-shadow: 0 0 10px rgba(255, 212, 59, 0.55);
+    }
+
     .player-hud {
       display: flex;
       flex-wrap: wrap;
@@ -1455,6 +1520,7 @@
 
       <div class="topbar-actions">
         <span id="globalBusyBadge" class="loading-pill hidden">⏳ 雲端處理中...</span>
+        <button id="btnToggleSound" class="btn btn-sm btn-ghost" type="button" title="切換 8-Bit 復古音效">🔊 音效開</button>
         <button id="btnOpenSettings" class="btn btn-sm btn-ghost" type="button">⚙️ 連線設定</button>
         <button id="btnOpenParentAdmin" class="btn btn-sm btn-purple hidden" type="button">🔑 家長後台</button>
         <button id="btnSyncData" class="btn btn-sm btn-cyan hidden" type="button">🔄 同步</button>
@@ -1651,6 +1717,7 @@
 
       <!-- 戰鬥關卡畫面 -->
       <section id="battleView" class="pixel-box battle-box hidden">
+        <div id="critFxLayer" class="crit-fx-layer" aria-hidden="true"></div>
         <div class="battle-top">
           <div>
             <span id="battleModeTag" class="tag tag-unit">一般闖關</span>
@@ -1658,6 +1725,7 @@
             <strong id="battleTitle" style="margin-left: 8px; font-size: 16px;">關卡挑戰</strong>
           </div>
           <div style="display: flex; align-items: center; gap: 10px;">
+            <span id="battleComboBadge" class="tag combo-pill hidden">🔥 1 連擊</span>
             <span id="battleProgress" style="font-weight: 800; color: var(--accent-gold);">第 1 / 6 題</span>
             <button id="btnAbortBattle" class="btn btn-sm btn-ghost" type="button">↩ 返回地圖</button>
           </div>
@@ -1938,7 +2006,8 @@
       const DEFAULT_API_URL =
         'https://script.google.com/macros/s/AKfycbzZQUom2nB7xzEgs24qvzbPqW-omL1rBdaha4xoeA3mNoG3JMoIcuwJSKf3m23S39Ff/exec';
       const STORAGE_KEYS = {
-        API_URL: 'pixel_academy_api_url_v1'
+        API_URL: 'pixel_academy_api_url_v1',
+        SOUND_MUTED: 'pixel_academy_sound_muted_v1'
       };
 
       // 自動清除舊版可能殘留的離線模式設定
@@ -1988,7 +2057,8 @@
         parentPin: '',
         parentDashboard: null,
         redeemFilter: 'all',
-        pendingRequests: 0
+        pendingRequests: 0,
+        soundMuted: localStorage.getItem(STORAGE_KEYS.SOUND_MUTED) === '1'
       };
 
       function getTodayDateStringLocal() {
@@ -2007,6 +2077,169 @@
         el.classList.remove('hidden');
         clearTimeout(showToast._timer);
         showToast._timer = setTimeout(() => el.classList.add('hidden'), 3800);
+      }
+
+      // 8-Bit 復古音效合成器（免外部音檔，使用 Web Audio API）
+      const soundFx = (function () {
+        let audioCtx = null;
+
+        function getCtx() {
+          if (state.soundMuted) return null;
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        }
+
+        function playTone(ctx, freq, startOffset, duration, type, peakGain) {
+          const now = ctx.currentTime + startOffset;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || 'square';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(peakGain || 0.08, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        }
+
+        return {
+          play: function (kind) {
+            try {
+              const ctx = getCtx();
+              if (!ctx) return;
+
+              if (kind === 'correct') {
+                // 清脆 8-Bit 金幣聲
+                playTone(ctx, 987.77, 0.0, 0.08, 'square', 0.07);   // B5
+                playTone(ctx, 1318.51, 0.08, 0.18, 'square', 0.07); // E6
+              } else if (kind === 'wrong') {
+                // 低沉復古扣血聲
+                playTone(ctx, 246.94, 0.0, 0.13, 'sawtooth', 0.07); // B3
+                playTone(ctx, 185.0, 0.12, 0.22, 'sawtooth', 0.07); // F#3
+              } else if (kind === 'crit') {
+                // 3 連擊爆擊重擊＋高音爬階
+                playTone(ctx, 130.81, 0.0, 0.14, 'triangle', 0.18); // C3 重擊低音
+                playTone(ctx, 523.25, 0.0, 0.07, 'square', 0.08);   // C5
+                playTone(ctx, 659.25, 0.06, 0.07, 'square', 0.08);  // E5
+                playTone(ctx, 783.99, 0.12, 0.08, 'square', 0.08);  // G5
+                playTone(ctx, 1046.5, 0.18, 0.12, 'square', 0.09);  // C6
+                playTone(ctx, 1318.51, 0.28, 0.22, 'square', 0.09); // E6
+              } else if (kind === 'victory') {
+                // 過關勝利旋律
+                playTone(ctx, 523.25, 0.0, 0.1, 'square', 0.07);
+                playTone(ctx, 659.25, 0.1, 0.1, 'square', 0.07);
+                playTone(ctx, 783.99, 0.2, 0.1, 'square', 0.07);
+                playTone(ctx, 1046.5, 0.3, 0.28, 'square', 0.08);
+              } else if (kind === 'chest') {
+                // 開啟黃金寶箱大獎旋律
+                const notes = [523.25, 587.33, 659.25, 783.99, 1046.5, 1318.51];
+                notes.forEach((n, idx) => {
+                  playTone(ctx, n, idx * 0.075, idx === notes.length - 1 ? 0.32 : 0.09, 'square', 0.08);
+                });
+              } else if (kind === 'toggle') {
+                playTone(ctx, 880, 0.0, 0.06, 'square', 0.06);
+              }
+            } catch (ignore) {}
+          }
+        };
+      })();
+
+      function updateSoundButtonUI() {
+        const btn = $('btnToggleSound');
+        if (!btn) return;
+        btn.textContent = state.soundMuted ? '🔇 已靜音' : '🔊 音效開';
+        btn.classList.toggle('btn-ghost', state.soundMuted);
+        btn.classList.toggle('btn-cyan', !state.soundMuted);
+      }
+
+      function updateComboBadge(b) {
+        const badge = $('battleComboBadge');
+        if (!badge) return;
+        const combo = Number((b && b.combo) || 0);
+        if (combo <= 0) {
+          badge.classList.add('hidden');
+          badge.classList.remove('crit-ready');
+          return;
+        }
+        badge.classList.remove('hidden');
+        if (combo >= 3) {
+          badge.textContent = `💥 ${combo} 連擊爆擊！`;
+          badge.classList.add('crit-ready');
+        } else {
+          badge.textContent = `🔥 ${combo} 連擊（滿 3 爆擊）`;
+          badge.classList.remove('crit-ready');
+        }
+      }
+
+      function triggerCritVisual(combo, critDmg) {
+        const battleEl = $('battleView');
+        const layer = $('critFxLayer');
+        if (battleEl) {
+          battleEl.classList.remove('crit-shake');
+          void battleEl.offsetWidth;
+          battleEl.classList.add('crit-shake');
+          clearTimeout(triggerCritVisual._shakeTimer);
+          triggerCritVisual._shakeTimer = setTimeout(() => {
+            battleEl.classList.remove('crit-shake');
+          }, 520);
+        }
+        if (layer) {
+          const hasBoss = Boolean(state.boss && state.boss.status === '進行中');
+          const el = document.createElement('div');
+          el.className = 'crit-float-text';
+          el.textContent = hasBoss
+            ? `💥 CRITICAL! ${combo}連擊！魔王 -${critDmg} HP`
+            : `💥 CRITICAL! ${combo}連擊大爆擊！`;
+          layer.appendChild(el);
+          setTimeout(() => el.remove(), 1200);
+        }
+      }
+
+      // 判定作答是否滿 3 秒累積連擊、觸發爆擊動畫與對應 8-Bit 音效
+      function evaluateComboAndSound(b, isCorrect, spentSeconds) {
+        const MIN_THINK_SEC = 3;
+        const baseDmg = Number(state.settings.答對扣魔王血量 || 10);
+
+        if (!isCorrect) {
+          b.combo = 0;
+          updateComboBadge(b);
+          soundFx.play('wrong');
+          return { suffix: '', isCrit: false };
+        }
+
+        if (spentSeconds < MIN_THINK_SEC) {
+          updateComboBadge(b);
+          soundFx.play('correct');
+          return { suffix: `・⚡ 未滿 ${MIN_THINK_SEC} 秒不集氣`, isCrit: false };
+        }
+
+        b.combo = (b.combo || 0) + 1;
+        if (b.combo > (b.maxCombo || 0)) b.maxCombo = b.combo;
+        updateComboBadge(b);
+
+        if (b.combo >= 3) {
+          b.critCount = (b.critCount || 0) + 1;
+          const critDmg = Math.round(baseDmg * 1.5);
+          soundFx.play('crit');
+          triggerCritVisual(b.combo, critDmg);
+          const hasBoss = Boolean(state.boss && state.boss.status === '進行中');
+          return {
+            suffix: hasBoss
+              ? `・💥 ${b.combo}連擊爆擊！魔王 -${critDmg} HP`
+              : `・💥 ${b.combo}連擊爆擊！`,
+            isCrit: true
+          };
+        }
+
+        soundFx.play('correct');
+        return { suffix: `・🔥 ${b.combo}連擊集氣中`, isCrit: false };
       }
 
       function setGlobalBusy(isBusy, labelText) {
@@ -2362,10 +2595,11 @@
 
         const normUser = normalizeBlankAnswer(userRaw);
         const isCorrect = acceptableList.includes(normUser);
+        const fx = evaluateComboAndSound(b, isCorrect, spentSeconds);
 
         if (isCorrect) {
-          $('feedbackTitle').textContent = `🎉 答對了！（正確答案：${expectedRaw}・⏱️ ${spentSeconds} 秒）`;
-          $('feedbackTitle').style.color = 'var(--accent-cyan)';
+          $('feedbackTitle').textContent = `🎉 答對了！（正確答案：${expectedRaw}・⏱️ ${spentSeconds} 秒${fx.suffix}）`;
+          $('feedbackTitle').style.color = fx.isCrit ? 'var(--accent-gold)' : 'var(--accent-cyan)';
         } else {
           $('feedbackTitle').textContent = `💥 答錯了！正確答案：${expectedRaw}（你填的是：${userRaw}・⏱️ ${spentSeconds} 秒）`;
           $('feedbackTitle').style.color = 'var(--accent-red)';
@@ -2378,7 +2612,8 @@
           q_id: q.q_id,
           is_correct: isCorrect,
           user_answer: userRaw,
-          spent_seconds: spentSeconds
+          spent_seconds: spentSeconds,
+          is_crit: fx.isCrit
         });
         $('btnNextQuestion').textContent =
           b.index + 1 >= b.questions.length ? '🏆 完成關卡結算' : '下一題 ▶';
@@ -3640,6 +3875,9 @@
           selectedKeys: new Set(),
           currentChoiceMap: null,
           questionStartTime: 0,
+          combo: 0,
+          maxCombo: 0,
+          critCount: 0,
           _submitting: false
         };
 
@@ -3667,6 +3905,7 @@
         $('notesView').classList.add('hidden');
         $('mistakesView').classList.add('hidden');
         $('battleView').classList.remove('hidden');
+        updateComboBadge(state.battle);
         renderBattleQuestion();
       }
 
@@ -3898,10 +4137,11 @@
           .map((k) => (map.origToDisplay && map.origToDisplay[k]) || k)
           .sort();
         const formattedAns = correctDisplayKeys.join('、') || String(q.answer || '');
+        const fx = evaluateComboAndSound(b, isCorrect, spentSeconds);
 
         if (isCorrect) {
-          $('feedbackTitle').textContent = `🎉 全部答對了！（正確組合：${formattedAns}・⏱️ ${spentSeconds} 秒）`;
-          $('feedbackTitle').style.color = 'var(--accent-cyan)';
+          $('feedbackTitle').textContent = `🎉 全部答對了！（正確組合：${formattedAns}・⏱️ ${spentSeconds} 秒${fx.suffix}）`;
+          $('feedbackTitle').style.color = fx.isCrit ? 'var(--accent-gold)' : 'var(--accent-cyan)';
         } else {
           $('feedbackTitle').textContent = `💥 差一點！正確組合是：${formattedAns}（你選了：${chosenDisplayKeys.join('、')}・⏱️ ${spentSeconds} 秒）`;
           $('feedbackTitle').style.color = 'var(--accent-red)';
@@ -3914,7 +4154,8 @@
           q_id: q.q_id,
           is_correct: isCorrect,
           user_answer: chosenLabels.join(' / '),
-          spent_seconds: spentSeconds
+          spent_seconds: spentSeconds,
+          is_crit: fx.isCrit
         });
    
        $('btnNextQuestion').textContent =
@@ -3946,10 +4187,12 @@
           displayAnsText = map.origToDisplayLabel[ans];
         }
 
+        const fx = evaluateComboAndSound(b, isCorrect, spentSeconds);
+
         if (isCorrect) {
           clickedBtn.classList.add('correct');
-          $('feedbackTitle').textContent = `🎉 答對了！發動攻擊！（⏱️ ${spentSeconds} 秒）`;
-          $('feedbackTitle').style.color = 'var(--accent-cyan)';
+          $('feedbackTitle').textContent = `🎉 答對了！發動攻擊！（⏱️ ${spentSeconds} 秒${fx.suffix}）`;
+          $('feedbackTitle').style.color = fx.isCrit ? 'var(--accent-gold)' : 'var(--accent-cyan)';
         } else {
           clickedBtn.classList.add('wrong');
           allBtns.forEach((btn) => {
@@ -3972,7 +4215,8 @@
           q_id: q.q_id,
           is_correct: isCorrect,
           user_answer: userAnsText,
-          spent_seconds: spentSeconds
+          spent_seconds: spentSeconds,
+          is_crit: fx.isCrit
         });
         $('btnNextQuestion').textContent =
           b.index + 1 >= b.questions.length ? '🏆 完成關卡結算' : '下一題 ▶';
@@ -4005,6 +4249,7 @@
         $('btnCloseDailyReward').className = 'btn btn-gold';
 
         const unlockedChest = Boolean(s.unlockedChest);
+        soundFx.play(unlockedChest ? 'chest' : 'victory');
         $('dailyRewardIcon').textContent = unlockedChest ? '🎁✨' : '🔥';
         $('dailyRewardTitle').textContent = unlockedChest
           ? `恭喜達成連勝 ${s.dailyStreak} 天！`
@@ -4104,8 +4349,10 @@
                 : '';
               const totalCnt = Number(s.totalCount || b.results.length || 0);
               const stageScore = totalCnt > 0 ? Math.round((Number(s.correctCount || 0) / totalCnt) * 100) : 0;
+              const critPart = (b.critCount || 0) > 0 ? `、💥 觸發 ${b.critCount} 次爆擊` : '';
+              if (Number(s.correctCount || 0) > 0) soundFx.play('victory');
               showToast(
-                `結算完成！本次得分 ${stageScore} 分（答對 ${s.correctCount || 0}/${totalCnt} 題${repeatPart}），獲得 🪙 ${s.earnedCoins || 0} 金幣${bonusPart}、${s.earnedXp || 0} XP${s.leveledUp ? ' 🎉 升級了！' : ''}`
+                `結算完成！本次得分 ${stageScore} 分（答對 ${s.correctCount || 0}/${totalCnt} 題${repeatPart}），獲得 🪙 ${s.earnedCoins || 0} 金幣${bonusPart}、${s.earnedXp || 0} XP${critPart}${s.leveledUp ? ' 🎉 升級了！' : ''}`
               );
             }
           } catch (err) {
@@ -4739,6 +4986,15 @@
         }
       });
 
+      $('btnToggleSound').addEventListener('click', () => {
+        state.soundMuted = !state.soundMuted;
+        localStorage.setItem(STORAGE_KEYS.SOUND_MUTED, state.soundMuted ? '1' : '0');
+        updateSoundButtonUI();
+        if (!state.soundMuted) soundFx.play('toggle');
+        showToast(state.soundMuted ? '🔇 已切換為靜音模式' : '🔊 已開啟 8-Bit 復古音效');
+      });
+
+      updateSoundButtonUI();
       updateModeBadge();
       renderAll();
     })();
