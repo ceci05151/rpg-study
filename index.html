@@ -568,6 +568,39 @@
       margin-bottom: 14px;
     }
 
+    .score-subject-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .score-sub-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+      color: #dee2e6;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .score-sub-tab:hover {
+      border-color: var(--accent-cyan);
+      color: #fff;
+    }
+
+    .score-sub-tab.active {
+      background: var(--accent-cyan);
+      color: #0b221b;
+      border-color: var(--accent-cyan);
+    }
+
     .score-head-row {
       display: flex;
       flex-wrap: wrap;
@@ -1520,7 +1553,7 @@
 
           <div class="score-trend-box">
             <div style="font-weight: 800; font-size: 14px; color: var(--accent-cyan); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-              <span>📈 每日作答分數與進步趨勢（滿分 100 分）</span>
+              <span>📈 各科每日分數與進步趨勢（滿分 100 分）</span>
               <span id="dailyScoreAvgBadge" class="tag">近 7 次平均：-</span>
             </div>
             <div id="dailyScoreContainer" class="brand-sub">尚無作答紀錄，完成一關後就會顯示每日得分與進步趨勢！</div>
@@ -1927,6 +1960,7 @@
         mistakeStatusFilter: 'all',
         mistakeSortMode: 'latest',
         dailyScores: null,
+        dailyScoreSubject: '',
         answeredIds: [],
         todayCorrectIds: [],
         sessionSeenIds: [],
@@ -2604,35 +2638,66 @@
         if (!wrap) return;
 
         const ds = state.dailyScores;
-        const history = ds && Array.isArray(ds.history) ? ds.history : [];
-        if (history.length === 0) {
+        const bySubject = ds && ds.bySubject ? ds.bySubject : null;
+        const subjects = ds && Array.isArray(ds.subjects) ? ds.subjects.filter((s) => bySubject && bySubject[s]) : [];
+
+        if (!bySubject || subjects.length === 0) {
           if (avgBadge) avgBadge.textContent = '近 7 次平均：-';
-          wrap.innerHTML = '尚無作答紀錄，完成一關後就會顯示每日得分與進步趨勢！';
+          wrap.innerHTML = '尚無單科作答紀錄，完成一關後就會顯示各科每日得分與進步趨勢！';
           return;
         }
 
-        if (avgBadge) {
-          avgBadge.textContent =
-            ds.avg_score_7d !== null && ds.avg_score_7d !== undefined
-              ? `近 7 次平均：${ds.avg_score_7d} 分`
-              : '近 7 次平均：-';
+        // 若尚未選擇科目，預設挑選最近一次有作答的科目
+        if (!state.dailyScoreSubject || !bySubject[state.dailyScoreSubject]) {
+          let bestSubj = subjects[0];
+          let bestDate = '';
+          subjects.forEach((subj) => {
+            const lat = bySubject[subj] && bySubject[subj].latest;
+            const d = (lat && lat.date) || '';
+            if (d > bestDate) {
+              bestDate = d;
+              bestSubj = subj;
+            }
+          });
+          state.dailyScoreSubject = bestSubj;
         }
 
-        const focus = ds.today || ds.latest || history[history.length - 1];
+        const activeSubj = state.dailyScoreSubject;
+        const subjData = bySubject[activeSubj];
+        const history = Array.isArray(subjData.history) ? subjData.history : [];
+
+        if (avgBadge) {
+          avgBadge.textContent =
+            subjData.avg_score_7d !== null && subjData.avg_score_7d !== undefined
+              ? `${activeSubj}近 7 次平均：${subjData.avg_score_7d} 分`
+              : `${activeSubj}近 7 次平均：-`;
+        }
+
+        const tabsHtml = subjects
+          .map((subj) => {
+            const info = bySubject[subj];
+            const lat = info && (info.today || info.latest);
+            const scoreTag = lat ? ` ${lat.score}分` : '';
+            const todayDot = lat && lat.is_today ? '●' : '';
+            return `<button type="button" class="score-sub-tab ${subj === activeSubj ? 'active' : ''}" data-score-subj="${escapeHtml(subj)}">${todayDot ? '<span style="color:#ffd43b;">●</span>' : ''}📘 ${escapeHtml(subj)}${escapeHtml(scoreTag)}</button>`;
+          })
+          .join('');
+
+        const focus = subjData.today || subjData.latest || history[history.length - 1];
         const focusLabel = focus.is_today
-          ? `今日得分（${focus.short_date}）`
-          : `最近作答日（${focus.short_date}，今日尚未作答）`;
+          ? `【${activeSubj}】今日得分（${focus.short_date}）`
+          : `【${activeSubj}】最近作答日（${focus.short_date}，今日尚未作答）`;
         const scoreColor =
           focus.score >= 85 ? 'var(--accent-cyan)' : focus.score >= 70 ? 'var(--accent-gold)' : 'var(--accent-red)';
 
-        let deltaHtml = '<span class="score-delta-pill score-delta-flat">🌱 首日紀錄起跑</span>';
+        let deltaHtml = '<span class="score-delta-pill score-delta-flat">🌱 本科首日紀錄起跑</span>';
         if (focus.delta !== null && focus.delta !== undefined) {
           if (focus.delta > 0) {
-            deltaHtml = `<span class="score-delta-pill score-delta-up">📈 較前次進步 +${focus.delta} 分</span>`;
+            deltaHtml = `<span class="score-delta-pill score-delta-up">📈 較上次${escapeHtml(activeSubj)}進步 +${focus.delta} 分</span>`;
           } else if (focus.delta < 0) {
-            deltaHtml = `<span class="score-delta-pill score-delta-down">📉 較前次退步 ${Math.abs(focus.delta)} 分</span>`;
+            deltaHtml = `<span class="score-delta-pill score-delta-down">📉 較上次${escapeHtml(activeSubj)}退步 ${Math.abs(focus.delta)} 分</span>`;
           } else {
-            deltaHtml = `<span class="score-delta-pill score-delta-flat">➡️ 與前次持平</span>`;
+            deltaHtml = `<span class="score-delta-pill score-delta-flat">➡️ 與上次${escapeHtml(activeSubj)}持平</span>`;
           }
         }
 
@@ -2647,7 +2712,7 @@
             const tier = d.score >= 85 ? 'high' : d.score >= 70 ? 'mid' : 'low';
             const barH = Math.max(8, Math.min(100, Number(d.score || 0)));
             const dateLabel = d.is_today ? '今日' : d.short_date;
-            const titleText = `${d.date}：${d.score} 分（答對 ${d.correct}/${d.total} 題${d.avg_seconds ? `，平均 ${d.avg_seconds} 秒` : ''}）`;
+            const titleText = `${activeSubj} ${d.date}：${d.score} 分（答對 ${d.correct}/${d.total} 題${d.avg_seconds ? `，平均 ${d.avg_seconds} 秒` : ''}）`;
             return `
               <div class="score-bar-col ${d.is_today ? 'is-today' : ''}" title="${escapeHtml(titleText)}">
                 <span class="score-bar-val">${d.score}</span>
@@ -2662,6 +2727,7 @@
           .join('');
 
         wrap.innerHTML = `
+          <div class="score-subject-tabs" role="tablist" aria-label="單科分數切換">${tabsHtml}</div>
           <div class="score-head-row">
             <div>
               <div class="brand-sub">${escapeHtml(focusLabel)}</div>
@@ -2674,8 +2740,15 @@
               答對 <strong style="color: #fff;">${focus.correct} / ${focus.total}</strong> 題${secText}
             </div>
           </div>
-          <div class="score-bars-wrap" aria-label="近期每日分數長條圖">${barsHtml}</div>
+          <div class="score-bars-wrap" aria-label="${escapeHtml(activeSubj)}近期每日分數長條圖">${barsHtml}</div>
         `;
+
+        wrap.querySelectorAll('[data-score-subj]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.dailyScoreSubject = btn.getAttribute('data-score-subj') || '';
+            renderDailyScoreBoard();
+          });
+        });
       }
 
       function renderWeaknessList() {
@@ -4003,7 +4076,13 @@
             if (res.wrongCounts) state.wrongCounts = res.wrongCounts;
             if (res.mistakeBook) state.mistakeBook = res.mistakeBook;
             if (Array.isArray(res.mistakeSummary)) state.mistakeSummary = res.mistakeSummary;
-            if (res.dailyScores !== undefined) state.dailyScores = res.dailyScores;
+           if (res.dailyScores !== undefined) state.dailyScores = res.dailyScores;
+            const stageSubjects = Array.from(
+              new Set((b.questions || []).map((q) => String(q.subject || '').trim()).filter(Boolean))
+            );
+            if (stageSubjects.length === 1) {
+              state.dailyScoreSubject = stageSubjects[0];
+            }
             if (res.answeredIds) {
               state.answeredIds = res.answeredIds;
             } else {
@@ -4284,6 +4363,7 @@
             state.mistakeStatusFilter = 'all';
             state.mistakeSortMode = 'latest';
             state.dailyScores = res.dailyScores || null;
+            state.dailyScoreSubject = '';
             state.answeredIds = res.answeredIds || [];
             state.todayCorrectIds = res.todayCorrectIds || [];
             state.sessionSeenIds = [];
@@ -4310,6 +4390,7 @@
         state.mistakeStatusFilter = 'all';
         state.mistakeSortMode = 'latest';
         state.dailyScores = null;
+        state.dailyScoreSubject = '';
         state.answeredIds = [];
         state.todayCorrectIds = [];
         state.sessionSeenIds = [];
