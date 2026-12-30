@@ -516,11 +516,15 @@
       margin-bottom: 4px;
     }
 
-    .subject-meta {
+   .subject-meta {
       font-size: 12px;
       color: var(--text-muted);
     }
 
+    .subject-new-badge {
+      color: var(--accent-cyan);
+      font-weight: 800;
+    }
     .revenge-card {
       padding: 14px 16px;
       background: linear-gradient(135deg, rgba(255, 107, 107, 0.16), rgba(177, 151, 252, 0.14));
@@ -1288,7 +1292,7 @@
         </svg>
         <div>
           <h1 class="brand-title">像素冒險複習學院</h1>
-          <div id="modeBadge" class="brand-sub">雲端連線模式・v3.6 分科錯題本</div>
+          <div id="modeBadge" class="brand-sub">雲端連線模式・v3.7 洗牌＋秒數追蹤</div>
         </div>
       </div>
 
@@ -1499,6 +1503,7 @@
 
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
           <span id="questionMeta" class="brand-sub"></span>
+          <span id="newQuestionBadge" class="tag tag-perfect hidden">✨ 新題</span>
           <span id="multiChoiceBadge" class="tag tag-multi hidden">☑️ 複選題・可選多個（選完按送出）</span>
         </div>
         <div id="questionText" class="question-text"></div>
@@ -1793,6 +1798,7 @@
         mistakeStatusFilter: 'all',
         answeredIds: [],
         todayCorrectIds: [],
+        sessionSeenIds: [],
         boss: null,
         shop: [],
         weeklyRedemptions: {},
@@ -2101,6 +2107,72 @@
           .replace(/[，,、；;／/]+/g, '、');
       }
 
+      // 計算單題作答秒數（精確至 0.1 秒）
+      function getQuestionSpentSeconds(b) {
+        if (!b || !b.questionStartTime) return 0;
+        const elapsedMs = Math.max(0, Date.now() - b.questionStartTime);
+        return Math.min(3600, Math.max(0.1, Math.round(elapsedMs / 100) / 10));
+      }
+
+      // 判斷該題選項是否適合隨機洗牌（自動避開「以上皆是／以上都有可能」等與位置相關題目）
+      function shouldShuffleOptions(q, expandedOpts) {
+        if (!q || q.type === '是非' || isFillBlankQuestion(q)) return false;
+        const keys = Object.keys(expandedOpts || {});
+        if (keys.length < 2) return false;
+
+        const qText = String(q.question || '');
+        const allTexts = keys.map((k) => String(expandedOpts[k] || ''));
+        const positionalPattern = /以上皆|以上都|以上均|以上選|皆是|皆非|皆對|皆錯|均正確|均錯誤|皆正確|皆錯誤|都正確|都錯誤|選項\s*[A-H]|[A-H]\s*[、,，和與及]\s*[A-H]/i;
+
+        if (allTexts.some((t) => positionalPattern.test(t))) return false;
+        if (/選項\s*[A-H]/i.test(qText)) return false;
+        return true;
+      }
+
+      // 優先排序未寫過的題目（1.從未作答且本次未看過 → 2.從未作答 → 3.非今日已答對 → 4.今日已答對）
+      function prioritizeUnseenQuestions(candidates) {
+        const answeredSet = new Set((state.answeredIds || []).map(String));
+        const sessionSeenSet = new Set((state.sessionSeenIds || []).map(String));
+        const todayCorrectSet = new Set((state.todayCorrectIds || []).map(String));
+
+        const unseenFresh = [];
+        const unseenSession = [];
+        const seenNotTodayFresh = [];
+        const seenNotToday = [];
+        const doneTodayFresh = [];
+        const doneToday = [];
+
+        (candidates || []).forEach((q) => {
+          const id = String(q.q_id);
+          const isAnswered = answeredSet.has(id);
+          const isSessionSeen = sessionSeenSet.has(id);
+          const isDoneToday = todayCorrectSet.has(id);
+
+          if (!isAnswered && !isSessionSeen) {
+            unseenFresh.push(q);
+          } else if (!isAnswered) {
+            unseenSession.push(q);
+          } else if (!isDoneToday && !isSessionSeen) {
+            seenNotTodayFresh.push(q);
+          } else if (!isDoneToday) {
+            seenNotToday.push(q);
+          } else if (!isSessionSeen) {
+            doneTodayFresh.push(q);
+          } else {
+            doneToday.push(q);
+          }
+        });
+
+        return [
+          ...shuffleArray(unseenFresh),
+          ...shuffleArray(unseenSession),
+          ...shuffleArray(seenNotTodayFresh),
+          ...shuffleArray(seenNotToday),
+          ...shuffleArray(doneTodayFresh),
+          ...shuffleArray(doneToday)
+        ];
+      }
+
       function submitFillBlankAnswer() {
         const b = state.battle;
         if (!b || b.answered) return;
@@ -2112,6 +2184,7 @@
           return;
         }
 
+        const spentSeconds = getQuestionSpentSeconds(b);
         b.answered = true;
         if (inputEl) inputEl.disabled = true;
         $('btnSubmitFillBlank').classList.add('hidden');
@@ -2126,10 +2199,10 @@
         const isCorrect = acceptableList.includes(normUser);
 
         if (isCorrect) {
-          $('feedbackTitle').textContent = `🎉 答對了！（正確答案：${expectedRaw}）`;
+          $('feedbackTitle').textContent = `🎉 答對了！（正確答案：${expectedRaw}・⏱️ ${spentSeconds} 秒）`;
           $('feedbackTitle').style.color = 'var(--accent-cyan)';
         } else {
-          $('feedbackTitle').textContent = `💥 答錯了！正確答案：${expectedRaw}（你填的是：${userRaw}）`;
+          $('feedbackTitle').textContent = `💥 答錯了！正確答案：${expectedRaw}（你填的是：${userRaw}・⏱️ ${spentSeconds} 秒）`;
           $('feedbackTitle').style.color = 'var(--accent-red)';
         }
 
@@ -2139,7 +2212,8 @@
         b.results.push({
           q_id: q.q_id,
           is_correct: isCorrect,
-          user_answer: userRaw
+          user_answer: userRaw,
+          spent_seconds: spentSeconds
         });
         $('btnNextQuestion').textContent =
           b.index + 1 >= b.questions.length ? '🏆 完成關卡結算' : '下一題 ▶';
@@ -2153,7 +2227,7 @@
       }
 
       function updateModeBadge() {
-        $('modeBadge').textContent = '雲端連線模式・v3.6 分科錯題本';
+        $('modeBadge').textContent = '雲端連線模式・v3.7 洗牌＋秒數追蹤';
       }
 
       async function callApi(action, extraPayload = {}) {
@@ -2347,6 +2421,7 @@
       function renderSubjects() {
         const grid = $('subjectGrid');
         const scopedQuestions = getFilteredQuestionsBySemester();
+        const answeredSet = new Set((state.answeredIds || []).map(String));
         const map = new Map();
         scopedQuestions.forEach((q) => {
           const subj = q.subject || '綜合';
@@ -2362,11 +2437,15 @@
         grid.innerHTML = '';
         map.forEach((qs, subj) => {
           const units = Array.from(new Set(qs.map((x) => x.unit).filter(Boolean)));
+          const unseenCount = qs.filter((x) => !answeredSet.has(String(x.q_id))).length;
+          const unseenHtml = unseenCount > 0
+            ? `・<span class="subject-new-badge">✨ 未寫 ${unseenCount} 題</span>`
+            : '・已全部寫過';
           const card = document.createElement('div');
           card.className = 'pixel-card interactive subject-card';
           card.innerHTML = `
             <div class="subject-name">📘 ${escapeHtml(subj)}</div>
-            <div class="subject-meta">題庫 ${qs.length} 題</div>
+            <div class="subject-meta">題庫 ${qs.length} 題${unseenHtml}</div>
             <div class="subject-meta" style="margin-top: 4px;">單元：${escapeHtml(units.slice(0, 3).join('、') || '一般')}</div>
           `;
           card.addEventListener('click', () => startStageBattle({ subject: subj, preferredUnit: '' }));
@@ -3093,7 +3172,7 @@
             ? allQs.filter((q) => String(q.subject || '').trim() === latestInfo.todaySubject)
             : allQs;
           const fallbackPool = subjQs.length > 0 ? subjQs : allQs;
-          dailyQuestions = shuffleArray(fallbackPool).slice(0, latestInfo.targetCount);
+          dailyQuestions = prioritizeUnseenQuestions(fallbackPool).slice(0, latestInfo.targetCount);
         }
 
         if (dailyQuestions.length === 0) {
@@ -3124,9 +3203,10 @@
           selected = presetQuestions.slice();
         } else {
           let pool = [];
-          if (Array.isArray(forceQuestionIds) && forceQuestionIds.length > 0) {
+         if (Array.isArray(forceQuestionIds) && forceQuestionIds.length > 0) {
             const idSet = new Set(forceQuestionIds.map(String));
-            pool = shuffleArray(state.questions.filter((q) => idSet.has(String(q.q_id))));
+            const forcedCandidates = state.questions.filter((q) => idSet.has(String(q.q_id)));
+            pool = prioritizeUnseenQuestions(forcedCandidates);
           } else if (mode === 'revenge') {
             const revSet = new Set(state.revengeIds || []);
             pool = state.questions
@@ -3149,29 +3229,7 @@
               candidates = subject ? scoped.filter((q) => q.subject === subject) : scoped.slice();
             }
 
-            const answeredSet = new Set((state.answeredIds || []).map(String));
-            const todayCorrectSet = new Set((state.todayCorrectIds || []).map(String));
-
-            const unseen = [];
-            const seenNotToday = [];
-            const doneToday = [];
-
-            candidates.forEach((q) => {
-              const id = String(q.q_id);
-              if (!answeredSet.has(id)) {
-                unseen.push(q);
-              } else if (!todayCorrectSet.has(id)) {
-                seenNotToday.push(q);
-              } else {
-                doneToday.push(q);
-              }
-            });
-
-            pool = [
-              ...shuffleArray(unseen),
-              ...shuffleArray(seenNotToday),
-              ...shuffleArray(doneToday)
-            ];
+            pool = prioritizeUnseenQuestions(candidates);
           }
           selected = pool.slice(0, countLimit);
         }
@@ -3201,6 +3259,8 @@
           results: [],
           answered: false,
           selectedKeys: new Set(),
+          currentChoiceMap: null,
+          questionStartTime: 0,
           _submitting: false
         };
 
@@ -3240,7 +3300,7 @@
         return copy;
       }
 
-      function renderBattleQuestion() {
+     function renderBattleQuestion() {
         const b = state.battle;
         if (!b) return;
         const q = b.questions[b.index];
@@ -3248,6 +3308,13 @@
         const isBlank = isFillBlankQuestion(q);
         b.answered = false;
         b.selectedKeys = new Set();
+        b.questionStartTime = Date.now();
+
+        const qIdStr = String(q.q_id);
+        if (!state.sessionSeenIds.includes(qIdStr)) {
+          state.sessionSeenIds.push(qIdStr);
+        }
+        const isUnseen = !(state.answeredIds || []).map(String).includes(qIdStr);
 
         const semText = normalizeSemester(q.semester) ? `${q.grade}${normalizeSemester(q.semester)}・` : '';
         const wrongTimes = Number((state.wrongCounts && state.wrongCounts[q.q_id]) || 0);
@@ -3268,6 +3335,7 @@
         $('battleTitle').textContent = b.title;
         $('battleProgress').textContent = `第 ${b.index + 1} / ${b.questions.length} 題`;
         $('questionMeta').textContent = `${semText}${q.subject || ''} ${q.unit ? '・' + q.unit : ''} ・ 題型：${q.type || '選擇'}${wrongTag}`;
+        $('newQuestionBadge').classList.toggle('hidden', !isUnseen);
         $('multiChoiceBadge').textContent = isBlank
           ? '✏️ 填空題・輸入答案後按送出'
           : '☑️ 複選題・可選多個（選完按送出）';
@@ -3305,6 +3373,7 @@
         optsWrap.innerHTML = '';
 
         if (isBlank) {
+          b.currentChoiceMap = null;
           optsWrap.classList.add('hidden');
           blankBox.classList.remove('hidden');
           blankInput.value = '';
@@ -3318,34 +3387,71 @@
         blankBox.classList.add('hidden');
 
         let choices = [];
+        const origToDisplay = {};
+        const origToDisplayLabel = {};
+        const origToCanonicalLabel = {};
+
         if (q.type === '是非') {
           choices = [
-            { key: '對', label: '⭕ 對（O）' },
-            { key: '錯', label: '❌ 錯（X）' }
+            { origKey: '對', displayKey: '對', label: '⭕ 對（O）', canonicalLabel: '對' },
+            { origKey: '錯', displayKey: '錯', label: '❌ 錯（X）', canonicalLabel: '錯' }
           ];
+          choices.forEach((ch) => {
+            origToDisplay[ch.origKey] = ch.displayKey;
+            origToDisplayLabel[ch.origKey] = ch.origKey;
+            origToCanonicalLabel[ch.origKey] = ch.canonicalLabel;
+          });
         } else {
           const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
           const expanded = getExpandedOptions(q.options);
-          letters.forEach((key) => {
-            if (expanded[key]) {
-              choices.push({ key, label: `${key}. ${expanded[key]}` });
+          const rawChoices = [];
+          letters.forEach((origKey) => {
+            if (expanded[origKey]) {
+              rawChoices.push({
+                origKey,
+                text: expanded[origKey],
+                canonicalLabel: `${origKey}. ${expanded[origKey]}`
+              });
             }
           });
+
+          const orderedChoices = shouldShuffleOptions(q, expanded)
+            ? shuffleArray(rawChoices)
+            : rawChoices;
+
+          orderedChoices.forEach((item, idx) => {
+            const displayKey = letters[idx] || String(idx + 1);
+            const displayLabel = `${displayKey}. ${item.text}`;
+            choices.push({
+              origKey: item.origKey,
+              displayKey,
+              label: displayLabel,
+              canonicalLabel: item.canonicalLabel
+            });
+            origToDisplay[item.origKey] = displayKey;
+            origToDisplayLabel[item.origKey] = displayLabel;
+            origToCanonicalLabel[item.origKey] = item.canonicalLabel;
+          });
         }
+
+        b.currentChoiceMap = { origToDisplay, origToDisplayLabel, origToCanonicalLabel };
+
         choices.forEach((ch) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'option-btn';
-          btn.setAttribute('data-choice-key', ch.key);
+          btn.setAttribute('data-choice-key', ch.origKey);
+          btn.setAttribute('data-display-key', ch.displayKey);
+          btn.setAttribute('data-canonical-label', ch.canonicalLabel);
           btn.innerHTML = isMulti
             ? `<span class="opt-box" aria-hidden="true">⬜</span><span>${escapeHtml(ch.label)}</span>`
             : `<span>${escapeHtml(ch.label)}</span>`;
 
           btn.addEventListener('click', () => {
             if (isMulti) {
-              toggleMultiOption(btn, ch.key);
+              toggleMultiOption(btn, ch.origKey);
             } else {
-              handleSingleAnswerOption(btn, ch.key, q);
+              handleSingleAnswerOption(btn, ch.origKey, q);
             }
           });
           optsWrap.appendChild(btn);
@@ -3372,6 +3478,7 @@
         const b = state.battle;
         if (!b || b.answered || b.selectedKeys.size === 0) return;
         const q = b.questions[b.index];
+        const spentSeconds = getQuestionSpentSeconds(b);
         b.answered = true;
         $('btnSubmitMulti').classList.add('hidden');
 
@@ -3381,12 +3488,15 @@
           correctKeys.length === chosenKeys.length &&
           correctKeys.every((val, idx) => val === chosenKeys[idx]);
 
+        const map = b.currentChoiceMap || { origToDisplay: {}, origToCanonicalLabel: {} };
         const correctSet = new Set(correctKeys);
         const allBtns = Array.from($('optionsContainer').querySelectorAll('.option-btn'));
         const chosenLabels = chosenKeys.map((k) => {
+          if (map.origToCanonicalLabel && map.origToCanonicalLabel[k]) {
+            return map.origToCanonicalLabel[k];
+          }
           const btn = allBtns.find((el) => el.getAttribute('data-choice-key') === k);
-          const textSpan = btn ? btn.querySelector('span:last-child') : null;
-          return textSpan ? textSpan.textContent.trim() : k;
+          return (btn && btn.getAttribute('data-canonical-label')) || k;
         });
 
         allBtns.forEach((btn) => {
@@ -3402,12 +3512,19 @@
           }
         });
 
-        const formattedAns = correctKeys.join('、') || String(q.answer || '');
+        const correctDisplayKeys = correctKeys
+          .map((k) => (map.origToDisplay && map.origToDisplay[k]) || k)
+          .sort();
+        const chosenDisplayKeys = chosenKeys
+          .map((k) => (map.origToDisplay && map.origToDisplay[k]) || k)
+          .sort();
+        const formattedAns = correctDisplayKeys.join('、') || String(q.answer || '');
+
         if (isCorrect) {
-          $('feedbackTitle').textContent = `🎉 全部答對了！（正確組合：${formattedAns}）`;
+          $('feedbackTitle').textContent = `🎉 全部答對了！（正確組合：${formattedAns}・⏱️ ${spentSeconds} 秒）`;
           $('feedbackTitle').style.color = 'var(--accent-cyan)';
         } else {
-          $('feedbackTitle').textContent = `💥 差一點！正確組合是：${formattedAns}（你選了：${chosenKeys.join('、')}）`;
+          $('feedbackTitle').textContent = `💥 差一點！正確組合是：${formattedAns}（你選了：${chosenDisplayKeys.join('、')}・⏱️ ${spentSeconds} 秒）`;
           $('feedbackTitle').style.color = 'var(--accent-red)';
         }
 
@@ -3417,13 +3534,70 @@
         b.results.push({
           q_id: q.q_id,
           is_correct: isCorrect,
-          user_answer: chosenLabels.join(' / ')
+          user_answer: chosenLabels.join(' / '),
+          spent_seconds: spentSeconds
         });
         $('btnNextQuestion').textContent =
           b.index + 1 >= b.questions.length ? '🏆 完成關卡結算' : '下一題 ▶';
         $('btnNextQuestion').classList.remove('hidden');
       }
 
+      function handleSingleAnswerOption(clickedBtn, chosenKey, q) {
+        const b = state.battle;
+        if (!b || b.answered) return;
+        const spentSeconds = getQuestionSpentSeconds(b);
+        b.answered = true;
+
+        const allBtns = Array.from($('optionsContainer').querySelectorAll('.option-btn'));
+        allBtns.forEach((btn) => (btn.disabled = true));
+
+        const rawAns = String(q.answer || '').trim();
+        const ans = q.type === '是非' ? rawAns : rawAns.toUpperCase();
+        const isCorrect =
+          chosenKey === ans ||
+          (q.type === '是非' &&
+            ((ans === '是' && chosenKey === '對') || (ans === '否' && chosenKey === '錯')));
+
+        const map = b.currentChoiceMap || { origToDisplayLabel: {} };
+        let displayAnsText = ans;
+        if (q.type === '是非') {
+          displayAnsText = ans === '是' ? '對' : (ans === '否' ? '錯' : ans);
+        } else if (map.origToDisplayLabel && map.origToDisplayLabel[ans]) {
+          displayAnsText = map.origToDisplayLabel[ans];
+        }
+
+        if (isCorrect) {
+          clickedBtn.classList.add('correct');
+          $('feedbackTitle').textContent = `🎉 答對了！發動攻擊！（⏱️ ${spentSeconds} 秒）`;
+          $('feedbackTitle').style.color = 'var(--accent-cyan)';
+        } else {
+          clickedBtn.classList.add('wrong');
+          allBtns.forEach((btn) => {
+            const k = btn.getAttribute('data-choice-key');
+            if (k === ans || (q.type === '是非' && ((ans === '是' && k === '對') || (ans === '否' && k === '錯')))) {
+              btn.classList.add('correct');
+            }
+          });
+          $('feedbackTitle').textContent = `💥 答錯了！正確答案：${displayAnsText}（⏱️ ${spentSeconds} 秒）`;
+          $('feedbackTitle').style.color = 'var(--accent-red)';
+        }
+
+        $('feedbackExplain').textContent = q.explanation || '記住這個觀念，下次一定能攻克！';
+        $('feedbackBox').classList.remove('hidden');
+
+        const userAnsText = q.type === '是非'
+          ? chosenKey
+          : (clickedBtn.getAttribute('data-canonical-label') || clickedBtn.textContent.trim());
+        b.results.push({
+          q_id: q.q_id,
+          is_correct: isCorrect,
+          user_answer: userAnsText,
+          spent_seconds: spentSeconds
+        });
+        $('btnNextQuestion').textContent =
+          b.index + 1 >= b.questions.length ? '🏆 完成關卡結算' : '下一題 ▶';
+        $('btnNextQuestion').classList.remove('hidden');
+      }
       function handleSingleAnswerOption(clickedBtn, chosenKey, q) {
         const b = state.battle;
         if (!b || b.answered) return;
@@ -3565,7 +3739,13 @@
             if (res.wrongCounts) state.wrongCounts = res.wrongCounts;
             if (res.mistakeBook) state.mistakeBook = res.mistakeBook;
             if (Array.isArray(res.mistakeSummary)) state.mistakeSummary = res.mistakeSummary;
-            if (res.answeredIds) state.answeredIds = res.answeredIds;
+            if (res.answeredIds) {
+              state.answeredIds = res.answeredIds;
+            } else {
+              const merged = new Set((state.answeredIds || []).map(String));
+              b.results.forEach((r) => merged.add(String(r.q_id)));
+              state.answeredIds = Array.from(merged);
+            }
             if (res.todayCorrectIds) state.todayCorrectIds = res.todayCorrectIds;
 
             const s = res.summary || {};
@@ -3837,6 +4017,7 @@
             state.mistakeStatusFilter = 'all';
             state.answeredIds = res.answeredIds || [];
             state.todayCorrectIds = res.todayCorrectIds || [];
+            state.sessionSeenIds = [];
             state.boss = res.boss || null;
             state.shop = res.shop || [];
             state.weeklyRedemptions = res.weeklyRedemptions || {};
@@ -3860,6 +4041,7 @@
         state.mistakeStatusFilter = 'all';
         state.answeredIds = [];
         state.todayCorrectIds = [];
+        state.sessionSeenIds = [];
         closeParentAdminModal();
         renderAll();
         showToast('已登出');
