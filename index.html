@@ -2679,7 +2679,6 @@
       }
 
       function renderWeaknessList() {
-      function renderWeaknessList() {
         const wrap = $('weaknessListContainer');
         const counts = state.wrongCounts || {};
         const qMap = new Map((state.questions || []).map((q) => [String(q.q_id), q]));
@@ -3844,7 +3843,8 @@
           user_answer: chosenLabels.join(' / '),
           spent_seconds: spentSeconds
         });
-        $('btnNextQuestion').textContent =
+   
+       $('btnNextQuestion').textContent =
           b.index + 1 >= b.questions.length ? '🏆 完成關卡結算' : '下一題 ▶';
         $('btnNextQuestion').classList.remove('hidden');
       }
@@ -3900,49 +3900,6 @@
           is_correct: isCorrect,
           user_answer: userAnsText,
           spent_seconds: spentSeconds
-        });
-        $('btnNextQuestion').textContent =
-          b.index + 1 >= b.questions.length ? '🏆 完成關卡結算' : '下一題 ▶';
-        $('btnNextQuestion').classList.remove('hidden');
-      }
-      function handleSingleAnswerOption(clickedBtn, chosenKey, q) {
-        const b = state.battle;
-        if (!b || b.answered) return;
-        b.answered = true;
-
-        const allBtns = Array.from($('optionsContainer').querySelectorAll('.option-btn'));
-        allBtns.forEach((btn) => (btn.disabled = true));
-
-        const ans = String(q.answer || '').trim();
-        const isCorrect =
-          chosenKey === ans ||
-          (q.type === '是非' &&
-            ((ans === '是' && chosenKey === '對') || (ans === '否' && chosenKey === '錯')));
-
-        if (isCorrect) {
-          clickedBtn.classList.add('correct');
-          $('feedbackTitle').textContent = '🎉 答對了！發動攻擊！';
-          $('feedbackTitle').style.color = 'var(--accent-cyan)';
-        } else {
-          clickedBtn.classList.add('wrong');
-          allBtns.forEach((btn) => {
-            const k = btn.getAttribute('data-choice-key');
-            if (k === ans || (q.type === '是非' && ((ans === '是' && k === '對') || (ans === '否' && k === '錯')))) {
-              btn.classList.add('correct');
-            }
-          });
-          $('feedbackTitle').textContent = `💥 答錯了！正確答案：${ans}`;
-          $('feedbackTitle').style.color = 'var(--accent-red)';
-        }
-
-        $('feedbackExplain').textContent = q.explanation || '記住這個觀念，下次一定能攻克！';
-        $('feedbackBox').classList.remove('hidden');
-
-        const userAnsText = q.type === '是非' ? chosenKey : clickedBtn.textContent.trim();
-        b.results.push({
-          q_id: q.q_id,
-          is_correct: isCorrect,
-          user_answer: userAnsText
         });
         $('btnNextQuestion').textContent =
           b.index + 1 >= b.questions.length ? '🏆 完成關卡結算' : '下一題 ▶';
