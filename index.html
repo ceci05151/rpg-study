@@ -1340,6 +1340,7 @@
     }
 
     .question-image-box {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1637,46 +1638,114 @@
     .lightbox-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 6, 15, 0.9);
+      background: rgba(4, 6, 15, 0.94);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 12px;
       z-index: 3000;
-      cursor: zoom-out;
     }
 
     .lightbox-inner {
       position: relative;
-      max-width: 95vw;
-      max-height: 92vh;
+      width: 96vw;
+      height: 94vh;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 10px;
+      gap: 8px;
       cursor: default;
     }
 
-    .lightbox-inner img {
-      max-width: 92vw;
-      max-height: 80vh;
-      width: auto;
-      height: auto;
+    .lightbox-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
       border-radius: 10px;
-      border: 3px solid var(--border-light);
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.65);
-      background: #fff;
+      background: var(--bg-panel);
+      border: 2px solid var(--border-light);
+      flex-shrink: 0;
     }
 
-    .lightbox-close {
-      align-self: flex-end;
+    .lightbox-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lightbox-zoom-badge {
+      min-width: 54px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent-gold);
+      background: rgba(9, 12, 24, 0.75);
+      border: 1px solid rgba(255, 212, 59, 0.4);
+      border-radius: 6px;
+      padding: 4px 8px;
+    }
+
+    .lightbox-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: auto;
+      display: flex;
+      border-radius: 10px;
+      background: rgba(9, 12, 24, 0.72);
+      border: 2px solid rgba(145, 167, 255, 0.3);
+      padding: 12px;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+    }
+
+    .lightbox-stage.can-pan {
+      cursor: grab;
+    }
+
+    .lightbox-stage.is-dragging {
+      cursor: grabbing;
+    }
+
+    .lightbox-stage img {
+      margin: auto;
+      flex-shrink: 0;
+      display: block;
+      max-width: none;
+      max-height: none;
+      border-radius: 8px;
+      border: 2px solid var(--border-light);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.65);
+      background: #fff;
+      user-select: none;
+      -webkit-user-drag: none;
     }
 
     .lightbox-caption {
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--accent-gold);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 36vw;
+    }
+
+    .lightbox-hint {
       text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 640px) {
+      .lightbox-caption {
+        max-width: 100%;
+        width: 100%;
+      }
     }
   </style>
 </head>
@@ -2180,12 +2249,26 @@
     </div>
   </div>
 
-  <!-- 彈窗 4：圖片點擊放大（燈箱） -->
+  <!-- 彈窗 4：圖片點擊放大（燈箱・支援縮放與拖曳） -->
   <div id="imageLightbox" class="lightbox-backdrop hidden" role="dialog" aria-modal="true" aria-label="圖片放大檢視">
     <div class="lightbox-inner">
-      <button id="btnCloseLightbox" class="btn btn-sm btn-red lightbox-close" type="button">✕ 關閉</button>
-      <img id="lightboxImg" src="" alt="放大圖片" />
-      <div id="lightboxCaption" class="lightbox-caption"></div>
+      <div class="lightbox-toolbar">
+        <div id="lightboxCaption" class="lightbox-caption">圖片放大檢視</div>
+        <div class="lightbox-controls">
+          <button id="btnZoomOut" class="btn btn-sm btn-ghost" type="button" title="縮小 (-)">➖ 縮小</button>
+          <span id="lightboxZoomLabel" class="lightbox-zoom-badge">100%</span>
+          <button id="btnZoomIn" class="btn btn-sm btn-cyan" type="button" title="放大 (+)">➕ 放大</button>
+          <button id="btnZoomFitWidth" class="btn btn-sm btn-gold" type="button" title="寬度填滿視窗，方便上下滑動看小字">↔️ 滿寬閱讀</button>
+          <button id="btnZoomReset" class="btn btn-sm btn-ghost" type="button" title="還原全圖 (0)">↺ 還原</button>
+          <button id="btnCloseLightbox" class="btn btn-sm btn-red" type="button">✕ 關閉</button>
+        </div>
+      </div>
+      <div id="lightboxStage" class="lightbox-stage">
+        <img id="lightboxImg" src="" alt="放大圖片" draggable="false" />
+      </div>
+      <div class="lightbox-hint">
+        💡 點兩下圖片可快速放大／還原；放大後可滑動或按住拖曳（電腦支援 Ctrl＋滾輪、手機平板支援雙指縮放）
+      </div>
     </div>
   </div>
 
@@ -4688,7 +4771,10 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
         const imgBox = $('questionImageBox');
         const imgUrl = String(q.img_url || '').trim();
         if (isSafeImageUrl(imgUrl)) {
-          imgBox.innerHTML = `<img src="${escapeHtml(imgUrl)}" alt="題目附圖" loading="lazy" data-zoom-src="${escapeHtml(imgUrl)}" data-zoom-caption="${escapeHtml(q.unit || '題目附圖')}" />`;
+          imgBox.innerHTML = `
+            <img src="${escapeHtml(imgUrl)}" alt="題目附圖" loading="lazy" data-zoom-src="${escapeHtml(imgUrl)}" data-zoom-caption="${escapeHtml(q.unit || '題目附圖')}" />
+            <div class="note-zoom-hint">🔍 點擊放大</div>
+          `;
           imgBox.classList.remove('hidden');
         } else {
           imgBox.innerHTML = '';
@@ -5701,16 +5787,110 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
         );
       }
 
+      const lightboxState = {
+        zoom: 1,
+        baseWidth: 0,
+        dragging: false,
+        startX: 0,
+        startY: 0,
+        startScrollLeft: 0,
+        startScrollTop: 0,
+        pinchStartDist: 0,
+        pinchStartZoom: 1,
+        lastTapTime: 0
+      };
+
+      function updateLightboxZoomUI() {
+        const label = $('lightboxZoomLabel');
+        if (label) label.textContent = `${Math.round(lightboxState.zoom * 100)}%`;
+        const stage = $('lightboxStage');
+        const img = $('lightboxImg');
+        if (stage && img) {
+          const canPan =
+            lightboxState.zoom > 1.02 ||
+            img.offsetWidth > stage.clientWidth ||
+            img.offsetHeight > stage.clientHeight;
+          stage.classList.toggle('can-pan', canPan);
+        }
+      }
+
+      function applyLightboxZoom(nextZoom, anchorClientX, anchorClientY) {
+        const stage = $('lightboxStage');
+        const img = $('lightboxImg');
+        if (!stage || !img || !lightboxState.baseWidth) return;
+
+        const clamped = Math.max(0.5, Math.min(4, Math.round(nextZoom * 100) / 100));
+        const rect = stage.getBoundingClientRect();
+        const px = anchorClientX !== undefined ? anchorClientX - rect.left : stage.clientWidth / 2;
+        const py = anchorClientY !== undefined ? anchorClientY - rect.top : stage.clientHeight / 2;
+
+        const oldW = img.offsetWidth || lightboxState.baseWidth;
+        const oldH = img.offsetHeight || 1;
+        const relX = (stage.scrollLeft + px - img.offsetLeft) / oldW;
+        const relY = (stage.scrollTop + py - img.offsetTop) / oldH;
+
+        lightboxState.zoom = clamped;
+        img.style.width = `${Math.round(lightboxState.baseWidth * clamped)}px`;
+        img.style.height = 'auto';
+
+        const newW = img.offsetWidth || lightboxState.baseWidth;
+        const newH = img.offsetHeight || 1;
+        stage.scrollLeft = Math.max(0, img.offsetLeft + relX * newW - px);
+        stage.scrollTop = Math.max(0, img.offsetTop + relY * newH - py);
+        updateLightboxZoomUI();
+      }
+
+      function initLightboxImageSize() {
+        const stage = $('lightboxStage');
+        const img = $('lightboxImg');
+        if (!stage || !img || !img.naturalWidth) return;
+
+        const stageW = Math.max(220, stage.clientWidth - 28);
+        const stageH = Math.max(220, stage.clientHeight - 28);
+        const fitScale = Math.min(stageW / img.naturalWidth, stageH / img.naturalHeight);
+        lightboxState.baseWidth = Math.max(180, Math.round(img.naturalWidth * fitScale));
+        lightboxState.zoom = 1;
+        img.style.width = `${lightboxState.baseWidth}px`;
+        img.style.height = 'auto';
+        stage.scrollLeft = 0;
+        stage.scrollTop = 0;
+        updateLightboxZoomUI();
+      }
+
+      function fitLightboxWidth() {
+        const stage = $('lightboxStage');
+        if (!stage || !lightboxState.baseWidth) return;
+        const targetZoom = Math.max(1, Math.min(4, (stage.clientWidth - 28) / lightboxState.baseWidth));
+        applyLightboxZoom(targetZoom);
+        stage.scrollTop = 0;
+      }
+
       function openImageLightbox(src, caption) {
         if (!isSafeImageUrl(src)) return;
-        $('lightboxImg').src = src;
-        $('lightboxCaption').textContent = caption || '';
+        const img = $('lightboxImg');
+        lightboxState.zoom = 1;
+        lightboxState.baseWidth = 0;
+        $('lightboxCaption').textContent = caption || '圖片放大檢視';
+        $('lightboxZoomLabel').textContent = '100%';
+        img.style.width = '';
+        img.style.height = '';
         $('imageLightbox').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+
+        img.onload = () => requestAnimationFrame(initLightboxImageSize);
+        img.src = src;
+        if (img.complete && img.naturalWidth > 0) {
+          requestAnimationFrame(initLightboxImageSize);
+        }
       }
 
       function closeImageLightbox() {
         $('imageLightbox').classList.add('hidden');
         $('lightboxImg').src = '';
+        $('lightboxImg').style.width = '';
+        document.body.style.overflow = '';
+        lightboxState.dragging = false;
+        lightboxState.pinchStartDist = 0;
       }
 
       document.addEventListener('click', (e) => {
@@ -5724,13 +5904,104 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
       });
 
       $('btnCloseLightbox').addEventListener('click', closeImageLightbox);
+      $('btnZoomIn').addEventListener('click', () => applyLightboxZoom(lightboxState.zoom + 0.35));
+      $('btnZoomOut').addEventListener('click', () => applyLightboxZoom(lightboxState.zoom - 0.35));
+      $('btnZoomFitWidth').addEventListener('click', fitLightboxWidth);
+      $('btnZoomReset').addEventListener('click', () => {
+        applyLightboxZoom(1);
+        $('lightboxStage').scrollLeft = 0;
+        $('lightboxStage').scrollTop = 0;
+      });
+
+      $('lightboxImg').addEventListener('dblclick', (e) => {
+        const target = lightboxState.zoom < 1.8 ? 2.2 : 1;
+        applyLightboxZoom(target, e.clientX, e.clientY);
+      });
+
+      const lightboxStageEl = $('lightboxStage');
+      lightboxStageEl.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        lightboxState.dragging = true;
+        lightboxState.startX = e.clientX;
+        lightboxState.startY = e.clientY;
+        lightboxState.startScrollLeft = lightboxStageEl.scrollLeft;
+        lightboxState.startScrollTop = lightboxStageEl.scrollTop;
+        lightboxStageEl.classList.add('is-dragging');
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!lightboxState.dragging) return;
+        lightboxStageEl.scrollLeft = lightboxState.startScrollLeft - (e.clientX - lightboxState.startX);
+        lightboxStageEl.scrollTop = lightboxState.startScrollTop - (e.clientY - lightboxState.startY);
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!lightboxState.dragging) return;
+        lightboxState.dragging = false;
+        lightboxStageEl.classList.remove('is-dragging');
+      });
+
+      lightboxStageEl.addEventListener('wheel', (e) => {
+        if (e.ctrlKey || e.metaKey) {
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 0.25 : -0.25;
+          applyLightboxZoom(lightboxState.zoom + delta, e.clientX, e.clientY);
+        }
+      }, { passive: false });
+
+      lightboxStageEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          const t1 = e.touches[0];
+          const t2 = e.touches[1];
+          lightboxState.pinchStartDist = Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+          lightboxState.pinchStartZoom = lightboxState.zoom;
+        }
+      }, { passive: true });
+
+      lightboxStageEl.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && lightboxState.pinchStartDist > 0) {
+          e.preventDefault();
+          const t1 = e.touches[0];
+          const t2 = e.touches[1];
+          const dist = Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+          const midX = (t1.clientX + t2.clientX) / 2;
+          const midY = (t1.clientY + t2.clientY) / 2;
+          applyLightboxZoom(lightboxState.pinchStartZoom * (dist / lightboxState.pinchStartDist), midX, midY);
+        }
+      }, { passive: false });
+
+      lightboxStageEl.addEventListener('touchend', (e) => {
+        if (e.touches.length < 2) {
+          lightboxState.pinchStartDist = 0;
+        }
+        if (e.touches.length === 0 && e.changedTouches.length === 1 && e.target === $('lightboxImg')) {
+          const now = Date.now();
+          if (now - lightboxState.lastTapTime < 300) {
+            const t = e.changedTouches[0];
+            const target = lightboxState.zoom < 1.8 ? 2.2 : 1;
+            applyLightboxZoom(target, t.clientX, t.clientY);
+            lightboxState.lastTapTime = 0;
+          } else {
+            lightboxState.lastTapTime = now;
+          }
+        }
+      });
+
       $('imageLightbox').addEventListener('click', (e) => {
         if (e.target === $('imageLightbox')) closeImageLightbox();
       });
+
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          if (!$('imageLightbox').classList.contains('hidden')) closeImageLightbox();
-          if (!$('dailyRewardModal').classList.contains('hidden')) $('dailyRewardModal').classList.add('hidden');
+        const lightboxOpen = !$('imageLightbox').classList.contains('hidden');
+        if (lightboxOpen) {
+          if (e.key === 'Escape') closeImageLightbox();
+          else if (e.key === '+' || e.key === '=') applyLightboxZoom(lightboxState.zoom + 0.35);
+          else if (e.key === '-') applyLightboxZoom(lightboxState.zoom - 0.35);
+          else if (e.key === '0') applyLightboxZoom(1);
+          return;
+        }
+        if (e.key === 'Escape' && !$('dailyRewardModal').classList.contains('hidden')) {
+          $('dailyRewardModal').classList.add('hidden');
         }
       });
 
