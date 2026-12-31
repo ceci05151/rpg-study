@@ -419,6 +419,46 @@
       margin-right: 4px;
     }
 
+    .pet-food-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .pet-food-card {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pet-food-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pet-food-icon {
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .pet-feed-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(9, 12, 24, 0.65);
+      border: 1px solid rgba(116, 192, 252, 0.35);
+      font-size: 13px;
+    }
+
     .player-hud {
       display: flex;
       flex-wrap: wrap;
@@ -2108,6 +2148,26 @@
                 <label for="ruleChestBonus">💰 連勝寶箱金幣</label>
                 <input id="ruleChestBonus" class="input" type="number" min="0" value="200" />
               </div>
+              <div class="form-group">
+                <label for="rulePetFeedLimit">🍖 寵物每日限餵次數（0＝暫停）</label>
+                <input id="rulePetFeedLimit" class="input" type="number" min="0" value="3" />
+              </div>
+              <div class="form-group">
+                <label for="rulePetWaterCost">💧 山泉水價格（金幣）</label>
+                <input id="rulePetWaterCost" class="input" type="number" min="1" value="15" />
+              </div>
+              <div class="form-group">
+                <label for="rulePetRiceballCost">🍙 飯糰價格（金幣）</label>
+                <input id="rulePetRiceballCost" class="input" type="number" min="1" value="30" />
+              </div>
+              <div class="form-group">
+                <label for="rulePetSteakCost">🍖 烤肉排價格（金幣）</label>
+                <input id="rulePetSteakCost" class="input" type="number" min="1" value="60" />
+              </div>
+              <div class="form-group">
+                <label for="rulePetCandyCost">✨ 能量糖價格（金幣）</label>
+                <input id="rulePetCandyCost" class="input" type="number" min="1" value="100" />
+              </div>
               <div class="form-group" style="grid-column: 1 / -1;">
                 <label for="ruleNewPin">變更家長核銷密碼（留空則不修改，4～12 碼）</label>
                 <input id="ruleNewPin" class="input" type="password" placeholder="輸入新密碼" />
@@ -2184,6 +2244,21 @@
     </div>
   </div>
 
+  <!-- 彈窗 8：寵物零食水吧（金幣餵食） -->
+  <div id="petFeedModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="petFeedTitle">
+    <div class="modal-panel pixel-box" style="max-width: 580px;">
+      <div class="modal-head">
+        <h3 id="petFeedTitle">🍖 像素寵物零食水吧</h3>
+        <button class="btn btn-sm btn-ghost" data-close-modal="petFeedModal" type="button">✕</button>
+      </div>
+      <div id="petFeedStatusBar" class="pet-feed-status-bar"></div>
+      <div class="brand-sub" style="margin-top: 8px;">
+        用自己賺來的金幣買水或美食餵小夥伴（免家長密碼・每日限餵 <strong id="petFeedLimitText">3</strong> 次，避免吃太撐喔！）
+      </div>
+      <div id="petFoodGrid" class="pet-food-grid"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script>
@@ -2240,7 +2315,12 @@
           每日首勝禮包金幣: 50,
           每日全對加碼金幣: 20,
           連勝寶箱天數: 7,
-          連勝寶箱金幣: 200
+          連勝寶箱金幣: 200,
+          寵物每日限餵次數: 3,
+          寵物山泉水金幣: 15,
+          寵物飯糰金幣: 30,
+          寵物烤肉排金幣: 60,
+          寵物能量糖金幣: 100
         },
         selectedSemester: '',
         activeTab: 'map',
@@ -2334,6 +2414,12 @@
                 notes.forEach((n, idx) => {
                   playTone(ctx, n, idx * 0.075, idx === notes.length - 1 ? 0.32 : 0.09, 'square', 0.08);
                 });
+              } else if (kind === 'feed') {
+                // 可愛 8-Bit 進食／咕嚕喝水音
+                playTone(ctx, 440, 0.0, 0.06, 'triangle', 0.12);
+                playTone(ctx, 587.33, 0.06, 0.06, 'triangle', 0.12);
+                playTone(ctx, 783.99, 0.12, 0.1, 'square', 0.07);
+                playTone(ctx, 1046.5, 0.21, 0.14, 'square', 0.07);
               } else if (kind === 'toggle') {
                 playTone(ctx, 880, 0.0, 0.06, 'square', 0.06);
               }
@@ -3972,8 +4058,15 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
               <div class="pet-exp-fill" style="width: ${st.pct}%;"></div>
             </div>
             <div class="pet-speech">💬 ${escapeHtml(mood.speech)}</div>
+            <button id="btnOpenPetFeed" class="btn btn-sm btn-cyan" style="width: 100%; margin-top: 10px;" type="button">
+              ${(state.settings.寵物每日限餵次數 !== undefined ? Number(state.settings.寵物每日限餵次數) : Number(pet.daily_feed_limit !== undefined ? pet.daily_feed_limit : 3)) <= 0
+                ? '🍖 零食水吧（家長暫停中）'
+                : `🍖 買食物／水餵牠（今日 ${Number(pet.fed_today || 0)}/${state.settings.寵物每日限餵次數 !== undefined ? Number(state.settings.寵物每日限餵次數) : Number(pet.daily_feed_limit !== undefined ? pet.daily_feed_limit : 3)}）`}
+            </button>
           </div>
         `;
+        const feedBtn = $('btnOpenPetFeed');
+        if (feedBtn) feedBtn.addEventListener('click', openPetFeedModal);
       }
 
       function updateBattlePetUI(reaction, customText) {
@@ -4060,6 +4153,132 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
           `成長為【${PET_STAGE_LABELS[petGain.new_stage]}・${newSpecies}】！繼續認真複習讓牠變得更強吧！`;
         soundFx.play('chest');
         $('petEvolveModal').classList.remove('hidden');
+      }
+
+      const PET_FOOD_ITEMS = [
+        { id: 'water', icon: '💧', name: '元氣山泉水', cost: 15, costKey: '寵物山泉水金幣', exp: 3, desc: '清涼解渴，還能立刻叫醒打瞌睡的小夥伴！' },
+        { id: 'riceball', icon: '🍙', name: '冒險飯糰', cost: 30, costKey: '寵物飯糰金幣', exp: 8, desc: '香噴噴的手作飯糰，日常補充體力最剛好！' },
+        { id: 'steak', icon: '🍖', name: '黃金烤肉排', cost: 60, costKey: '寵物烤肉排金幣', exp: 18, desc: '大口吃肉！一口氣補充大量成長能量！' },
+        { id: 'candy', icon: '✨', name: '星光能量糖', cost: 100, costKey: '寵物能量糖金幣', exp: 35, desc: '傳說級魔法點心，加速衝刺下一階段進化！' }
+      ];
+
+      function openPetFeedModal() {
+        if (!state.pet || !state.pet.pet_type) {
+          showToast('請先領養一顆像素蛋喔！');
+          return;
+        }
+        renderPetFeedModal();
+        $('petFeedModal').classList.remove('hidden');
+      }
+
+      function renderPetFeedModal() {
+        const pet = state.pet;
+        const bar = $('petFeedStatusBar');
+        const grid = $('petFoodGrid');
+        if (!pet || !bar || !grid) return;
+
+        const coins = Number((state.player && state.player.coins) || 0);
+        const fedToday = Number(pet.fed_today || 0);
+        const feedLimit = state.settings.寵物每日限餵次數 !== undefined
+          ? Number(state.settings.寵物每日限餵次數)
+          : Number(pet.daily_feed_limit !== undefined ? pet.daily_feed_limit : 3);
+        const remaining = Math.max(0, feedLimit - fedToday);
+        const st = getPetStageInfo(pet.pet_exp);
+
+        if ($('petFeedLimitText')) {
+          $('petFeedLimitText').textContent = feedLimit;
+        }
+
+        const statusBadgeText = feedLimit <= 0
+          ? '家長目前暫停餵食'
+          : remaining > 0
+            ? `今日還可餵 ${remaining} 次`
+            : '今日已吃飽';
+
+        bar.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 8px;">
+            ${renderPetSvg(pet.pet_type, st.stage, 34)}
+            <div>
+              <strong>${escapeHtml(pet.pet_name)}</strong>
+              <span class="tag tag-unit" style="margin-left: 4px;">${escapeHtml(st.stageLabel)}・成長值 ${st.exp}</span>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span class="hud-coins" style="font-weight: 800;">🪙 ${coins}</span>
+            <span class="tag ${remaining > 0 ? 'tag-perfect' : 'tag-wrong'}">
+              ${statusBadgeText}
+            </span>
+          </div>
+        `;
+
+        grid.innerHTML = PET_FOOD_ITEMS.map((item) => {
+          const itemCost = state.settings[item.costKey] !== undefined
+            ? Number(state.settings[item.costKey])
+            : item.cost;
+          const canAfford = coins >= itemCost;
+          const disabled = feedLimit <= 0 || remaining <= 0 || !canAfford;
+          const btnText = feedLimit <= 0
+            ? '🔒 暫停餵食中'
+            : remaining <= 0
+              ? '😋 今天吃飽了'
+              : !canAfford
+                ? `金幣不足（需 ${itemCost} 🪙）`
+                : `🪙 ${itemCost} 購買並餵食`;
+          return `
+            <div class="pixel-card pet-food-card">
+              <div>
+                <div class="pet-food-top">
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <span class="pet-food-icon" aria-hidden="true">${item.icon}</span>
+                    <strong style="font-size: 15px; color: #fff;">${escapeHtml(item.name)}</strong>
+                  </div>
+                  <span class="tag tag-perfect">成長 +${item.exp}</span>
+                </div>
+                <div class="brand-sub" style="margin-top: 6px;">${escapeHtml(item.desc)}</div>
+              </div>
+              <button
+                type="button"
+                class="btn btn-sm ${disabled ? 'btn-ghost' : 'btn-gold'}"
+                style="width: 100%;"
+                data-feed-item="${item.id}"
+                ${disabled ? 'disabled' : ''}
+              >
+                ${btnText}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-feed-item]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const itemId = btn.getAttribute('data-feed-item');
+            buyAndFeedPet(itemId, btn);
+          });
+        });
+      }
+
+      async function buyAndFeedPet(itemId, btnEl) {
+        await withButtonLoading(btnEl, '⏳ 餵食中...', async () => {
+          try {
+            const res = await callApi('feed_pet', { item_id: itemId });
+            if (res.player) state.player = res.player;
+            if (res.familyPlayers) state.players = res.familyPlayers;
+            if (res.pet !== undefined) state.pet = res.pet;
+            if (res.familyPets) state.familyPets = res.familyPets;
+
+            renderAll();
+            if (res.petGain && res.petGain.evolved) {
+              $('petFeedModal').classList.add('hidden');
+              openPetEvolveModal(res.petGain);
+            } else {
+              soundFx.play('feed');
+              renderPetFeedModal();
+            }
+            showToast(res.message || '餵食成功！小夥伴好開心！');
+          } catch (err) {
+            showToast('餵食失敗：' + err.message);
+          }
+        });
       }
 
       function renderBoss() {
@@ -5091,6 +5310,11 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
         $('ruleDailyPerfectBonus').value = s.每日全對加碼金幣 !== undefined ? s.每日全對加碼金幣 : 20;
         $('ruleChestCycle').value = s.連勝寶箱天數 || 7;
         $('ruleChestBonus').value = s.連勝寶箱金幣 !== undefined ? s.連勝寶箱金幣 : 200;
+        $('rulePetFeedLimit').value = s.寵物每日限餵次數 !== undefined ? s.寵物每日限餵次數 : 3;
+        $('rulePetWaterCost').value = s.寵物山泉水金幣 || 15;
+        $('rulePetRiceballCost').value = s.寵物飯糰金幣 || 30;
+        $('rulePetSteakCost').value = s.寵物烤肉排金幣 || 60;
+        $('rulePetCandyCost').value = s.寵物能量糖金幣 || 100;
         $('ruleNewPin').value = '';
       }
 
@@ -5440,7 +5664,12 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
           每日首勝禮包金幣: Math.max(0, Number($('ruleDailyPackBonus').value || 0)),
           每日全對加碼金幣: Math.max(0, Number($('ruleDailyPerfectBonus').value || 0)),
           連勝寶箱天數: Math.max(1, Number($('ruleChestCycle').value || 7)),
-          連勝寶箱金幣: Math.max(0, Number($('ruleChestBonus').value || 0))
+          連勝寶箱金幣: Math.max(0, Number($('ruleChestBonus').value || 0)),
+          寵物每日限餵次數: Math.max(0, $('rulePetFeedLimit').value !== '' ? Number($('rulePetFeedLimit').value) : 3),
+          寵物山泉水金幣: Math.max(1, Number($('rulePetWaterCost').value || 15)),
+          寵物飯糰金幣: Math.max(1, Number($('rulePetRiceballCost').value || 30)),
+          寵物烤肉排金幣: Math.max(1, Number($('rulePetSteakCost').value || 60)),
+          寵物能量糖金幣: Math.max(1, Number($('rulePetCandyCost').value || 100))
         };
         await withButtonLoading(btn, '⏳ 儲存規則與密碼中...', async () => {
           try {
