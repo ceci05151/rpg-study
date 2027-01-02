@@ -459,6 +459,68 @@
       font-size: 13px;
     }
 
+    .pet-adopt-grid {
+      grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+    }
+
+    .pet-days-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: #1b1e2e;
+      border: 1px solid var(--border-dark);
+      overflow: hidden;
+      margin: 4px 0 8px;
+    }
+
+    .pet-days-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ffa94d, #ffd43b);
+      transition: width 0.35s ease;
+    }
+
+    .pet-lock-notice {
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(255, 212, 59, 0.14);
+      border: 1px solid rgba(255, 212, 59, 0.5);
+      color: #fff3bf;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pet-action-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .pet-dex-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .pet-dex-card {
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .pet-dex-card.locked {
+      opacity: 0.55;
+      border-style: dashed;
+    }
+
+    .pet-dex-card.active-companion {
+      border-color: var(--accent-gold);
+      background: rgba(255, 212, 59, 0.14);
+      box-shadow: 0 0 0 2px rgba(255, 212, 59, 0.35);
+    }
     .player-hud {
       display: flex;
       flex-wrap: wrap;
@@ -2342,6 +2404,21 @@
     </div>
   </div>
 
+  <!-- 彈窗 9：像素寵物圖鑑（8 種收集＋陪考夥伴切換） -->
+  <div id="petDexModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="petDexTitle">
+    <div class="modal-panel pixel-box" style="max-width: 680px;">
+      <div class="modal-head">
+        <h3 id="petDexTitle">📖 像素寵物圖鑑（<span id="petDexCountLabel">0</span> / 8）</h3>
+        <button class="btn btn-sm btn-ghost" data-close-modal="petDexModal" type="button">✕</button>
+      </div>
+      <div id="petDexHeaderInfo" class="pet-feed-status-bar"></div>
+      <div class="brand-sub" style="margin-top: 8px;">
+        將夥伴培養至究極體（500 成長值＋陪伴 7 天）即可登錄圖鑑並領養新蛋！已收錄的究極體隨時可「設為陪考夥伴」陪你打關卡。
+      </div>
+      <div id="petDexGrid" class="pet-dex-grid"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script>
@@ -2352,7 +2429,8 @@
         'https://script.google.com/macros/s/AKfycbzZQUom2nB7xzEgs24qvzbPqW-omL1rBdaha4xoeA3mNoG3JMoIcuwJSKf3m23S39Ff/exec';
       const STORAGE_KEYS = {
         API_URL: 'pixel_academy_api_url_v1',
-        SOUND_MUTED: 'pixel_academy_sound_muted_v1'
+        SOUND_MUTED: 'pixel_academy_sound_muted_v1',
+        PET_COMPANION: 'pixel_academy_pet_companion_v1'
       };
 
       // 自動清除舊版可能殘留的離線模式設定
@@ -2379,6 +2457,8 @@
         familyPets: {},
         selectedAdoptType: 'fire',
         pendingPetEvolution: null,
+        petDex: [],
+        companionOverride: null,
         answeredIds: [],
         todayCorrectIds: [],
         sessionSeenIds: [],
@@ -3936,8 +4016,14 @@
           wrap.appendChild(groupEl);
         });
       }
-const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
+const PET_STAGE_RULES = [
+        { stage: 0, exp: 0, days: 0 },
+        { stage: 1, exp: 50, days: 1 },
+        { stage: 2, exp: 200, days: 3 },
+        { stage: 3, exp: 500, days: 7 }
+      ];
       const PET_STAGE_LABELS = ['神秘蛋', '幼年期', '成長期', '究極體'];
+      const PET_TYPE_KEYS = ['fire', 'water', 'leaf', 'star', 'thunder', 'ice', 'mecha', 'rainbow'];
       const PET_CATALOG = {
         fire: {
           eggTitle: '火焰蛋',
@@ -3962,36 +4048,111 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
           desc: '靈感閃耀、追求高分',
           accent: '#b197fc',
           stages: ['星光蛋', '星塵寶寶', '彗星貓頭鷹', '銀河聖獸']
+        },
+        thunder: {
+          eggTitle: '雷電蛋',
+          desc: '電光石火、反應超快',
+          accent: '#ffd43b',
+          stages: ['雷電蛋', '閃電鼠', '雷鳴獅鷲', '雷霆神龍']
+        },
+        ice: {
+          eggTitle: '冰霜蛋',
+          desc: '冷靜沉著、步步為營',
+          accent: '#66d9e8',
+          stages: ['冰霜蛋', '雪球精靈', '寒冰白狼', '極光冰鳳']
+        },
+        mecha: {
+          eggTitle: '機甲蛋',
+          desc: '邏輯精密、解題鋼鐵人',
+          accent: '#ced4da',
+          stages: ['機甲蛋', '齒輪小兵', '鋼鐵騎士', '超能戰神']
+        },
+        rainbow: {
+          eggTitle: '彩虹蛋',
+          desc: '七彩全能、各科通吃',
+          accent: '#f783ac',
+          stages: ['彩虹蛋', '稜鏡精靈', '幻彩獨角獸', '彩虹聖龍']
         }
       };
 
-      function getPetStageInfo(exp) {
+      function getPetStageInfo(exp, careDays) {
         const val = Math.max(0, Number(exp || 0));
+        const days = Math.max(0, Number(careDays !== undefined && careDays !== null ? careDays : 0));
         let stage = 0;
-        if (val >= 300) stage = 3;
-        else if (val >= 120) stage = 2;
-        else if (val >= 30) stage = 1;
-        const currMin = PET_STAGE_THRESHOLDS[stage];
-        const nextReq = stage < 3 ? PET_STAGE_THRESHOLDS[stage + 1] : null;
-        const pct = nextReq
-          ? Math.min(100, Math.max(0, Math.round(((val - currMin) / (nextReq - currMin)) * 100)))
+        if (val >= 500 && days >= 7) stage = 3;
+        else if (val >= 200 && days >= 3) stage = 2;
+        else if (val >= 50 && days >= 1) stage = 1;
+
+        const currRule = PET_STAGE_RULES[stage];
+        const nextRule = stage < 3 ? PET_STAGE_RULES[stage + 1] : null;
+        const nextReqExp = nextRule ? nextRule.exp : null;
+        const nextReqDays = nextRule ? nextRule.days : null;
+
+        const expPct = nextReqExp
+          ? Math.min(100, Math.max(0, Math.round(((val - currRule.exp) / (nextReqExp - currRule.exp)) * 100)))
           : 100;
-        return { stage, exp: val, nextReq, pct, stageLabel: PET_STAGE_LABELS[stage] };
+        const daysPct = nextReqDays
+          ? Math.min(100, Math.max(0, Math.round((days / nextReqDays) * 100)))
+          : 100;
+        const waitingForDays = Boolean(nextRule && val >= nextReqExp && days < nextReqDays);
+        const daysLeft = nextReqDays ? Math.max(0, nextReqDays - days) : 0;
+
+        return {
+          stage,
+          exp: val,
+          careDays: days,
+          nextReqExp,
+          nextReqDays,
+          pct: expPct,
+          daysPct,
+          waitingForDays,
+          daysLeft,
+          stageLabel: PET_STAGE_LABELS[stage]
+        };
+      }
+
+      function loadCompanionOverride() {
+        state.companionOverride = null;
+        if (!state.player || !Array.isArray(state.petDex) || state.petDex.length === 0) return;
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.PET_COMPANION + '_' + state.player.user_id);
+          if (!raw) return;
+          const found = state.petDex.find((x) => x && x.pet_type === raw);
+          if (found) state.companionOverride = found;
+        } catch (ignore) {}
+      }
+
+      function setCompanionOverride(petType) {
+        if (!state.player) return;
+        const key = STORAGE_KEYS.PET_COMPANION + '_' + state.player.user_id;
+        if (!petType) {
+          state.companionOverride = null;
+          localStorage.removeItem(key);
+          return;
+        }
+        const found = (state.petDex || []).find((x) => x && x.pet_type === petType);
+        if (found) {
+          state.companionOverride = found;
+          localStorage.setItem(key, found.pet_type);
+        }
       }
 
       function renderPetSvg(petType, stage, size) {
         const s = Number(size || 52);
         const palettes = {
-          fire:  { main: '#ff6b6b', light: '#ffa94d', dark: '#c92a2a', accent: '#ffd43b' },
-          water: { main: '#339af0', light: '#74c0fc', dark: '#1864ab', accent: '#66d9e8' },
-          leaf:  { main: '#37b24d', light: '#8ce99a', dark: '#2b8a3e', accent: '#ffd43b' },
-          star:  { main: '#9775fa', light: '#d0bfff', dark: '#5f3dc4', accent: '#ffe066' }
+          fire:    { main: '#ff6b6b', light: '#ffa94d', dark: '#c92a2a', accent: '#ffd43b' },
+          water:   { main: '#339af0', light: '#74c0fc', dark: '#1864ab', accent: '#66d9e8' },
+          leaf:    { main: '#37b24d', light: '#8ce99a', dark: '#2b8a3e', accent: '#ffd43b' },
+          star:    { main: '#9775fa', light: '#d0bfff', dark: '#5f3dc4', accent: '#ffe066' },
+          thunder: { main: '#fcc419', light: '#fff3bf', dark: '#d9480f', accent: '#74c0fc' },
+          ice:     { main: '#22b8cf', light: '#c5f6fa', dark: '#0b7285', accent: '#dbe4ff' },
+          mecha:   { main: '#868e96', light: '#dee2e6', dark: '#343a40', accent: '#ff6b6b' },
+          rainbow: { main: '#f06595', light: '#ffd43b', dark: '#7048e8', accent: '#38d9a9' }
         };
         const p = palettes[petType] || palettes.fire;
         let body = '';
 
         if (stage === 0) {
-          // 階段 0：神秘像素蛋
           body = `
             <rect x="6" y="2" width="4" height="2" fill="${p.light}"/>
             <rect x="4" y="4" width="8" height="2" fill="${p.main}"/>
@@ -4003,7 +4164,6 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
             <rect x="6" y="14" width="4" height="1" fill="${p.dark}"/>
           `;
         } else if (stage === 1) {
-          // 階段 1：幼年期可愛小精靈
           body = `
             <rect x="6" y="3" width="4" height="2" fill="${p.accent}"/>
             <rect x="4" y="5" width="8" height="7" fill="${p.main}"/>
@@ -4018,7 +4178,6 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
             <rect x="9" y="12" width="3" height="2" fill="${p.dark}"/>
           `;
         } else if (stage === 2) {
-          // 階段 2：成長期小戰士
           body = `
             <rect x="3" y="2" width="2" height="3" fill="${p.accent}"/>
             <rect x="11" y="2" width="2" height="3" fill="${p.accent}"/>
@@ -4036,7 +4195,6 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
             <rect x="9" y="13" width="3" height="2" fill="${p.dark}"/>
           `;
         } else {
-          // 階段 3：究極體傳說聖獸（帶皇冠與雙翼）
           body = `
             <rect x="5" y="1" width="1" height="2" fill="#ffd43b"/>
             <rect x="7" y="0" width="2" height="3" fill="#ffd43b"/>
@@ -4068,7 +4226,7 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
         }
         const today = getTodayDateStringLocal();
         if (pet.last_date === today) {
-          return { sleepy: false, badge: '⚡ 今日已充能', speech: '今天我們一起學得超棒！再累積連擊爆擊讓我進化吧！' };
+          return { sleepy: false, badge: '⚡ 今日已陪伴', speech: '今天我們一起學得超棒！每天回來找我，就能一步步進化成究極體！' };
         }
         const parseDay = (s) => {
           const m = String(s || '').replace(/-/g, '/').match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})/);
@@ -4076,45 +4234,81 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
         };
         const diffDays = Math.floor((parseDay(today) - parseDay(pet.last_date)) / 86400000);
         if (diffDays >= 2) {
-          return { sleepy: true, badge: '💤 打瞌睡中', speech: '呼嚕嚕…好久不見！寫完 1 關就能把我叫醒喔！' };
+          return { sleepy: true, badge: '💤 打瞌睡中', speech: '呼嚕嚕…好久不見！寫完 1 關或餵我喝口水就能把我叫醒喔！' };
         }
-        return { sleepy: false, badge: '💭 等你來玩', speech: '完成今天的 3 題巡邏，我就能獲得超大份成長能量！' };
+        return { sleepy: false, badge: '💭 等你來玩', speech: '今天答對一題或餵我一次，陪伴天數就會 +1 天喔！' };
       }
 
       function renderPetSidebar() {
         const box = $('petSidebarContainer');
         if (!box) return;
         const pet = state.pet;
+        const dexCount = (state.petDex || []).length;
 
         if (!pet || !pet.pet_type) {
+          const dexBtnHtml = dexCount > 0
+            ? `<button id="btnOpenPetDex" class="btn btn-sm btn-gold" style="width: 100%; margin-top: 8px;" type="button">📖 查看像素圖鑑（${dexCount}/8）</button>`
+            : '';
           box.innerHTML = `
             <div class="pet-box" style="text-align: center;">
               <div style="display: flex; justify-content: center; margin-bottom: 6px;">
-                ${renderPetSvg('star', 0, 56)}
+                ${renderPetSvg(dexCount > 0 ? 'rainbow' : 'star', 0, 56)}
               </div>
               <div style="font-weight: 900; font-size: 15px; color: var(--accent-gold); margin-bottom: 4px;">
-                尚未領養專屬像素夥伴
+                ${dexCount > 0 ? `🎉 已收集 ${dexCount}/8 隻究極夥伴！` : '尚未領養專屬像素夥伴'}
               </div>
               <div class="brand-sub" style="margin-bottom: 10px;">
-                免費領一顆神秘蛋！認真答題與清錯題就能孵化並陪你打魔王！
+                ${dexCount > 0
+                  ? '快來挑選下一顆神秘像素蛋，朝全圖鑑 8/8 邁進！'
+                  : '免費領一顆神秘蛋（共 8 種）！每天認真答題陪伴就能孵化進化！'}
               </div>
               <button id="btnOpenPetAdopt" class="btn btn-sm btn-cyan" style="width: 100%;" type="button">
-                🥚 免費領養像素蛋
+                🥚 免費領養新像素蛋
               </button>
+              ${dexBtnHtml}
             </div>
           `;
           const btn = $('btnOpenPetAdopt');
           if (btn) btn.addEventListener('click', openPetAdoptModal);
+          const dexBtn = $('btnOpenPetDex');
+          if (dexBtn) dexBtn.addEventListener('click', openPetDexModal);
           return;
         }
 
         const cat = PET_CATALOG[pet.pet_type] || PET_CATALOG.fire;
-        const st = getPetStageInfo(pet.pet_exp);
+        const st = getPetStageInfo(pet.pet_exp, pet.care_days);
         const mood = getPetMoodInfo(pet);
         const speciesName = cat.stages[st.stage] || cat.eggTitle;
-        const progressText = st.nextReq
-          ? `距離下一階段：${st.exp} / ${st.nextReq} 成長值`
-          : `👑 已達最高究極型態（累計 ${st.exp} 成長值）`;
+        const feedLimit = state.settings.寵物每日限餵次數 !== undefined
+          ? Number(state.settings.寵物每日限餵次數)
+          : Number(pet.daily_feed_limit !== undefined ? pet.daily_feed_limit : 3);
+
+        const expProgressText = st.nextReqExp
+          ? `⚡ 成長能量：${st.exp} / ${st.nextReqExp}`
+          : `👑 究極滿級（累計 ${st.exp} 能量）`;
+        const daysProgressHtml = st.nextReqDays
+          ? `
+            <div style="font-size: 12px; display: flex; justify-content: space-between; color: #ffe8cc;">
+              <span>📅 陪伴天數：${st.careDays} / ${st.nextReqDays} 天</span>
+              <span>${st.daysPct}%</span>
+            </div>
+            <div class="pet-days-bar">
+              <div class="pet-days-fill" style="width: ${st.daysPct}%;"></div>
+            </div>
+          `
+          : `<div style="font-size: 12px; color: #ffe8cc; margin-bottom: 6px;">📅 已陪伴滿 ${st.careDays} 天・達成畢業資格！</div>`;
+
+        const lockNoticeHtml = st.waitingForDays
+          ? `<div class="pet-lock-notice">⏳ 能量已集滿！再陪伴 <strong>${st.daysLeft}</strong> 天就能進化為【${PET_STAGE_LABELS[st.stage + 1]}】！</div>`
+          : '';
+
+        const graduateBtnHtml = st.stage >= 3
+          ? `<button id="btnGraduatePet" class="btn btn-sm btn-gold" style="width: 100%; margin-top: 10px;" type="button">🏆 登錄圖鑑・領養新蛋（${dexCount}/8）</button>`
+          : '';
+
+        const companionHintHtml = state.companionOverride
+          ? `<div class="brand-sub" style="margin-top: 6px; color: var(--accent-gold);">⚔️ 戰鬥陪考中：${escapeHtml(state.companionOverride.pet_name)}（圖鑑出戰）</div>`
+          : '';
 
         box.innerHTML = `
           <div class="pet-box ${mood.sleepy ? 'sleepy' : ''}">
@@ -4134,42 +4328,67 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
               </div>
             </div>
             <div style="font-size: 12px; display: flex; justify-content: space-between; color: #dbe4ff;">
-              <span>${progressText}</span>
+              <span>${expProgressText}</span>
               <span>${st.pct}%</span>
             </div>
             <div class="pet-exp-bar">
               <div class="pet-exp-fill" style="width: ${st.pct}%;"></div>
             </div>
+            ${daysProgressHtml}
+            ${lockNoticeHtml}
             <div class="pet-speech">💬 ${escapeHtml(mood.speech)}</div>
-            <button id="btnOpenPetFeed" class="btn btn-sm btn-cyan" style="width: 100%; margin-top: 10px;" type="button">
-              ${(state.settings.寵物每日限餵次數 !== undefined ? Number(state.settings.寵物每日限餵次數) : Number(pet.daily_feed_limit !== undefined ? pet.daily_feed_limit : 3)) <= 0
-                ? '🍖 零食水吧（家長暫停中）'
-                : `🍖 買食物／水餵牠（今日 ${Number(pet.fed_today || 0)}/${state.settings.寵物每日限餵次數 !== undefined ? Number(state.settings.寵物每日限餵次數) : Number(pet.daily_feed_limit !== undefined ? pet.daily_feed_limit : 3)}）`}
-            </button>
+            ${companionHintHtml}
+            ${graduateBtnHtml}
+            <div class="pet-action-row">
+              <button id="btnOpenPetFeed" class="btn btn-sm btn-cyan" style="flex: 1;" type="button">
+                ${feedLimit <= 0
+                  ? '🍖 暫停中'
+                  : `🍖 餵食 (${Number(pet.fed_today || 0)}/${feedLimit})`}
+              </button>
+              <button id="btnOpenPetDex" class="btn btn-sm btn-ghost" type="button">
+                📖 圖鑑 (${dexCount}/8)
+              </button>
+            </div>
           </div>
         `;
+
         const feedBtn = $('btnOpenPetFeed');
         if (feedBtn) feedBtn.addEventListener('click', openPetFeedModal);
+        const dexBtn = $('btnOpenPetDex');
+        if (dexBtn) dexBtn.addEventListener('click', openPetDexModal);
+        const gradBtn = $('btnGraduatePet');
+        if (gradBtn) gradBtn.addEventListener('click', () => graduateCurrentPet(gradBtn));
       }
 
       function updateBattlePetUI(reaction, customText) {
         const strip = $('battlePetStrip');
         if (!strip) return;
-        const pet = state.pet;
-        if (!pet || !pet.pet_type) {
+        const override = state.companionOverride;
+        const activePet = state.pet;
+        const displayPet = override
+          ? { pet_type: override.pet_type, pet_name: override.pet_name, stage: 3, isDex: true }
+          : (activePet && activePet.pet_type
+            ? {
+                pet_type: activePet.pet_type,
+                pet_name: activePet.pet_name,
+                stage: getPetStageInfo(activePet.pet_exp, activePet.care_days).stage,
+                isDex: false
+              }
+            : null);
+
+        if (!displayPet) {
           strip.classList.add('hidden');
           strip.innerHTML = '';
           return;
         }
-        const st = getPetStageInfo(pet.pet_exp);
-        const cat = PET_CATALOG[pet.pet_type] || PET_CATALOG.fire;
+        const cat = PET_CATALOG[displayPet.pet_type] || PET_CATALOG.fire;
         let line = customText || '';
         if (!line) {
           if (reaction === 'crit') line = '看我們的連擊必殺技！魔王大扣血！💥';
           else if (reaction === 'happy') line = '太棒了！仔細思考就對了，我感覺充滿力量！⚡';
           else if (reaction === 'fast') line = '答對了！但下次放慢看滿 3 秒就能幫我集氣爆擊喔！';
           else if (reaction === 'wrong') line = '沒關係！把詳解看懂，下次遇到這題一定輕鬆贏！💪';
-          else line = st.stage === 0
+          else line = displayPet.stage === 0
             ? '（蛋輕輕晃動著…認真讀題答對就能幫我孵化喔！）'
             : `我在旁邊陪你！滿 3 秒連對 3 題一起發動爆擊！`;
         }
@@ -4180,10 +4399,10 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
         if (reaction === 'crit') strip.classList.add('crit');
 
         strip.innerHTML = `
-          ${renderPetSvg(pet.pet_type, st.stage, 40)}
+          ${renderPetSvg(displayPet.pet_type, displayPet.stage, 40)}
           <div style="min-width: 0; flex: 1;">
             <div style="font-size: 12px; font-weight: 800; color: var(--accent-gold);">
-              ${escapeHtml(pet.pet_name)}（${escapeHtml(cat.stages[st.stage])}）
+              ${escapeHtml(displayPet.pet_name)}（${escapeHtml(cat.stages[displayPet.stage])}）${displayPet.isDex ? ' 🏆' : ''}
             </div>
             <div style="font-size: 13px; color: #f8f9fa;">${escapeHtml(line)}</div>
           </div>
@@ -4193,16 +4412,18 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
       function renderPetAdoptChoices() {
         const grid = $('petEggGrid');
         if (!grid) return;
-        const keys = ['fire', 'water', 'leaf', 'star'];
-        grid.innerHTML = keys
+        const ownedSet = new Set((state.petDex || []).map((x) => x && x.pet_type));
+        grid.innerHTML = PET_TYPE_KEYS
           .map((k) => {
             const c = PET_CATALOG[k];
             const active = state.selectedAdoptType === k;
+            const collected = ownedSet.has(k);
             return `
               <button type="button" class="pet-egg-choice ${active ? 'selected' : ''}" data-egg-type="${k}">
-                ${renderPetSvg(k, 0, 52)}
-                <strong style="color: ${c.accent}; font-size: 14px;">${c.eggTitle}</strong>
+                ${renderPetSvg(k, 0, 48)}
+                <strong style="color: ${c.accent}; font-size: 13px;">${c.eggTitle}</strong>
                 <span class="brand-sub" style="font-size: 11px;">${c.desc}</span>
+                ${collected ? '<span class="tag tag-perfect" style="font-size: 10px;">✅ 圖鑑已收錄</span>' : '<span class="tag" style="font-size: 10px;">✨ 尚未收集</span>'}
               </button>
             `;
           })
@@ -4218,7 +4439,9 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
       }
 
       function openPetAdoptModal() {
-        state.selectedAdoptType = 'fire';
+        const ownedSet = new Set((state.petDex || []).map((x) => x && x.pet_type));
+        const firstNew = PET_TYPE_KEYS.find((k) => !ownedSet.has(k));
+        state.selectedAdoptType = firstNew || 'fire';
         if ($('petNicknameInput')) $('petNicknameInput').value = '';
         renderPetAdoptChoices();
         $('petAdoptModal').classList.remove('hidden');
@@ -4232,10 +4455,115 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
         $('petEvolveTitle').textContent = petGain.hatched
           ? `🐣 「${petGain.pet_name}」破蛋孵化了！`
           : `✨ 「${petGain.pet_name}」華麗進化了！`;
-        $('petEvolveDesc').textContent =
-          `成長為【${PET_STAGE_LABELS[petGain.new_stage]}・${newSpecies}】！繼續認真複習讓牠變得更強吧！`;
+        $('petEvolveDesc').textContent = petGain.new_stage >= 3
+          ? `進化為最高型態【究極體・${newSpecies}】！現在可以將牠光榮登錄圖鑑並領養新蛋囉！`
+          : `成長為【${PET_STAGE_LABELS[petGain.new_stage]}・${newSpecies}】！繼續每天陪伴複習讓牠變得更強吧！`;
         soundFx.play('chest');
         $('petEvolveModal').classList.remove('hidden');
+      }
+
+      function openPetDexModal() {
+        renderPetDexModal();
+        $('petDexModal').classList.remove('hidden');
+      }
+
+      function renderPetDexModal() {
+        const dex = Array.isArray(state.petDex) ? state.petDex : [];
+        const dexMap = new Map(dex.map((x) => [x.pet_type, x]));
+        $('petDexCountLabel').textContent = dex.length;
+
+        const activeComp = state.companionOverride;
+        const headerBox = $('petDexHeaderInfo');
+        if (headerBox) {
+          headerBox.innerHTML = `
+            <div>
+              🏆 已收錄 <strong>${dex.length} / ${PET_TYPE_KEYS.length}</strong> 種究極體
+              ${activeComp ? `・目前陪考：<strong>${escapeHtml(activeComp.pet_name)}</strong>` : '・目前由養成中的夥伴陪考'}
+            </div>
+            ${activeComp
+              ? '<button id="btnResetCompanion" class="btn btn-sm btn-ghost" type="button">🔄 改回養成中夥伴陪考</button>'
+              : ''}
+          `;
+          const resetBtn = $('btnResetCompanion');
+          if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+              setCompanionOverride('');
+              renderPetDexModal();
+              renderPetSidebar();
+              showToast('已切換回養成中的夥伴陪考！');
+            });
+          }
+        }
+
+        const grid = $('petDexGrid');
+        if (!grid) return;
+        grid.innerHTML = PET_TYPE_KEYS.map((k) => {
+          const cat = PET_CATALOG[k];
+          const entry = dexMap.get(k);
+          const isComp = Boolean(activeComp && activeComp.pet_type === k);
+          if (!entry) {
+            return `
+              <div class="pixel-card pet-dex-card locked">
+                ${renderPetSvg(k, 0, 52)}
+                <strong style="color: var(--text-muted); font-size: 13px;">${cat.eggTitle}</strong>
+                <span class="brand-sub" style="font-size: 11px;">尚未登錄究極體</span>
+                <span class="tag" style="font-size: 10px;">？？？</span>
+              </div>
+            `;
+          }
+          return `
+            <div class="pixel-card pet-dex-card ${isComp ? 'active-companion' : ''}">
+              ${renderPetSvg(k, 3, 56)}
+              <strong style="color: ${cat.accent}; font-size: 14px;">${escapeHtml(entry.pet_name)}</strong>
+              <span class="tag tag-unit" style="font-size: 10px;">${cat.stages[3]}</span>
+              <span class="brand-sub" style="font-size: 11px;">畢業日：${escapeHtml(entry.graduated_date || '-')}</span>
+              <button
+                type="button"
+                class="btn btn-sm ${isComp ? 'btn-cyan' : 'btn-gold'}"
+                style="width: 100%;"
+                data-pick-companion="${k}"
+              >
+                ${isComp ? '✅ 陪考出戰中' : '⚔️ 設為陪考夥伴'}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-pick-companion]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const k = btn.getAttribute('data-pick-companion');
+            setCompanionOverride(k);
+            soundFx.play('toggle');
+            renderPetDexModal();
+            renderPetSidebar();
+            const entry = dexMap.get(k);
+            showToast(`⚔️ 已指派「${entry ? entry.pet_name : ''}」陪你上戰場！`);
+          });
+        });
+      }
+
+      async function graduateCurrentPet(btnEl) {
+        const pet = state.pet;
+        if (!pet || !pet.pet_type) return;
+        const ok = confirm(
+          `確定將究極體「${pet.pet_name}」光榮登錄進像素圖鑑，並準備領養下一顆神秘蛋嗎？\n（登錄後隨時可在圖鑑中叫牠出來陪考喔！）`
+        );
+        if (!ok) return;
+
+        await withButtonLoading(btnEl, '⏳ 正在登錄圖鑑...', async () => {
+          try {
+            const res = await callApi('graduate_pet');
+            state.pet = res.pet || null;
+            if (Array.isArray(res.petDex)) state.petDex = res.petDex;
+            if (res.familyPets) state.familyPets = res.familyPets;
+            soundFx.play('chest');
+            renderAll();
+            showToast(res.message || '🏆 登錄圖鑑成功！快領養下一顆像素蛋吧！');
+            openPetAdoptModal();
+          } catch (err) {
+            showToast('登錄圖鑑失敗：' + err.message);
+          }
+        });
       }
 
       const PET_FOOD_ITEMS = [
@@ -4266,7 +4594,7 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
           ? Number(state.settings.寵物每日限餵次數)
           : Number(pet.daily_feed_limit !== undefined ? pet.daily_feed_limit : 3);
         const remaining = Math.max(0, feedLimit - fedToday);
-        const st = getPetStageInfo(pet.pet_exp);
+        const st = getPetStageInfo(pet.pet_exp, pet.care_days);
 
         if ($('petFeedLimitText')) {
           $('petFeedLimitText').textContent = feedLimit;
@@ -4278,12 +4606,16 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
             ? `今日還可餵 ${remaining} 次`
             : '今日已吃飽';
 
+        const waitingHint = st.waitingForDays
+          ? `<div class="pet-lock-notice" style="width: 100%; margin-top: 6px;">⏳ 成長值已達下階段門檻！目前陪伴 ${st.careDays}/${st.nextReqDays} 天，多餵的能量會繼續累積給下一階喔！</div>`
+          : '';
+
         bar.innerHTML = `
           <div style="display: flex; align-items: center; gap: 8px;">
             ${renderPetSvg(pet.pet_type, st.stage, 34)}
             <div>
               <strong>${escapeHtml(pet.pet_name)}</strong>
-              <span class="tag tag-unit" style="margin-left: 4px;">${escapeHtml(st.stageLabel)}・成長值 ${st.exp}</span>
+              <span class="tag tag-unit" style="margin-left: 4px;">${escapeHtml(st.stageLabel)}・能量 ${st.exp}・陪伴 ${st.careDays} 天</span>
             </div>
           </div>
           <div style="display: flex; align-items: center; gap: 10px;">
@@ -4292,6 +4624,7 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
               ${statusBadgeText}
             </span>
           </div>
+          ${waitingHint}
         `;
 
         grid.innerHTML = PET_FOOD_ITEMS.map((item) => {
@@ -4347,6 +4680,7 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
             if (res.player) state.player = res.player;
             if (res.familyPlayers) state.players = res.familyPlayers;
             if (res.pet !== undefined) state.pet = res.pet;
+            if (Array.isArray(res.petDex)) state.petDex = res.petDex;
             if (res.familyPets) state.familyPets = res.familyPets;
 
             renderAll();
@@ -4412,12 +4746,21 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
             const dStreak = m.daily_streak !== undefined ? Number(m.daily_streak) : 0;
             const doneMark = m.daily_completed_today ? '✅' : '';
             const mp = petMap[m.user_id] || (state.player && m.user_id === state.player.user_id ? state.pet : null);
+            const stageVal = mp && mp.pet_type
+              ? (mp.stage !== undefined ? Number(mp.stage) : getPetStageInfo(mp.pet_exp, mp.care_days).stage)
+              : 0;
             const petMiniHtml = mp && mp.pet_type
-              ? `<span class="teammate-pet-mini" title="${escapeHtml(mp.pet_name)}（${PET_STAGE_LABELS[getPetStageInfo(mp.pet_exp).stage]}）">${renderPetSvg(mp.pet_type, getPetStageInfo(mp.pet_exp).stage, 22)}</span>`
+              ? `<span class="teammate-pet-mini" title="${escapeHtml(mp.pet_name)}（${PET_STAGE_LABELS[stageVal]}）">${renderPetSvg(mp.pet_type, stageVal, 22)}</span>`
+              : '';
+            const dexCnt = mp && mp.dex_count !== undefined
+              ? Number(mp.dex_count)
+              : (state.player && m.user_id === state.player.user_id ? (state.petDex || []).length : 0);
+            const dexTagHtml = dexCnt > 0
+              ? `<span class="tag tag-unit" style="margin-left: 4px;" title="已收錄像素寵物圖鑑">🏆 ${dexCnt}/8</span>`
               : '';
             return `
               <div class="teammate-row">
-                <span>${petMiniHtml}<strong>${escapeHtml(m.name)}</strong>（${m.grade}年級・Lv.${m.level}）</span>
+                <span>${petMiniHtml}<strong>${escapeHtml(m.name)}</strong>（${m.grade}年級・Lv.${m.level}）${dexTagHtml}</span>
                 <span style="display: inline-flex; align-items: center; gap: 8px;">
                   <span style="color: #ffa94d; font-weight: 700;">🔥 ${dStreak}天${doneMark}</span>
                   <span class="hud-coins">🪙 ${m.coins}</span>
@@ -4427,7 +4770,6 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
           })
           .join('');
       }
-
       function switchMainTab(tabName) {
         state.activeTab = tabName;
         $('battleView').classList.add('hidden');
@@ -5126,6 +5468,7 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
             if (res.dailyScores !== undefined) state.dailyScores = res.dailyScores;
             if (res.pet !== undefined) state.pet = res.pet;
             if (res.familyPets) state.familyPets = res.familyPets;
+            if (Array.isArray(res.petDex)) state.petDex = res.petDex;
             if (res.petGain && res.petGain.evolved) petGainToCelebrate = res.petGain;
             const stageSubjects = Array.from(
               new Set((b.questions || []).map((q) => String(q.subject || '').trim()).filter(Boolean))
@@ -5430,6 +5773,8 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
             state.pet = res.pet || null;
             state.familyPets = res.familyPets || {};
             state.pendingPetEvolution = null;
+            state.petDex = Array.isArray(res.petDex) ? res.petDex : [];
+            loadCompanionOverride();
             state.answeredIds = res.answeredIds || [];
             state.todayCorrectIds = res.todayCorrectIds || [];
             state.sessionSeenIds = [];
@@ -5460,6 +5805,8 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
         state.pet = null;
         state.familyPets = {};
         state.pendingPetEvolution = null;
+        state.petDex = [];
+        state.companionOverride = null;
         state.answeredIds = [];
         state.todayCorrectIds = [];
         state.sessionSeenIds = [];
@@ -5489,6 +5836,8 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
             state.dailyScores = res.dailyScores || null;
             state.pet = res.pet || null;
             state.familyPets = res.familyPets || {};
+            state.petDex = Array.isArray(res.petDex) ? res.petDex : [];
+            loadCompanionOverride();
             state.answeredIds = res.answeredIds || [];
             state.todayCorrectIds = res.todayCorrectIds || [];
             state.boss = res.boss || null;
@@ -6028,6 +6377,7 @@ const PET_STAGE_THRESHOLDS = [0, 30, 120, 300];
             });
             if (res.pet !== undefined) state.pet = res.pet;
             if (res.familyPets) state.familyPets = res.familyPets;
+            if (Array.isArray(res.petDex)) state.petDex = res.petDex;
             $('petAdoptModal').classList.add('hidden');
             soundFx.play('chest');
             renderAll();
