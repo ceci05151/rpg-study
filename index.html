@@ -635,6 +635,22 @@
       width: auto;
     }
 
+    .date-compact {
+      padding: 4px 8px;
+      font-size: 13px;
+      width: auto;
+      color-scheme: dark;
+    }
+
+    .mistake-date-range {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
     .input:focus, .select:focus, .textarea:focus {
       outline: none;
       border-color: var(--accent-gold);
@@ -2019,10 +2035,23 @@
           <div id="mistakeSummaryGrid" class="mistake-summary-grid"></div>
         </div>
 
-        <!-- 分科切換頁籤＋狀態篩選 -->
+        <!-- 分科切換頁籤＋時間與狀態篩選 -->
         <div id="mistakeTabsBar" class="mistake-tabs-bar hidden">
           <div id="mistakeSubjectTabs" class="mistake-subject-tabs" role="tablist" aria-label="錯題科目切換"></div>
-         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+            <select id="mistakeTimeFilter" class="select select-compact" aria-label="篩選錯題時間">
+              <option value="all">📅 全部時間</option>
+              <option value="today">🔥 只看今日</option>
+              <option value="3d">📆 最近 3 天</option>
+              <option value="7d">📆 最近 7 天</option>
+              <option value="14d">📆 最近 14 天</option>
+              <option value="custom">🗓️ 自訂日期區間</option>
+            </select>
+            <div id="mistakeCustomDateBox" class="mistake-date-range hidden">
+              <input id="mistakeDateStart" class="input date-compact" type="date" aria-label="開始日期" />
+              <span>～</span>
+              <input id="mistakeDateEnd" class="input date-compact" type="date" aria-label="結束日期" />
+            </div>
             <select id="mistakeSortFilter" class="select select-compact" aria-label="錯題排序方式">
               <option value="latest">🕒 最新答錯（今日優先）</option>
               <option value="count">🔥 錯誤次數由多到少</option>
@@ -2451,6 +2480,9 @@
         mistakeSubjectFilter: '',
         mistakeStatusFilter: 'all',
         mistakeSortMode: 'latest',
+        mistakeTimeFilter: 'all',
+        mistakeDateStart: '',
+        mistakeDateEnd: '',
         dailyScores: null,
         dailyScoreSubject: '',
         pet: null,
@@ -3643,11 +3675,78 @@
         return norm === today;
       }
 
+      function getOffsetDateIso(daysAgo) {
+        const d = new Date();
+        d.setDate(d.getDate() - Number(daysAgo || 0));
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function getMistakeDateIso(m) {
+        if (!m) return '';
+        const raw = String(m.last_wrong_date || m.last_wrong_time || '').trim();
+        const match = raw.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
+        if (match) {
+          return `${match[1]}-${match[2].padStart(2, '0')}-${match[3].padStart(2, '0')}`;
+        }
+        if (Number(m.last_wrong_ts) > 0) {
+          const d = new Date(Number(m.last_wrong_ts));
+          const yyyy = d.getFullYear();
+          const mm = String(d.getMonth() + 1).padStart(2, '0');
+          const dd = String(d.getDate()).padStart(2, '0');
+          return `${yyyy}-${mm}-${dd}`;
+        }
+        return '';
+      }
+
+      function getMistakeTimeRangeInfo() {
+        const mode = state.mistakeTimeFilter || 'all';
+        const todayIso = getOffsetDateIso(0);
+        if (mode === 'today') {
+          return { start: todayIso, end: todayIso, label: `今日（${todayIso.replace(/-/g, '/')}）` };
+        }
+        if (mode === '3d') {
+          const start = getOffsetDateIso(2);
+          return { start, end: todayIso, label: `最近 3 天（${start.replace(/-/g, '/')} ～ ${todayIso.replace(/-/g, '/')}）` };
+        }
+        if (mode === '7d') {
+          const start = getOffsetDateIso(6);
+          return { start, end: todayIso, label: `最近 7 天（${start.replace(/-/g, '/')} ～ ${todayIso.replace(/-/g, '/')}）` };
+        }
+        if (mode === '14d') {
+          const start = getOffsetDateIso(13);
+          return { start, end: todayIso, label: `最近 14 天（${start.replace(/-/g, '/')} ～ ${todayIso.replace(/-/g, '/')}）` };
+        }
+        if (mode === 'custom') {
+          let s = state.mistakeDateStart || '';
+          let e = state.mistakeDateEnd || '';
+          if (s && e && s > e) {
+            const tmp = s;
+            s = e;
+            e = tmp;
+          }
+          const sLabel = s ? s.replace(/-/g, '/') : '不限';
+          const eLabel = e ? e.replace(/-/g, '/') : '不限';
+          return { start: s, end: e, label: `自訂區間（${sLabel} ～ ${eLabel}）` };
+        }
+        return { start: '', end: '', label: '全部時間' };
+      }
+
       function getFilteredMistakeList() {
+        const range = getMistakeTimeRangeInfo();
+        const hasTimeFilter = Boolean(range.start || range.end);
         const list = (state.mistakeBook || []).filter((m) => {
           const subj = m.subject || '未分類';
           if (state.mistakeSubjectFilter && subj !== state.mistakeSubjectFilter) return false;
           if (state.mistakeStatusFilter === 'unrevenged' && !m.has_unrevenged) return false;
+          if (hasTimeFilter) {
+            const mDate = getMistakeDateIso(m);
+            if (!mDate) return false;
+            if (range.start && mDate < range.start) return false;
+            if (range.end && mDate > range.end) return false;
+          }
           return true;
         });
 
@@ -3667,6 +3766,7 @@
         const list = Array.isArray(targetList) ? targetList : (state.mistakeBook || []);
         const qMap = new Map((state.questions || []).map((q) => [String(q.q_id), q]));
         const scopeText = subjectLabel ? `【${subjectLabel}】` : '全科目';
+        const rangeInfo = getMistakeTimeRangeInfo();
 
         const header = [
           '請扮演專業且有耐心的台灣國小老師，根據以下孩子的錯題紀錄進行觀念診斷：',
@@ -3677,8 +3777,9 @@
           '=== 學生資訊 ===',
           `姓名：${player.name || '學生'}（${player.grade || '-'} 年級）`,
           `診斷範圍：${scopeText}`,
+          `時間範圍：${rangeInfo.label}`,
           `匯出日期：${getTodayDateStringLocal()}`,
-          `累計錯題數：共 ${list.length} 題（依錯誤次數由高到低排序）`,
+          `篩選錯題數：共 ${list.length} 題`,
           '',
           '=== 錯題明細 ==='
         ];
@@ -3784,6 +3885,18 @@
         }
         if ($('mistakeSortFilter')) {
           $('mistakeSortFilter').value = state.mistakeSortMode;
+        }
+        if ($('mistakeTimeFilter')) {
+          $('mistakeTimeFilter').value = state.mistakeTimeFilter;
+        }
+        if ($('mistakeCustomDateBox')) {
+          $('mistakeCustomDateBox').classList.toggle('hidden', state.mistakeTimeFilter !== 'custom');
+        }
+        if ($('mistakeDateStart')) {
+          $('mistakeDateStart').value = state.mistakeDateStart;
+        }
+        if ($('mistakeDateEnd')) {
+          $('mistakeDateEnd').value = state.mistakeDateEnd;
         }
 
         // 1. 渲染「科目弱點總覽」卡片
@@ -3903,8 +4016,8 @@
         if ($('btnCopyAiDiagnosis')) {
           $('btnCopyAiDiagnosis').disabled = filteredList.length === 0;
           $('btnCopyAiDiagnosis').textContent = activeSubjLabel
-            ? `🤖 複製「${activeSubjLabel}」AI 診斷`
-            : '🤖 一鍵複製 AI 診斷資料';
+            ? `🤖 複製「${activeSubjLabel}」AI 診斷 (${filteredList.length})`
+            : `🤖 一鍵複製 AI 診斷 (${filteredList.length})`;
         }
 
         // 4. 渲染錯題列表（選全部時按科目分組；選單科時直接列出）
@@ -5768,6 +5881,9 @@ const PET_STAGE_RULES = [
             state.mistakeSubjectFilter = '';
             state.mistakeStatusFilter = 'all';
             state.mistakeSortMode = 'latest';
+            state.mistakeTimeFilter = 'all';
+            state.mistakeDateStart = '';
+            state.mistakeDateEnd = '';
             state.dailyScores = res.dailyScores || null;
             state.dailyScoreSubject = '';
             state.pet = res.pet || null;
@@ -5800,6 +5916,9 @@ const PET_STAGE_RULES = [
         state.mistakeSubjectFilter = '';
         state.mistakeStatusFilter = 'all';
         state.mistakeSortMode = 'latest';
+        state.mistakeTimeFilter = 'all';
+        state.mistakeDateStart = '';
+        state.mistakeDateEnd = '';
         state.dailyScores = null;
         state.dailyScoreSubject = '';
         state.pet = null;
@@ -5884,6 +6003,25 @@ const PET_STAGE_RULES = [
         renderMistakeBook();
       });
 
+      $('mistakeTimeFilter').addEventListener('change', (e) => {
+        state.mistakeTimeFilter = e.target.value || 'all';
+        if (state.mistakeTimeFilter === 'custom') {
+          if (!state.mistakeDateEnd) state.mistakeDateEnd = getOffsetDateIso(0);
+          if (!state.mistakeDateStart) state.mistakeDateStart = getOffsetDateIso(6);
+        }
+        renderMistakeBook();
+      });
+
+      $('mistakeDateStart').addEventListener('change', (e) => {
+        state.mistakeDateStart = e.target.value || '';
+        renderMistakeBook();
+      });
+
+      $('mistakeDateEnd').addEventListener('change', (e) => {
+        state.mistakeDateEnd = e.target.value || '';
+        renderMistakeBook();
+      });
+
       $('mistakeSortFilter').addEventListener('change', (e) => {
         state.mistakeSortMode = e.target.value || 'latest';
         renderMistakeBook();
@@ -5911,7 +6049,8 @@ const PET_STAGE_RULES = [
           const text = buildAiDiagnosisText(list, subj);
           await copyTextToClipboard(text);
           const scopeText = subj ? `「${subj}」` : '';
-          showToast(`已複製 ${scopeText}${list.length} 題 AI 診斷資料！直接貼給 AI 即可分析`);
+          const rangeLabel = getMistakeTimeRangeInfo().label;
+          showToast(`已複製 ${scopeText}【${rangeLabel}】共 ${list.length} 題 AI 診斷資料！`);
         } catch (err) {
           showToast('複製失敗：' + err.message);
         }
